@@ -1,5 +1,7 @@
 #pragma once
 
+#include <setjmp.h>
+
 #define VAR_STAT_FREE 0
 #define VAR_STAT_MASK 0x60
 #define VAR_STAT_MOVABLE 0x20
