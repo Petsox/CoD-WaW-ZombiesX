@@ -1,0 +1,261 @@
+// ZombiesX: raise the co-op/zombies player limit of CoDWaW.exe (1.7, LanFixed/Steam layout).
+//
+// Addresses and struct offsets come from our Ghidra analysis (see RESEARCH.md in the repo root).
+
+#include "StdInc.h"
+#include <safetyhook.hpp>
+
+namespace zx
+{
+	// --- engine addresses -------------------------------------------------------------------
+	const DWORD SV_DirectConnect_a = 0x62E3A0;      // void __cdecl (netadr_t from), userinfo = SV_Cmd_Argv(1)
+	const DWORD SV_SendClientGameState_a = 0x62F500; // void __cdecl (client_t*)
+	const DWORD SV_ClientEnterWorld_a = 0x62FC30;    // eax = client_t*, push usercmd_t*
+
+	DWORD svs_clients_a = 0x2547090;  // client_t[MAX_CLIENTS]
+	const DWORD svs_time_a = 0x2547084;
+	const int CLIENT_SIZE = 0x58D30;
+
+	// client_t field offsets
+	const int CL_STATE = 0x0;          // 0 free, 1 zombie, 2 connected, 3 clientloading, 4 active
+	const int CL_ADR_TYPE = 0x24;      // netchan.remoteAddress.type
+	const int CL_ADR_PORT = 0x2C;      // netchan.remoteAddress.port
+	const int CL_NAME = 0x4552 * 4;    // char name[]
+	const int CL_GENTITY = 0x4551 * 4; // gentity_t*
+	const int CL_TESTCLIENT = 0x52BFC; // bIsTestClient: SV_SendClientGameState fills in stats instead of waiting for them
+
+	enum { NA_BOT = 0 };
+
+	struct netadr_t
+	{
+		int type;
+		unsigned char ip[4];
+		unsigned short port;
+		unsigned char netnum[4];
+		unsigned char nodenum[6];
+		unsigned int routerHandle;
+	};
+	static_assert(sizeof(netadr_t) == 0x18, "netadr_t size");
+
+	// Server command argument stack (the server's equivalent of cmd_args).
+	struct SvCmdArgs
+	{
+		int nesting;
+		int localClientNum[8];
+		int controllerIndex[8];
+		int argc[8];
+		const char** argv[8];
+	};
+	SvCmdArgs* sv_cmd_args = (SvCmdArgs*)0x1F52938;
+
+	int MaxClients()
+	{
+		dvar_t* d = Dvars::Functions::Dvar_FindVar("sv_maxclients");
+		return d ? d->current.integer : 4;
+	}
+
+	BYTE* ClientAt(int i)
+	{
+		return (BYTE*)(svs_clients_a + i * CLIENT_SIZE);
+	}
+
+	void SV_DirectConnect(netadr_t from)
+	{
+		((void(__cdecl*)(netadr_t))SV_DirectConnect_a)(from);
+	}
+
+	void SV_SendClientGameState(BYTE* cl)
+	{
+		((void(__cdecl*)(BYTE*))SV_SendClientGameState_a)(cl);
+	}
+
+	void SV_ClientEnterWorld(BYTE* client, void* cmd)
+	{
+		DWORD fn = SV_ClientEnterWorld_a;
+		__asm
+		{
+			push cmd
+			mov eax, client
+			call fn
+			add esp, 4
+		}
+	}
+
+	// Connects one test client the way CoD4's SV_AddTestClient does: fake NA_BOT address,
+	// direct connect, then push it straight through gamestate -> active.
+	bool AddTestClient()
+	{
+		static int botport = 1;
+
+		// The host's own loopback connection always needs slot 0; a bot added earlier would take it.
+		if (*(int*)(ClientAt(0) + CL_STATE) != 4)
+		{
+			Com_Printf(0, "zx: host is not in game yet, not adding a test client\n");
+			return false;
+		}
+
+		// Bots are not party members, so the server only gives them a slot when joining in
+		// progress is allowed.
+		if (dvar_t* jip = Dvars::Functions::Dvar_FindVar("party_joinInProgressAllowed"))
+			jip->current.enabled = true;
+
+		int port = botport++;
+		char userinfo[512];
+		_snprintf_s(userinfo, _TRUNCATE,
+			"\\name\\bot%d\\protocol\\62\\challenge\\0\\qport\\%d\\cl_punkbuster\\0\\rate\\25000\\snaps\\20",
+			port, port);
+
+		const char* argv[2] = { "connect", userinfo };
+		int n = ++sv_cmd_args->nesting;
+		sv_cmd_args->argc[n] = 2;
+		sv_cmd_args->argv[n] = argv;
+
+		netadr_t adr = {};
+		adr.type = NA_BOT;
+		adr.port = (unsigned short)port;
+		SV_DirectConnect(adr);
+
+		sv_cmd_args->argc[n] = 0;
+		sv_cmd_args->nesting--;
+
+		for (int i = 0; i < MaxClients(); i++)
+		{
+			BYTE* cl = ClientAt(i);
+			if (*(int*)(cl + CL_STATE) == 2 && *(int*)(cl + CL_ADR_TYPE) == NA_BOT
+				&& *(unsigned short*)(cl + CL_ADR_PORT) == port)
+			{
+				*(int*)(cl + CL_TESTCLIENT) = 1;
+				SV_SendClientGameState(cl);
+				BYTE ucmd[0x38] = {};
+				*(int*)ucmd = *(int*)svs_time_a; // usercmd_t.serverTime
+				SV_ClientEnterWorld(cl, ucmd);
+				Com_Printf(0, "zx: test client 'bot%d' entered as client %d\n", port, i);
+				return true;
+			}
+		}
+
+		Com_Printf(0, "zx: test client 'bot%d' was rejected (sv_maxclients %d)\n", port, MaxClients());
+		return false;
+	}
+
+	void AddTestClient_f()
+	{
+		int count = Cmd_Argc() >= 2 ? atoi(Cmd_Argv(1)) : 1;
+		for (int i = 0; i < count; i++)
+		{
+			if (!AddTestClient())
+				break;
+		}
+	}
+
+	void Status_f()
+	{
+		const char* names[] = { "sv_maxclients", "sv_privateClients", "party_maxplayers",
+			"party_joinInProgressAllowed", "systemlink", "onlinegame", "zombiemode" };
+		for (const char* name : names)
+		{
+			dvar_t* d = Dvars::Functions::Dvar_FindVar(name);
+			if (!d)
+				Com_Printf(0, "zx:   %s <missing>\n", name);
+			else if (d->type == DVAR_TYPE_BOOL)
+				Com_Printf(0, "zx:   %s %d\n", name, d->current.enabled ? 1 : 0);
+			else
+				Com_Printf(0, "zx:   %s %d (max %d)\n", name, d->current.integer, d->max.i);
+		}
+		for (int i = 0; i < MaxClients(); i++)
+		{
+			BYTE* cl = ClientAt(i);
+			Com_Printf(0, "zx:   client %d state %d type %d name '%s'\n", i,
+				*(int*)(cl + CL_STATE), *(int*)(cl + CL_ADR_TYPE), (const char*)(cl + CL_NAME));
+		}
+	}
+}
+
+namespace zx
+{
+	// controller 0's "signed in locally" flag, set by the sign-in handler at 0x5FC130
+	int* controller0_signedIn = (int*)0x229A0F0;
+
+	// Runs the "zx_autostart" dvar (set on the command line) once, after the profile has signed
+	// in. A command-line devmap that runs before sign-in makes the level-start autosave reload the
+	// map, and the reconnect then fails with EXE_ERR_HOSTALREADYCONNECTED.
+	void AutoStart_Frame()
+	{
+		static bool done = false;
+		static int settleFrames = 0;
+		if (done || *controller0_signedIn != 1)
+			return;
+
+		if (++settleFrames < 30)
+			return;
+
+		done = true;
+		dvar_t* d = Dvars::Functions::Dvar_FindVar("zx_autostart");
+		if (!d || d->type != DVAR_TYPE_STRING || !d->current.string || !*d->current.string)
+			return;
+
+		Com_Printf(0, "zx: autostart: %s\n", d->current.string);
+		Cbuf_AddText(va("%s\n", d->current.string), 0);
+	}
+}
+
+namespace zx
+{
+	// Adds "zx_autobots" test clients once the host has been active for a moment (testing aid).
+	void AutoBots_Frame()
+	{
+		static int activeFrames = 0;
+		static bool done = false;
+		if (done)
+			return;
+
+		if (*(int*)(ClientAt(0) + CL_STATE) != 4)
+		{
+			activeFrames = 0;
+			return;
+		}
+		if (++activeFrames < 120)
+			return;
+
+		done = true;
+		dvar_t* d = Dvars::Functions::Dvar_FindVar("zx_autobots");
+		if (!d || !d->current.string)
+			return;
+		int count = d->type == DVAR_TYPE_STRING ? atoi(d->current.string) : d->current.integer;
+		for (int i = 0; i < count; i++)
+		{
+			if (!AddTestClient())
+				break;
+		}
+	}
+}
+
+namespace zx
+{
+	// FUN_00636070 runs the test-client think loop once per server frame. Bots must be added from
+	// inside the server frame so their script callbacks (connect -> "begin" -> spawn) run normally.
+	SafetyHookInline SV_BotFrame_hook;
+
+	void __cdecl SV_BotFrame()
+	{
+		AutoBots_Frame();
+		SV_BotFrame_hook.unsafe_ccall();
+	}
+}
+
+void ZX_Frame()
+{
+	zx::AutoStart_Frame();
+}
+
+void ZX_RegisterCommands()
+{
+	Cmd_AddCommand("zx_addtestclient", zx::AddTestClient_f);
+	Cmd_AddCommand("zx_status", zx::Status_f);
+	Com_Printf(0, "zx: ZombiesX loaded\n");
+}
+
+void PatchZX()
+{
+	zx::SV_BotFrame_hook = safetyhook::create_inline(0x636070, zx::SV_BotFrame);
+}

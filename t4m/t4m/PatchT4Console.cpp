@@ -158,6 +158,7 @@ void DB_ListAssetCounts_f()
 }
 
 void CL_ResetViewport();
+void ZX_RegisterCommands();
 
 void Cmd_Init_T4()
 {
@@ -169,6 +170,7 @@ void Cmd_Init_T4()
 	Cmd_AddCommand("listassetpool", DB_ListAssetPool_f);
 	Cmd_AddCommand("listassetcounts", DB_ListAssetCounts_f);
 	Cmd_AddCommand("resetviewport", CL_ResetViewport);
+	ZX_RegisterCommands();
 }
 
 void ShitTest()

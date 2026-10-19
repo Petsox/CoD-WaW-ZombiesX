@@ -1,0 +1,14 @@
+# Builds the T4M/ZombiesX d3d9.dll (Release|Win32) and copies it into testgame\.
+$root = Split-Path -Parent $PSScriptRoot
+$msbuild = "F:\Program Files\Microsoft Visual Studio\2022\BuildTools\MSBuild\Current\Bin\MSBuild.exe"
+$log = Join-Path $root "re\out\build.log"
+
+& $msbuild (Join-Path $root "t4m\t4m\t4m.sln") /p:Configuration=Release /p:Platform=Win32 /m /nologo /v:minimal 2>&1 | Out-File -Encoding utf8 $log
+$ok = $LASTEXITCODE -eq 0
+Select-String -Path $log -Pattern "error [A-Z]+\d+|-> " | Select-Object -First 30 | ForEach-Object Line
+if (-not $ok) { "BUILD FAILED"; exit 1 }
+
+Get-Process CoDWaW -ErrorAction SilentlyContinue | Stop-Process -Force -Confirm:$false
+Start-Sleep 1
+Copy-Item (Join-Path $root "t4m\t4m\Release\d3d9.dll") (Join-Path $root "testgame\d3d9.dll") -Force -ErrorAction Stop
+"copied d3d9.dll to testgame"

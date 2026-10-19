@@ -234,10 +234,12 @@ void __cdecl EndFrame() {
 }
 
 uintptr_t SCR_UpdateFrame_addr;
+void ZX_Frame();
 
 void __cdecl SCR_UpdateFrame() {
 
 	UpdateSafeAreaLive();
+	ZX_Frame();
 	cdecl_call<void>(SCR_UpdateFrame_addr);
 }
 

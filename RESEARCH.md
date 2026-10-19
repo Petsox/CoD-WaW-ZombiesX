@@ -85,6 +85,17 @@ All of this is fixable in GSC (wrap with `% 4`, add extra spawn structs).
 - No "addtestclient" command exists in WaW SP. Plan: add one in our DLL by building an NA_BOT netadr and calling SV_DirectConnect, as CoD4's SV_AddTestClient does. Bots fill slots for single-PC testing.
 - `client_s + 0x11544` = gentity pointer (set in SV_DirectConnect).
 
+## Test harness (working 2026-10-19)
+- `tools/build.ps1` builds d3d9.dll and copies it into `testgame/`. `testgame/` holds a copy of the LanFixed exe (T4M LAA-patched it; backup is `CoDWaW.exe.bak`) plus junctions to the real install's main/zone/mods.
+- `tools/run_test.ps1 [-Map] [-Extra] [-Linger]` launches windowed, waits for CS_ACTIVE, and prints log lines. The log is `E:\Smazenky\Call of Duty - World at War\main\console.log` (written through the junction).
+- **Command-line devmap pitfall:** a map started before the profile signs in (sign-in happens when the main menu opens) gets reloaded after the AUTOSAVE_LEVELSTART save. The reconnect then fails with EXE_ERR_HOSTALREADYCONNECTED (host needs slot 0, SV_DirectConnect 0x62EB4F).
+  - Fix: `+set zx_autostart "devmap X"`. The DLL runs it once controller 0 is signed in (flag at 0x229A0F0, set by 0x5FC130).
+- **Bots:** `zx_addtestclient [n]` or `+set zx_autobots n` (added from the server frame via a hook on 0x636070 once the host is active).
+  - Sequence: NA_BOT netadr + userinfo through sv_cmd_args (0x1F52938) → SV_DirectConnect → set `client+0x52BFC = 1` (test-client flag; otherwise SV_SendClientGameState drops it with EXE_NEEDSTATS) → SV_SendClientGameState (0x62F500) → SV_ClientEnterWorld (0x62FC30, eax=client, push usercmd) → ClientBegin (0x67C160, ecx=clientNum) notifies "begin".
+  - Requires `party_joinInProgressAllowed 1` (set automatically).
+- Game ClientConnect = 0x67BF40 (touches level_bgs.clientInfo at 0x18DD258, stride 0x594). Script callback handles at 0x190AC44.. (PlayerConnect at 0x190AC48).
+- `developer_script 1` + `replay_debug 1` print the _callbackglobal trace. In the retail exe, _debug.gsc then throws harmless "debug hudelems" errors.
+
 ## Build status
 - T4M-Enhanced builds with VS2022 BT (Release|Win32) → `t4m/t4m/Release/d3d9.dll`. Fixes: Release config, `<setjmp.h>`, LTCG off.
 - The user's installed `d3d9-.dll` (disabled) = T4M from the map packs (MD5 61FC1E90...).

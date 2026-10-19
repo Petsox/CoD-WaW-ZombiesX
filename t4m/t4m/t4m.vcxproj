@@ -181,6 +181,7 @@ popd</Command>
     <ClCompile Include="T4E_items.ixx" />
     <ClCompile Include="T4E_UI.cpp" />
     <ClCompile Include="Utils.cpp" />
+    <ClCompile Include="ZX_Players.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ResourceCompile Include="t4m.rc" />
