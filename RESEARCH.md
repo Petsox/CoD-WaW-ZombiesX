@@ -96,6 +96,23 @@ All of this is fixable in GSC (wrap with `% 4`, add extra spawn structs).
 - Game ClientConnect = 0x67BF40 (touches level_bgs.clientInfo at 0x18DD258, stride 0x594). Script callback handles at 0x190AC44.. (PlayerConnect at 0x190AC48).
 - `developer_script 1` + `replay_debug 1` print the _callbackglobal trace. In the retail exe, _debug.gsc then throws harmless "debug hudelems" errors.
 
+## Server-side relocation plan (16 players)
+`re/scripts/gen_reloc.py` classifies operands; report in `re/out/reloc_report.txt`.
+- **Relocate adjacent arrays as ordered groups**, so "end of A == start of B" stays consistent:
+  - clients: svs.clients 0x2547090 ×0x58D30 → 176 elem refs, 3 loop ends, 1 field-loop end (0x63A3E3 `cmp edi,0x26ffa24` = end + 0x55494). The 6 abs refs to 0x26AA550 are the next field (numSnapshotEntities), not relocated.
+  - snapshots: nextSnapshotEntities/Clients/Actors[4] 0x26AA55C/6C/7C, then snapshotEntities 0x26AA58C ×0x16F800, snapshotClients 0x2C6858C ×0x2500, snapshotActors 0x2C7198C ×0xF000. Contiguous up to 0x2CAD98C, which is the next field.
+  - animcmds: nextSnapshotAnimCmds 0x2CECDE8 [4], snapshotAnimCmds 0x2CECDF8 ×0xB0000. End 0x2FACDF8 is a field.
+  - deaths/score: 0x2FAD48C / 0x2FAD49C.
+- Pitfalls handled:
+  - Collision-mask constants (0x280E833, 0x281C011, 0x2C0EC33...) fall inside the snapshot range. Big snapshot buffers are only referenced at exact slot bases.
+  - 0x62E656 `cmp esi,0x2CECDFC` is the challenge-table loop bound → SKIP.
+- svsHeader (0x300DC00) has embedded [4] arrays: +0x20 nextSnapshotEntities copy, +0x30/+0x40/+0x50 snapshot buffer pointers, +0x88 animCmds pointers. Move them out to 16-slot arrays.
+  - Its init FUN_00639910 is unrolled for 4 → post-hook fills slots 4..15.
+- **Unrolled 4-slot client checks** (must be replaced with loops):
+  - FUN_00636390: count clients with state > 1.
+  - FUN_006363c0: count clients with state == 4 && field+4 == 10.
+  - FUN_00636470 (server frame, part of it), FUN_00518830 (script method), FUN_0052e5c0, FUN_0054f1e0.
+
 ## Build status
 - T4M-Enhanced builds with VS2022 BT (Release|Win32) → `t4m/t4m/Release/d3d9.dll`. Fixes: Release config, `<setjmp.h>`, LTCG off.
 - The user's installed `d3d9-.dll` (disabled) = T4M from the map packs (MD5 61FC1E90...).
