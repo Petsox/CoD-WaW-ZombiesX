@@ -113,6 +113,28 @@ All of this is fixable in GSC (wrap with `% 4`, add extra spawn structs).
   - FUN_006363c0: count clients with state == 4 && field+4 == 10.
   - FUN_00636470 (server frame, part of it), FUN_00518830 (script method), FUN_0052e5c0, FUN_0054f1e0.
 
+## Status 2026-10-20: 16 players on the server/host side
+Host + 15 bots on nazi_zombie_prototype for 180 s: no crash, 0 script errors.
+- Capacity: `zx_maxplayers N` (cmdline) or d3d9.ini `[ZombiesX] MaxPlayers` (default 16, 4..64). In game, `sv_maxclients` / `party_maxplayers` can be set up to N.
+- Relocation table: 480 sites (re/scripts/gen_reloc.py → t4m/t4m/ZX_RelocTable.h).
+- Lessons:
+  - **Biased bases:** the compiler folds `&arr[i - K]` into one constant that can land inside another struct. That broke moving `cg.bgs` (a sub-struct of cg_s) out on its own.
+    - Fix: T3 "anchored extraction" leaves parents in place. Per-player arrays move to parent + D, pointer-relative disps get + D, and both bgs instances share one D.
+  - Per-client C++ objects at 0x46E5DD0 (0x808 each; collision, used by Pmove). They're constructed in CRT init by 0x7E8A10 (count 3) and destroyed by 0x7EA4C0. Element 4 overlapped level.actors (0x46E7DF8) → crash.
+  - Byte-offset loops (`cmp esi, 0x1650`, `cmp edi, 0xde0`) and end + field loop bounds need their own patches.
+- Scripts: zombiesx/scripts/maps/{_callbackglobal,_zombiemode,_zombiemode_prototype,_zombiemode_asylum}.gsc (breadcrumbs, spawn points round-robin + side offset, late joiners).
+- Debug tools: tools/debug_run.py (Win32 debugger, reports first access violation with stack), tools/sample_threads.py (stacks of a hung game), tools/bisect.ps1 + `zx_skip`.
+
+## Remaining work
+1. Real remote players (second PC or instance): client snapshot parsing, cl.parseClients ring (64), delta compression with 16 clientStates.
+2. Lobby/party UI for >4 (party menu, `xstartprivateparty` flow, join over LAN).
+3. client_s.muteList[4] (+0x554D0) is indexed by sender client number → overflow for senders ≥ 4.
+4. AI per-player arrays: sentient.meleeAttackerSpot[4], actor.Suppressant[4], gentity.flame_timed_damage[4]. Check what they're indexed by.
+5. Per-client bitmasks / net field widths (only matters if anything packs client numbers in < 4 bits).
+6. HUD: scoreboard rows, player names/colors; character models/vox for entity_num ≥ 4 in zombie scripts.
+7. Zombie count scaling with 16 players (zombie_ai_per_player).
+8. Other stock maps (asylum, sumpf, factory) and custom maps.
+
 ## Build status
 - T4M-Enhanced builds with VS2022 BT (Release|Win32) → `t4m/t4m/Release/d3d9.dll`. Fixes: Release config, `<setjmp.h>`, LTCG off.
 - The user's installed `d3d9-.dll` (disabled) = T4M from the map packs (MD5 61FC1E90...).
