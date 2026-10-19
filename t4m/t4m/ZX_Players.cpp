@@ -5,6 +5,10 @@
 #include "StdInc.h"
 #include <safetyhook.hpp>
 
+bool ZX_ApplyPlayerLimit();
+void ZX_PatchScripts();
+DWORD ZX_SvsClients();
+
 namespace zx
 {
 	// --- engine addresses -------------------------------------------------------------------
@@ -12,7 +16,6 @@ namespace zx
 	const DWORD SV_SendClientGameState_a = 0x62F500; // void __cdecl (client_t*)
 	const DWORD SV_ClientEnterWorld_a = 0x62FC30;    // eax = client_t*, push usercmd_t*
 
-	DWORD svs_clients_a = 0x2547090;  // client_t[MAX_CLIENTS]
 	const DWORD svs_time_a = 0x2547084;
 	const int CLIENT_SIZE = 0x58D30;
 
@@ -56,7 +59,7 @@ namespace zx
 
 	BYTE* ClientAt(int i)
 	{
-		return (BYTE*)(svs_clients_a + i * CLIENT_SIZE);
+		return (BYTE*)(ZX_SvsClients() + i * CLIENT_SIZE);
 	}
 
 	void SV_DirectConnect(netadr_t from)
@@ -257,5 +260,7 @@ void ZX_RegisterCommands()
 
 void PatchZX()
 {
+	ZX_ApplyPlayerLimit();
+	ZX_PatchScripts();
 	zx::SV_BotFrame_hook = safetyhook::create_inline(0x636070, zx::SV_BotFrame);
 }

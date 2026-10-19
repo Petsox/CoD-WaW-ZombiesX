@@ -1,0 +1,183 @@
+"""Minimal debugger: launches testgame\\CoDWaW.exe under the Win32 debug API and reports access
+violations (first chance) with registers, the faulting function and a heuristic call stack.
+
+usage: python debug_run.py [--seconds 150] [--all] -- <game args>
+  --all   report every access violation (default: stop after the first one in game code)
+"""
+import bisect
+import ctypes
+import ctypes.wintypes as wt
+import os
+import re
+import sys
+import time
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+GAME = os.path.join(ROOT, "testgame", "CoDWaW.exe")
+CORPUS = os.path.join(ROOT, "re", "out", "decomp", "sp_all.c")
+
+k32 = ctypes.WinDLL("kernel32", use_last_error=True)
+
+DEBUG_ONLY_THIS_PROCESS = 0x2
+EXCEPTION_DEBUG_EVENT = 1
+CREATE_THREAD_DEBUG_EVENT = 2
+CREATE_PROCESS_DEBUG_EVENT = 3
+EXIT_PROCESS_DEBUG_EVENT = 5
+LOAD_DLL_DEBUG_EVENT = 6
+DBG_CONTINUE = 0x00010002
+DBG_EXCEPTION_NOT_HANDLED = 0x80010001
+EXCEPTION_ACCESS_VIOLATION = 0xC0000005
+THREAD_ALL = 0x001F03FF
+WOW64_CONTEXT_FULL = 0x0001000B
+
+
+class EXCEPTION_RECORD(ctypes.Structure):
+    pass
+
+
+EXCEPTION_RECORD._fields_ = [("ExceptionCode", wt.DWORD), ("ExceptionFlags", wt.DWORD),
+                             ("ExceptionRecord", ctypes.c_void_p), ("ExceptionAddress", ctypes.c_void_p),
+                             ("NumberParameters", wt.DWORD), ("ExceptionInformation", ctypes.c_size_t * 15)]
+
+
+class EXCEPTION_DEBUG_INFO(ctypes.Structure):
+    _fields_ = [("ExceptionRecord", EXCEPTION_RECORD), ("dwFirstChance", wt.DWORD)]
+
+
+class DEBUG_EVENT_UNION(ctypes.Union):
+    _fields_ = [("Exception", EXCEPTION_DEBUG_INFO), ("raw", ctypes.c_byte * 160)]
+
+
+class DEBUG_EVENT(ctypes.Structure):
+    _fields_ = [("dwDebugEventCode", wt.DWORD), ("dwProcessId", wt.DWORD), ("dwThreadId", wt.DWORD),
+                ("u", DEBUG_EVENT_UNION)]
+
+
+class STARTUPINFO(ctypes.Structure):
+    _fields_ = [("cb", wt.DWORD), ("lpReserved", wt.LPWSTR), ("lpDesktop", wt.LPWSTR), ("lpTitle", wt.LPWSTR),
+                ("dwX", wt.DWORD), ("dwY", wt.DWORD), ("dwXSize", wt.DWORD), ("dwYSize", wt.DWORD),
+                ("dwXCountChars", wt.DWORD), ("dwYCountChars", wt.DWORD), ("dwFillAttribute", wt.DWORD),
+                ("dwFlags", wt.DWORD), ("wShowWindow", wt.WORD), ("cbReserved2", wt.WORD),
+                ("lpReserved2", ctypes.c_void_p), ("hStdInput", wt.HANDLE), ("hStdOutput", wt.HANDLE),
+                ("hStdError", wt.HANDLE)]
+
+
+class PROCESS_INFORMATION(ctypes.Structure):
+    _fields_ = [("hProcess", wt.HANDLE), ("hThread", wt.HANDLE), ("dwProcessId", wt.DWORD), ("dwThreadId", wt.DWORD)]
+
+
+class WOW64_CONTEXT(ctypes.Structure):
+    _fields_ = [("ContextFlags", wt.DWORD), ("Dr", wt.DWORD * 6), ("FloatSave", ctypes.c_byte * 112),
+                ("SegGs", wt.DWORD), ("SegFs", wt.DWORD), ("SegEs", wt.DWORD), ("SegDs", wt.DWORD),
+                ("Edi", wt.DWORD), ("Esi", wt.DWORD), ("Ebx", wt.DWORD), ("Edx", wt.DWORD),
+                ("Ecx", wt.DWORD), ("Eax", wt.DWORD), ("Ebp", wt.DWORD), ("Eip", wt.DWORD),
+                ("SegCs", wt.DWORD), ("EFlags", wt.DWORD), ("Esp", wt.DWORD), ("SegSs", wt.DWORD),
+                ("ExtendedRegisters", ctypes.c_byte * 512)]
+
+
+def load_functions():
+    heads = []
+    with open(CORPUS, encoding="utf-8") as f:
+        for line in f:
+            if line.startswith("// ===== "):
+                m = re.match(r"// ===== (\S+) @ ([0-9a-f]+)", line)
+                heads.append((int(m.group(2), 16), m.group(1)))
+    heads.sort()
+    return heads
+
+
+def main():
+    args = sys.argv[1:]
+    seconds = 150
+    report_all = False
+    if "--seconds" in args:
+        i = args.index("--seconds")
+        seconds = int(args[i + 1])
+        del args[i:i + 2]
+    if "--all" in args:
+        report_all = True
+        args.remove("--all")
+    if "--" in args:
+        args = args[args.index("--") + 1:]
+
+    heads = load_functions()
+    starts = [h[0] for h in heads]
+
+    def name(eip):
+        if not (0x401000 <= eip < 0x7EB000):
+            return "(outside exe)"
+        i = bisect.bisect_right(starts, eip) - 1
+        return "%s+%X" % (heads[i][1], eip - heads[i][0])
+
+    si = STARTUPINFO()
+    si.cb = ctypes.sizeof(si)
+    pi = PROCESS_INFORMATION()
+    cmd = '"%s" %s' % (GAME, " ".join(args))
+    if not k32.CreateProcessW(None, ctypes.create_unicode_buffer(cmd), None, None, False, DEBUG_ONLY_THIS_PROCESS,
+                              None, os.path.dirname(GAME), ctypes.byref(si), ctypes.byref(pi)):
+        print("CreateProcess failed", ctypes.get_last_error())
+        return
+    print("started pid", pi.dwProcessId)
+    hproc = pi.hProcess
+
+    def read(addr, size):
+        buf = ctypes.create_string_buffer(size)
+        n = ctypes.c_size_t()
+        k32.ReadProcessMemory(hproc, ctypes.c_void_p(addr), buf, size, ctypes.byref(n))
+        return buf.raw[:n.value]
+
+    def stack(esp):
+        data = read(esp, 0x800)
+        res = []
+        for i in range(0, len(data) - 3, 4):
+            v = int.from_bytes(data[i:i + 4], "little")
+            if 0x401005 <= v < 0x7EB000:
+                pre = read(v - 6, 6)
+                if len(pre) == 6 and (pre[1] == 0xE8 or (pre[0] == 0xFF and (pre[1] & 0x38) == 0x10)
+                                      or (pre[4] == 0xFF and (pre[5] & 0x38) == 0x10)):
+                    res.append(v)
+        return res
+
+    deadline = time.time() + seconds
+    ev = DEBUG_EVENT()
+    reported = 0
+    while time.time() < deadline:
+        if not k32.WaitForDebugEvent(ctypes.byref(ev), 500):
+            continue
+        status = DBG_CONTINUE
+        code = ev.dwDebugEventCode
+        if code == EXCEPTION_DEBUG_EVENT:
+            rec = ev.u.Exception.ExceptionRecord
+            exc = rec.ExceptionCode & 0xFFFFFFFF
+            addr = rec.ExceptionAddress or 0
+            if exc == EXCEPTION_ACCESS_VIOLATION and ev.u.Exception.dwFirstChance:
+                in_exe = 0x401000 <= addr < 0x7EB000
+                if report_all or in_exe or reported == 0:
+                    h = k32.OpenThread(THREAD_ALL, False, ev.dwThreadId)
+                    ctx = WOW64_CONTEXT()
+                    ctx.ContextFlags = WOW64_CONTEXT_FULL
+                    k32.Wow64GetThreadContext(h, ctypes.byref(ctx))
+                    k32.CloseHandle(h)
+                    kind = {0: "read", 1: "write", 8: "execute"}.get(rec.ExceptionInformation[0], "?")
+                    print("ACCESS VIOLATION at %08X %s: %s of %08X (thread %d)" % (
+                        addr, name(addr), kind, rec.ExceptionInformation[1], ev.dwThreadId))
+                    print("  eax=%08X ebx=%08X ecx=%08X edx=%08X esi=%08X edi=%08X ebp=%08X esp=%08X" % (
+                        ctx.Eax, ctx.Ebx, ctx.Ecx, ctx.Edx, ctx.Esi, ctx.Edi, ctx.Ebp, ctx.Esp))
+                    print("  code: " + read(addr, 16).hex())
+                    print("  stack: " + " <- ".join(name(r) for r in stack(ctx.Esp)[:10]))
+                    reported += 1
+                    if in_exe and not report_all:
+                        break
+                status = DBG_EXCEPTION_NOT_HANDLED
+            elif exc not in (0x80000003, 0x4000001F):  # breakpoints (incl. WOW64 initial) are continued
+                status = DBG_EXCEPTION_NOT_HANDLED
+        elif code == EXIT_PROCESS_DEBUG_EVENT:
+            print("process exited")
+            return
+        k32.ContinueDebugEvent(ev.dwProcessId, ev.dwThreadId, status)
+    k32.TerminateProcess(hproc, 0)
+    print("done; reported", reported)
+
+
+if __name__ == "__main__":
+    main()

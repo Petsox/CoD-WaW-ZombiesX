@@ -1,0 +1,256 @@
+// ZombiesX: GSC/CSC source patching.
+//
+// WaW compiles scripts from source text (rawfile assets) when a map loads. Scr_ReadFile_FastFile
+// (0x68AE30) looks the rawfile up and hands rawfile->buffer to the compiler. Before that happens we
+// merge in replacement functions from zombiesx\scripts\<script path> next to the exe:
+//
+//   zombiesx\scripts\maps\_callbackglobal.gsc   containing e.g.   Player_BreadCrumb_Reset(position, angles) { ... }
+//
+// Every function defined in the patch file replaces the same-named function of the loaded script
+// (or is appended when the script has no such function). This applies to stock scripts and to the
+// copies custom maps ship in their own fastfiles.
+//
+// The text "ZX_MAX_PLAYERS" in a patch file is replaced with the player capacity.
+
+#include "StdInc.h"
+#include <safetyhook.hpp>
+#include <cctype>
+
+int ZX_MaxPlayers();
+
+namespace zx
+{
+	struct RawFile
+	{
+		const char* name;
+		int len;
+		const char* buffer;
+	};
+
+	const int ASSET_TYPE_RAWFILE = 0x20;
+
+	RawFile* DB_FindRawFile(const char* name)
+	{
+		return ((RawFile * (__cdecl*)(int, const char*, bool, int))0x48DA30)(ASSET_TYPE_RAWFILE, name, false, 0);
+	}
+
+	// ---------------------------------------------------------------------------------------------
+	// tiny GSC scanner: finds top-level function definitions "name(params) { ... }"
+
+	struct FuncSpan
+	{
+		std::string name;
+		size_t start; // first character of the name
+		size_t end;   // one past the closing brace
+	};
+
+	// Skips a string literal or comment starting at i; returns the new index (or i if none).
+	size_t SkipNonCode(const std::string& s, size_t i)
+	{
+		if (s.compare(i, 2, "//") == 0)
+		{
+			size_t e = s.find('\n', i);
+			return e == std::string::npos ? s.size() : e;
+		}
+		if (s.compare(i, 2, "/*") == 0)
+		{
+			size_t e = s.find("*/", i + 2);
+			return e == std::string::npos ? s.size() : e + 2;
+		}
+		if (s.compare(i, 2, "/#") == 0) // developer block: treat as code, only the markers are special
+			return i;
+		if (s[i] == '"')
+		{
+			size_t j = i + 1;
+			while (j < s.size() && s[j] != '"')
+				j += s[j] == '\\' ? 2 : 1;
+			return j + 1;
+		}
+		return i;
+	}
+
+	std::vector<FuncSpan> FindFunctions(const std::string& s)
+	{
+		std::vector<FuncSpan> out;
+		int depth = 0;
+		size_t i = 0;
+		while (i < s.size())
+		{
+			size_t j = SkipNonCode(s, i);
+			if (j != i)
+			{
+				i = j;
+				continue;
+			}
+			char c = s[i];
+			if (c == '{')
+				depth++;
+			else if (c == '}')
+				depth--;
+			else if (depth == 0 && (isalpha((unsigned char)c) || c == '_') && (i == 0 || !(isalnum((unsigned char)s[i - 1]) || s[i - 1] == '_')))
+			{
+				// identifier at top level: a function definition is  ident ( ... ) {
+				size_t k = i;
+				while (k < s.size() && (isalnum((unsigned char)s[k]) || s[k] == '_'))
+					k++;
+				std::string ident = s.substr(i, k - i);
+				size_t p = k;
+				while (p < s.size() && isspace((unsigned char)s[p]))
+					p++;
+				if (p < s.size() && s[p] == '(' && ident != "include" && ident != "using_animtree")
+				{
+					int paren = 0;
+					size_t q = p;
+					for (; q < s.size(); q++)
+					{
+						if (s[q] == '(')
+							paren++;
+						else if (s[q] == ')' && --paren == 0)
+							break;
+					}
+					size_t b = q + 1;
+					while (b < s.size())
+					{
+						size_t nb = SkipNonCode(s, b);
+						if (nb != b)
+						{
+							b = nb;
+							continue;
+						}
+						if (!isspace((unsigned char)s[b]))
+							break;
+						b++;
+					}
+					if (b < s.size() && s[b] == '{')
+					{
+						// matching close brace
+						int d = 0;
+						size_t e = b;
+						while (e < s.size())
+						{
+							size_t ne = SkipNonCode(s, e);
+							if (ne != e)
+							{
+								e = ne;
+								continue;
+							}
+							if (s[e] == '{')
+								d++;
+							else if (s[e] == '}' && --d == 0)
+								break;
+							e++;
+						}
+						out.push_back({ ident, i, e + 1 });
+						i = e + 1;
+						continue;
+					}
+				}
+				i = k;
+				continue;
+			}
+			i++;
+		}
+		return out;
+	}
+
+	std::string Lower(std::string s)
+	{
+		for (char& c : s)
+			c = (char)tolower((unsigned char)c);
+		return s;
+	}
+
+	// Merges the functions of `patch` into `source`.
+	std::string MergeFunctions(const std::string& source, const std::string& patch, const char* file, int& replaced, int& added)
+	{
+		std::vector<FuncSpan> orig = FindFunctions(source);
+		std::vector<FuncSpan> repl = FindFunctions(patch);
+
+		std::string out = source;
+		// replace from the back so earlier offsets stay valid
+		std::vector<std::pair<FuncSpan, std::string>> edits;
+		for (const FuncSpan& r : repl)
+		{
+			std::string body = patch.substr(r.start, r.end - r.start);
+			auto it = std::find_if(orig.begin(), orig.end(), [&](const FuncSpan& o) { return Lower(o.name) == Lower(r.name); });
+			if (it != orig.end())
+			{
+				edits.push_back({ *it, body });
+				replaced++;
+			}
+			else
+			{
+				out += "\n" + body + "\n";
+				added++;
+			}
+		}
+		std::sort(edits.begin(), edits.end(), [](auto& a, auto& b) { return a.first.start > b.first.start; });
+		for (auto& e : edits)
+			out.replace(e.first.start, e.first.end - e.first.start, e.second);
+		return out;
+	}
+
+	// ---------------------------------------------------------------------------------------------
+
+	std::string patchDir;
+	std::map<std::string, std::string> patchedSource; // script name -> patched text (kept alive)
+
+	bool ReadFileText(const std::string& path, std::string& out)
+	{
+		std::ifstream f(path, std::ios::binary);
+		if (!f)
+			return false;
+		out.assign(std::istreambuf_iterator<char>(f), std::istreambuf_iterator<char>());
+		return true;
+	}
+
+	void PatchScript(const char* filename)
+	{
+		RawFile* rf = DB_FindRawFile(filename);
+		if (!rf || !rf->buffer)
+			return;
+
+		auto cached = patchedSource.find(filename);
+		if (cached != patchedSource.end() && rf->buffer == cached->second.c_str())
+			return; // already patched
+
+		std::string path = patchDir + filename;
+		for (char& c : path)
+			if (c == '/')
+				c = '\\';
+		std::string patch;
+		if (!ReadFileText(path, patch))
+			return;
+
+		size_t pos;
+		std::string cap = std::to_string(ZX_MaxPlayers());
+		while ((pos = patch.find("ZX_MAX_PLAYERS")) != std::string::npos)
+			patch.replace(pos, strlen("ZX_MAX_PLAYERS"), cap);
+
+		int replaced = 0, added = 0;
+		std::string merged = MergeFunctions(rf->buffer, patch, filename, replaced, added);
+		std::string& keep = patchedSource[filename];
+		keep = merged;
+		rf->buffer = keep.c_str();
+		rf->len = (int)keep.size();
+		Com_Printf(0, "zx: patched script %s (%d replaced, %d added)\n", filename, replaced, added);
+	}
+
+	SafetyHookInline Scr_ReadFile_FastFile_hook;
+
+	char* __cdecl Scr_ReadFile_FastFile(int inst, int unused, char* filename, const char* codepos, int archive)
+	{
+		PatchScript(filename);
+		return Scr_ReadFile_FastFile_hook.unsafe_ccall<char*>(inst, unused, filename, codepos, archive);
+	}
+}
+
+void ZX_PatchScripts()
+{
+	char exe[MAX_PATH];
+	GetModuleFileNameA(nullptr, exe, MAX_PATH);
+	std::string dir = exe;
+	dir = dir.substr(0, dir.find_last_of("\\/") + 1);
+	zx::patchDir = dir + "zombiesx\\scripts\\";
+	zx::Scr_ReadFile_FastFile_hook = safetyhook::create_inline(0x68AE30, zx::Scr_ReadFile_FastFile);
+}

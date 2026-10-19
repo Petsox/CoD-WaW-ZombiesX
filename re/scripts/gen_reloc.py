@@ -1,19 +1,26 @@
-"""Find and classify every instruction operand that points into MAX_CLIENTS-sized static arrays.
+"""Generate the relocation table that lets the SP exe hold N (runtime capacity) players instead of 4.
 
-Arrays that are adjacent in memory are relocated as a *group* keeping their order, so an address
-that is both "end of array A" and "start of array B" maps consistently.
+Two transformations:
 
-For each operand value v in [group_start, group_end]:
-  elem   - v < group_end: relocate piecewise (array i: new_base_i + (v - old_base_i))
-  end    - v == group_end as an immediate: loop bound, becomes new group end
-  field  - v == group_end as an absolute memory operand: next field of the struct, left alone
-  ?      - anything else at group_end (needs review)
+T1  group relocation - standalone [4] arrays (and arrays that are adjacent in memory, kept in their
+    order as a group) are moved to new N-slot arrays. Operands pointing into the old group are
+    patched to the matching place in the new group.
 
-Every `cmp` against an immediate inside a group is also listed for manual review, because another
-array's loop bound can land inside our range by coincidence. Sites listed in SKIP are excluded
-after review.
+T2  struct grow - a struct instance that embeds a [4] array is moved to a bigger allocation where the
+    array has N slots in place and every field after it is shifted by delta = (N-4)*stride.
+    Operands into the static instance are patched (new base + remapped offset), and pointer-relative
+    displacements that address fields after the array are shifted by delta.
 
-Writes re/out/reloc_report.txt and, with --emit, t4m/t4m/ZX_RelocTable.h.
+Classification of an operand value v for a group/instance:
+  elem      inside the region: relocate
+  end       == region end as an immediate, accepted per the group's end policy: loop bound
+  endfield  just past a group's end in a `cmp` inside a loop stepping by the group's stride
+            (pointer to a field of every slot): end + field offset
+  (others)  next field of an enclosing struct / unrelated: left alone
+
+Every reviewed false positive goes in SKIP. Output: re/out/reloc_report.txt, and with --emit
+t4m/t4m/ZX_RelocTable.h.
+
 usage: python gen_reloc.py <exe> [--emit]
 """
 import collections
@@ -28,40 +35,71 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 RE_DIR = os.path.dirname(HERE)
 ROOT = os.path.dirname(RE_DIR)
 
+OLD_COUNT = 4
 SVS = 0x23D5C80
 
-# group -> ordered list of (array name, old base, stride per client slot). Old count is 4 for all.
-GROUPS = {
-    "clients": [
-        ("svs_clients", SVS + 0x171410, 0x58D30),
-    ],
-    "snapshots": [
+# ---------------------------------------------------------------------------------------------
+# T1 groups: ordered (array name, old base, stride); options:
+#   end:        "imm" - any immediate equal to the group end is a loop bound
+#               "loop" - only an immediate near an add/lea/sub of the last stride
+#   bases_only: arrays only ever referenced at exact slot bases (other values are coincidences)
+#   only_in:    restrict to instructions inside these [start, end) ranges
+#   endfield:   accept `cmp reg, end + fieldOffset` loop bounds
+T1_GROUPS = {
+    "clients": dict(arrays=[("svs_clients", SVS + 0x171410, 0x58D30)], end="imm", endfield=True),
+    "snapshots": dict(arrays=[
         ("svs_nextSnapshotEntities", SVS + 0x2D48DC, 4),
         ("svs_nextSnapshotClients", SVS + 0x2D48EC, 4),
         ("svs_nextSnapshotActors", SVS + 0x2D48FC, 4),
         ("svs_snapshotEntities", SVS + 0x2D490C, 0x16F800),
         ("svs_snapshotClients", SVS + 0x89290C, 0x2500),
         ("svs_snapshotActors", SVS + 0x89BD0C, 0xF000),
-    ],
-    "animcmds": [
+    ], end="imm", bases_only={"svs_snapshotEntities", "svs_snapshotClients", "svs_snapshotActors"}),
+    "animcmds": dict(arrays=[
         ("svs_nextSnapshotAnimCmds", SVS + 0x917168, 4),
         ("svs_snapshotAnimCmds", SVS + 0x917178, 0xB0000),
-    ],
-    "deaths_score": [
+    ], end="imm", bases_only={"svs_snapshotAnimCmds"}),
+    "deaths_score": dict(arrays=[
         ("svs_playerDeaths", SVS + 0xBD780C, 4),
         ("svs_playerScore", SVS + 0xBD781C, 4),
-    ],
+    ], end="loop"),
+    # svsHeader (0x300DC00) per-client arrays; slots 4..N-1 are filled by a post-hook on its init.
+    "hdr_snap": dict(arrays=[
+        ("hdr_nextSnapshotEntities", 0x300DC20, 4),
+        ("hdr_snapshotEntities", 0x300DC30, 4),
+        ("hdr_snapshotClients", 0x300DC40, 4),
+        ("hdr_snapshotActors", 0x300DC50, 4),
+    ], end="loop"),
+    "hdr_anim": dict(arrays=[("hdr_snapshotAnimCmds", 0x300DC88, 4)], end="loop"),
+    # per-client C++ objects (0x808 each, a member object with a vtable at +0x154) used by player
+    # movement / collision; constructed by 0x7E8A10, destroyed by 0x7EA4C0, reset in G_ShutdownGame.
+    # level.actors (0x46E7DF8) starts 8 bytes after the array, so its end is only a loop bound.
+    "pm_ctx": dict(arrays=[("g_pmCtx", 0x46E5DD0, 0x808)], end="loop"),
+    # g_clients sits right before `level`, so only G_InitGame's own references are touched.
+    "g_clients": dict(arrays=[("g_clients", 0x18ED068, 0x2348)], end="loop",
+                      only_in=[(0x502020, 0x502900)]),
 }
-OLD_COUNT = 4
 
-# Reviewed false positives: instruction addresses whose operand only coincidentally falls in a group.
+CG = 0x34732B8   # cgArray (cg_s, a single local client)
+
+# T3 anchored extraction: a [4] array embedded in a parent struct is moved to new memory located at
+# the same distance D from every parent instance, so the parent layout stays untouched (neighbouring
+# arrays, biased bases) and pointer-relative accesses only need disp + D.
+#   instances:   absolute address of the array start in every static parent instance
+#   rel_off:     offset of the array inside the parent (for pointer-relative accesses)
+#   rel_exclude: functions whose matching displacements belong to other structures
+T3_ARRAYS = {
+    "bgs_clientInfo": dict(stride=0x594, rel_off=0x87A28,
+                           instances=[0x1855830 + 0x87A28, CG + 0xBD168 + 0x87A28],
+                           rel_exclude={0x42A2D0, 0x6DEC70, 0x738750}),
+    "snap_parseClients": dict(stride=0x94, rel_off=0x544CC,
+                              instances=[CG + 0x2C + 0x544CC, CG + 0x2C + 0x55620 + 0x544CC]),
+    "cg_scores": dict(stride=0x34, rel_off=0xB8150, instances=[CG + 0xB8150]),
+}
+
 SKIP = {
     0x0062E656: "challenge table loop bound in SV_DirectConnect (0x2CECDFC), not animCmds",
 }
-
-# Per-client snapshot buffers are only ever referenced at their exact slot base addresses (through
-# svsHeader pointers); other values in their range are collision-mask constants such as 0x280E833.
-BASES_ONLY = {"svs_snapshotEntities", "svs_snapshotClients", "svs_snapshotActors", "svs_snapshotAnimCmds"}
 
 
 def load(path):
@@ -77,126 +115,187 @@ def load(path):
     return data, secs
 
 
-def group_bounds(arrays):
-    start = arrays[0][1]
-    last = arrays[-1]
-    end = last[1] + last[2] * OLD_COUNT
-    # sanity: consecutive arrays must be contiguous
-    for (n1, b1, s1), (n2, b2, s2) in zip(arrays, arrays[1:]):
-        assert b1 + s1 * OLD_COUNT == b2, "%s does not end where %s begins" % (n1, n2)
-    return start, end
+def operands(ins):
+    """(value, source) for every imm/disp operand: source is imm, abs (no regs) or rel (base/index)."""
+    for op in ins.operands:
+        if op.type == x86.X86_OP_IMM:
+            yield op.imm & 0xFFFFFFFF, "imm"
+        elif op.type == x86.X86_OP_MEM:
+            yield op.mem.disp & 0xFFFFFFFF, ("rel" if (op.mem.base or op.mem.index) else "abs")
 
 
-def array_of(arrays, v):
-    """Index of the array containing v (v < group end)."""
-    for i, (name, base, stride) in enumerate(arrays):
-        if base <= v < base + stride * OLD_COUNT:
-            return i
-    raise ValueError
+def steps_by(insns, idx, stride, back=10):
+    tok = "0x%x" % stride
+    return any(p.mnemonic in ("add", "lea", "sub", "imul") and tok in p.op_str for p in insns[max(0, idx - back):idx + 3])
+
+
+FUNCS = []
+
+
+def load_funcs():
+    corpus = os.path.join(RE_DIR, "out", "decomp", "sp_all.c")
+    import re as _re
+    with open(corpus, encoding="utf-8") as f:
+        for line in f:
+            if line.startswith("// ===== "):
+                FUNCS.append(int(_re.match(r"// ===== \S+ @ ([0-9a-f]+)", line).group(1), 16))
 
 
 def main():
+    load_funcs()
     data, secs = load(sys.argv[1])
     va, raw, rsz = secs[0]
     md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_32)
     md.detail = True
     md.skipdata = True
-
-    bounds = {g: group_bounds(a) for g, a in GROUPS.items()}
-    hits = collections.defaultdict(list)  # group -> [(addr, pos, value, kind, arrayIdx, text, is_cmp_imm)]
     insns = [i for i in md.disasm(data[raw:raw + rsz], va) if i.id != 0]
-    for idx, ins in enumerate(insns):
-        # loop bound just past a group's end: cmp reg, end + fieldOffset, in a loop stepping by the
-        # group's last stride (pointer to a field of every slot)
-        if ins.mnemonic == "cmp" and ins.operands[-1].type == x86.X86_OP_IMM:
-            v = ins.operands[-1].imm & 0xFFFFFFFF
-            claimed = False
-            for g, (start, end) in bounds.items():
-                stride = GROUPS[g][-1][2]
-                if end < v < end + stride and stride >= 0x100:
-                    steps = [p for p in insns[max(0, idx - 8):idx]
-                             if p.mnemonic in ("add", "lea") and ("0x%x" % stride) in p.op_str]
-                    if steps:
-                        pos = bytes(ins.bytes).find(struct.pack("<I", v))
-                        hits[g].append((ins.address, pos, v, "endfield", len(GROUPS[g]) - 1,
-                                        "%s %s" % (ins.mnemonic, ins.op_str), True))
-                        claimed = True
-            if claimed:
+
+    sites = []   # (insn, pos, value, target, kind, offset, text)
+    report = collections.defaultdict(list)
+
+    # ---- T1
+    for g, spec in T1_GROUPS.items():
+        arrays = spec["arrays"]
+        for (n1, b1, s1), (n2, b2, s2) in zip(arrays, arrays[1:]):
+            assert b1 + s1 * OLD_COUNT == b2, "%s does not end where %s begins" % (n1, n2)
+        start = arrays[0][1]
+        last = arrays[-1]
+        end = last[1] + last[2] * OLD_COUNT
+        for idx, ins in enumerate(insns):
+            if "only_in" in spec and not any(a <= ins.address < b for a, b in spec["only_in"]):
                 continue
-        for op in ins.operands:
-            if op.type == x86.X86_OP_IMM:
-                v, src = op.imm & 0xFFFFFFFF, "imm"
-            elif op.type == x86.X86_OP_MEM:
-                v, src = op.mem.disp & 0xFFFFFFFF, ("mem" if (op.mem.base or op.mem.index) else "abs")
-            else:
+            if ins.address in SKIP:
                 continue
-            for g, (start, end) in bounds.items():
-                if not (start <= v <= end):
-                    continue
-                if v < end:
-                    kind, ai = "elem", array_of(GROUPS[g], v)
-                    name, base, stride = GROUPS[g][ai]
-                    if name in BASES_ONLY and (v - base) % stride:
-                        continue
-                elif src == "imm":
-                    kind, ai = "end", len(GROUPS[g]) - 1
-                elif src == "abs":
-                    kind, ai = "field", -1
-                else:
-                    kind, ai = "?", -1
+            text = "%s %s" % (ins.mnemonic, ins.op_str)
+            for v, src in operands(ins):
                 pos = bytes(ins.bytes).find(struct.pack("<I", v))
-                is_cmp_imm = ins.mnemonic == "cmp" and src == "imm"
-                hits[g].append((ins.address, pos, v, kind, ai, "%s %s" % (ins.mnemonic, ins.op_str), is_cmp_imm))
+                if start <= v < end:
+                    for name, base, stride in arrays:
+                        if base <= v < base + stride * OLD_COUNT:
+                            break
+                    if name in spec.get("bases_only", ()) and (v - base) % stride:
+                        continue
+                    sites.append((ins.address, pos, v, name, "ELEM", v - base, text))
+                    report[g].append((ins.address, "elem", name, text))
+                elif v == end and src == "imm":
+                    if spec["end"] == "imm" or steps_by(insns, idx, last[2]):
+                        sites.append((ins.address, pos, v, last[0], "END", 0, text))
+                        report[g].append((ins.address, "end", last[0], text))
+                elif (spec.get("endfield") and src == "imm" and ins.mnemonic == "cmp"
+                      and end < v < end + last[2] and steps_by(insns, idx, last[2])):
+                    sites.append((ins.address, pos, v, last[0], "END", v - end, text))
+                    report[g].append((ins.address, "endfield", last[0], text))
+
+    # ---- T3
+    import bisect as _b
+    fstarts = sorted(FUNCS)
+    def func_of(addr):
+        i = _b.bisect_right(fstarts, addr) - 1
+        return fstarts[i] if i >= 0 else 0
+    for aname, spec in T3_ARRAYS.items():
+        stride = spec["stride"]
+        size = stride * OLD_COUNT
+        roff = spec["rel_off"]
+        for idx, ins in enumerate(insns):
+            if ins.address in SKIP:
+                continue
+            text = "%s %s" % (ins.mnemonic, ins.op_str)
+            for v, src in operands(ins):
+                pos = bytes(ins.bytes).find(struct.pack("<I", v))
+                if src in ("imm", "abs") or (src == "rel" and v > 0x1000000):
+                    for k, ibase in enumerate(spec["instances"]):
+                        if ibase <= v < ibase + size:
+                            note = "" if steps_by(insns, idx, stride, back=14) or src == "abs" else "  <-- REVIEW no 0x%x nearby" % stride
+                            sites.append((ins.address, pos, v, aname, "ABS", v - ibase + k * 0x1000000, text))
+                            report[aname].append((ins.address, "abs%d+%X%s" % (k, v - ibase, note), aname, text))
+                        elif (src == "imm" and ibase + size <= v < ibase + size + stride
+                              and (ins.mnemonic == "cmp" or v == ibase + size) and steps_by(insns, idx, stride, back=14)):
+                            sites.append((ins.address, pos, v, aname, "ABSEND", k * 0x1000000 + (v - ibase - size), text))
+                            report[aname].append((ins.address, "absend%d+%X" % (k, v - ibase - size), aname, text))
+                elif src == "rel":
+                    if func_of(ins.address) in spec.get("rel_exclude", ()):
+                        continue
+                    if roff <= v < roff + size:
+                        sites.append((ins.address, pos, v, aname, "REL", v - roff, text))
+                        report[aname].append((ins.address, "rel+%X" % (v - roff), aname, text))
+                    elif v == roff + size and steps_by(insns, idx, stride):
+                        sites.append((ins.address, pos, v, aname, "RELEND", 0, text))
+                        report[aname].append((ins.address, "relend", aname, text))
+
+    # ---- size constants: push 4*stride shortly before a call to memset/memcpy
+    MEMFUNCS = {0x7AFF40, 0x7AFFC0}
+    sized = {spec["stride"] * OLD_COUNT: name for name, spec in T3_ARRAYS.items()}
+    for idx, ins in enumerate(insns):
+        if ins.mnemonic != "push" or ins.operands[0].type != x86.X86_OP_IMM:
+            continue
+        v = ins.operands[0].imm & 0xFFFFFFFF
+        if v not in sized:
+            continue
+        nxt = insns[idx + 1:idx + 8]
+        call = next((n for n in nxt if n.mnemonic == "call"), None)
+        if call is None or call.operands[0].type != x86.X86_OP_IMM or (call.operands[0].imm & 0xFFFFFFFF) not in MEMFUNCS:
+            continue
+        pos = bytes(ins.bytes).find(struct.pack("<I", v))
+        sites.append((ins.address, pos, v, sized[v], "SIZE", 0, "%s %s" % (ins.mnemonic, ins.op_str)))
+        report[sized[v]].append((ins.address, "size", sized[v], "%s %s" % (ins.mnemonic, ins.op_str)))
 
     lines = []
-    for g, arrays in GROUPS.items():
-        start, end = bounds[g]
-        h = hits.get(g, [])
-        c = collections.Counter(x[3] for x in h)
-        lines.append("== group %s %08X..%08X: %d refs %s" % (g, start, end, len(h), dict(c)))
-        for addr, pos, v, kind, ai, text, is_cmp_imm in h:
-            notes = []
-            if pos < 0:
-                notes.append("operand bytes not found")
-            if is_cmp_imm and kind == "elem":
-                notes.append("REVIEW cmp-imm inside group")
-            if addr in SKIP:
-                notes.append("SKIP: " + SKIP[addr])
-            if kind != "elem" or notes:
-                lines.append("   %08X %-5s %-10s %s%s" % (addr, kind, GROUPS[g][ai][0] if ai >= 0 else "-", text,
-                                                      ("  <-- " + "; ".join(notes)) if notes else ""))
+    for g in list(T1_GROUPS) + list(T3_ARRAYS):
+        c = collections.Counter(k.split("+")[0] for _, k, _, _ in report[g])
+        lines.append("== %s: %d sites %s" % (g, len(report[g]), dict(c)))
+        for a, k, n, t in report[g]:
+            if not k.startswith(("elem", "rel+", "abs")) or "REVIEW" in k:
+                lines.append("   %08X %-9s %-26s %s" % (a, k, n, t))
+    bad = [s for s in sites if s[1] < 0]
+    lines.append("operand bytes not found: %d" % len(bad))
+    dup = [a for a, c in collections.Counter((s[0], s[1]) for s in sites).items() if c > 1]
+    lines.append("duplicate sites: %d %s" % (len(dup), dup[:5]))
     out = os.path.join(RE_DIR, "out", "reloc_report.txt")
     open(out, "w").write("\n".join(lines) + "\n")
-    print("\n".join(l for l in lines if l.startswith("==") or "REVIEW" in l or "?" in l.split()[1:2]))
-    print("wrote", out)
-
+    print("\n".join(l for l in lines if not l.startswith("   ")))
     if "--emit" in sys.argv:
-        emit(hits)
+        emit(sites)
 
 
-def emit(hits):
-    arrays = [(g, a) for g, arrs in GROUPS.items() for a in arrs]
-    index = {a[0]: i for i, (g, a) in enumerate(arrays)}
-    rows = []
-    for g, h in hits.items():
-        for addr, pos, v, kind, ai, text, _ in h:
-            if kind not in ("elem", "end") or pos < 0 or addr in SKIP:
-                continue
-            name, base, stride = GROUPS[g][ai]
-            rows.append("\t{ 0x%08X, %d, RA_%s, %s, 0x%X }, // %s" % (
-                addr, pos, name, "RELOC_END" if kind == "end" else "RELOC_ELEM", v - base, text))
+def emit(sites):
+    targets = []
+    for g, spec in T1_GROUPS.items():
+        for name, base, stride in spec["arrays"]:
+            targets.append((name, "T1", g, base, stride, 0, 0))
+    t3_instances = {}
+    for aname, spec in T3_ARRAYS.items():
+        targets.append((aname, "T3", aname, spec["instances"][0], spec["stride"], spec["rel_off"], len(spec["instances"])))
+        t3_instances[aname] = spec["instances"]
     hdr = os.path.join(ROOT, "t4m", "t4m", "ZX_RelocTable.h")
     with open(hdr, "w") as f:
         f.write("// Generated by re/scripts/gen_reloc.py - do not edit by hand.\n#pragma once\n\n")
-        f.write("enum ZX_RelocArray\n{\n" + "".join("\tRA_%s,\n" % a[0] for g, a in arrays) + "\tRA_COUNT\n};\n\n")
-        f.write("struct ZX_RelocArrayDef { const char* name; const char* group; unsigned int base; unsigned int stride; };\n")
-        f.write("static const ZX_RelocArrayDef zx_relocArrays[RA_COUNT] =\n{\n")
-        for g, (name, base, stride) in arrays:
-            f.write('\t{ "%s", "%s", 0x%08X, 0x%X },\n' % (name, g, base, stride))
-        f.write("};\n\nenum ZX_RelocKind { RELOC_ELEM, RELOC_END };\n")
-        f.write("struct ZX_RelocSite { unsigned int insn; int operandPos; ZX_RelocArray array; ZX_RelocKind kind; unsigned int oldOffset; };\n")
-        f.write("static const ZX_RelocSite zx_relocSites[] =\n{\n" + "\n".join(rows) + "\n};\n")
-    print("emitted", len(rows), "sites to", hdr)
+        f.write("namespace zx\n{\n")
+        f.write("\tenum RelocTarget\n\t{\n" + "".join("\t\tRT_%s,\n" % t[0] for t in targets) + "\t\tRT_COUNT\n\t};\n\n")
+        f.write("\tenum RelocTargetType { T1_ARRAY, T3_ANCHORED };\n")
+        f.write("\t// T3: base = first instance's array start, arrayOff = offset in parent, size = number of instances\n")
+        f.write("\tstruct RelocTargetDef { const char* name; RelocTargetType type; const char* group; unsigned int base; unsigned int stride; unsigned int arrayOff; unsigned int size; };\n")
+        f.write("\tstatic const RelocTargetDef relocTargets[RT_COUNT] =\n\t{\n")
+        tt = {"T1": "T1_ARRAY", "T3": "T3_ANCHORED"}
+        for name, typ, g, base, stride, aoff, size in targets:
+            f.write('\t\t{ "%s", %s, "%s", 0x%08X, 0x%X, 0x%X, 0x%X },\n' % (name, tt[typ], g, base, stride, aoff, size))
+        f.write("\t};\n\n")
+        f.write("\t// instance array starts of each T3 target, in RelocTarget order\n")
+        f.write("\tstatic const unsigned int relocT3Instances[][4] =\n\t{\n")
+        for name, typ, g, base, stride, aoff, size in targets:
+            if typ == "T3":
+                inst = t3_instances[name] + [0] * (4 - len(t3_instances[name]))
+                f.write("\t\t{ %s }, // %s\n" % (", ".join("0x%08X" % x for x in inst), name))
+        f.write("\t};\n\n")
+        f.write("\t// RK_ABS/RK_ABSEND offset: instance index * 0x1000000 + offset in the array\n")
+        f.write("\tenum RelocKind { RK_ELEM, RK_END, RK_ABS, RK_ABSEND, RK_REL, RK_RELEND, RK_SIZE };\n")
+        f.write("\tstruct RelocSite { unsigned int insn; unsigned char pos; unsigned char target; unsigned char kind; unsigned int oldValue; unsigned int offset; };\n")
+        f.write("\tstatic const RelocSite relocSites[] =\n\t{\n")
+        for addr, pos, v, target, kind, off, text in sorted(sites):
+            if pos < 0:
+                continue
+            f.write("\t\t{ 0x%08X, %d, RT_%s, RK_%s, 0x%08X, 0x%X }, // %s\n" % (addr, pos, target, kind, v, off, text))
+        f.write("\t};\n}\n")
+    print("emitted %d sites to %s" % (len([s for s in sites if s[1] >= 0]), hdr))
 
 
 if __name__ == "__main__":

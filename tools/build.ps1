@@ -11,4 +11,5 @@ if (-not $ok) { "BUILD FAILED"; exit 1 }
 Get-Process CoDWaW -ErrorAction SilentlyContinue | Stop-Process -Force -Confirm:$false
 Start-Sleep 1
 Copy-Item (Join-Path $root "t4m\t4m\Release\d3d9.dll") (Join-Path $root "testgame\d3d9.dll") -Force -ErrorAction Stop
-"copied d3d9.dll to testgame"
+Copy-Item (Join-Path $root "zombiesx") (Join-Path $root "testgame") -Recurse -Force
+"copied d3d9.dll and zombiesx\ to testgame"
