@@ -77,6 +77,18 @@ All of this is fixable in GSC (wrap with `% 4`, add extra spawn structs).
 - `cgArray` (cg_s) 0x34732B8. `level_bgs` 0x1855830. `cg_bgs` 0x3530420. In both bgs_s, `clientInfo[4]` is at +0x87A28 (stride 0x594). cg_s `scores[4]` is at +0xB8150. snapshot_s `parseClients[4]` is at +0x544CC.
 - SV_DirectConnect 0x62E3A0 loops to `sv_maxclients` (dynamic). It contains "join in progress isn't allowed in COOP", which needs checking. A party slot lookup goes through FUN_0064f9e0(&0x4DA9A00).
 
+## Server snapshot header and bots
+- `svsHeader` at 0x300DC00 is rebuilt by FUN_00639910 (CoD4-style header for the snapshot worker threads).
+  - Per-client pointer arrays: snapshotEntities 0x300DC30 (buffers 0x26AA58C/0x2819D8C/0x298958C/0x2AF8D8C, stride 0x16F800), snapshotClients 0x300DC40, snapshotActors 0x300DC50, animCmds 0x300DC88.
+  - The header needs relocating or extending too.
+- Bots: FUN_00636070 loops over svs.clients and, for clients with `+0x24 == 0` (netadr type NA_BOT), calls FUN_00635df0 = SV_BotUserMove (random input; `sv_botsPressAttackBtn` dvar ptr 0x2FCDA74).
+- No "addtestclient" command exists in WaW SP. Plan: add one in our DLL by building an NA_BOT netadr and calling SV_DirectConnect, as CoD4's SV_AddTestClient does. Bots fill slots for single-PC testing.
+- `client_s + 0x11544` = gentity pointer (set in SV_DirectConnect).
+
+## Build status
+- T4M-Enhanced builds with VS2022 BT (Release|Win32) → `t4m/t4m/Release/d3d9.dll`. Fixes: Release config, `<setjmp.h>`, LTCG off.
+- The user's installed `d3d9-.dll` (disabled) = T4M from the map packs (MD5 61FC1E90...).
+
 ## Patch design (draft)
 1. **Delivery:** fork T4M-Enhanced (d3d9.dll proxy, already used by many custom maps) and add an `8players` component. All LAN players need it, because client-side arrays change too.
 2. **Static arrays not inside larger structs** (svs.clients, svs snapshot tables, g_clients): allocate 8-slot arrays in the DLL, then rewrite every instruction operand that points into the old array (`new_base + offset`).
