@@ -1,0 +1,17 @@
+# Ghidra database and generated analysis output (large / regenerable)
+re/ghidra_proj/
+re/out/
+# Game binaries (copyrighted, copied from the install)
+re/bin/
+# Build output
+t4m/t4m/Release/
+t4m/t4m/Debug/
+t4m/t4m/x64/
+t4m/t4m/.vs/
+*.user
+*.obj
+*.pdb
+*.ilk
+*.ipdb
+*.iobj
+__pycache__/

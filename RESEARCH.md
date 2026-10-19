@@ -1,0 +1,111 @@
+# WaW Zombies >4 players: research notes (2026-10-19)
+
+## Game install facts (E:\Smazenky\Call of Duty - World at War)
+- Version 1.7, CD release, Czech localisation.
+- `CoDWaW.exe` / `CoDWaW_orig.exe` (identical, MD5 5924EF5A...): SP/co-op/Zombies exe. **Code is SecuROM-encrypted** (sections `stxt774`, `stxt371`), so it can't be disassembled statically.
+- `CoDWaW LanFixed.exe` (MD5 19A32A20...): unencrypted SP exe. Its layout **matches the Steam 1.7 addresses** used by JezuzLizard's T4SP-Server-Plugin (e.g. `Com_Printf` 0x59A2C0, `Dvar_FindVar` 0x5EDE30). **This is the binary to reverse.**
+- `CoDWaWmp.exe`: MP exe, not encrypted.
+
+## Where Zombies runs
+Zombies is part of the SP executable's co-op mode, not MP. The co-op party system lives in the SP exe (`party_maxplayers`, `pc_gamesetup_coop`, `msgcoop_*`).
+
+## The 4-player cap is structural in the SP exe
+`sv_maxclients` registration in LanFixed exe @ 0x6319A0:
+```
+push 0x887770        ; description
+push 0x25            ; flags
+push 4               ; max
+push 1               ; min
+mov  eax, 4          ; default
+mov  edi, 0x84f6fc   ; "sv_maxclients"
+call 0x5eeea0        ; Dvar_RegisterInt
+mov  [0x23d5c30], eax
+```
+MP exe (`CoDWaWmp.exe` @ ~0x57AD26): same call with default 0x20 (32), min 1, **max 0x40 (64)**.
+
+Raising the dvar clamp alone won't help. These static arrays are sized MAX_CLIENTS = 4. Offsets come from T4SP-Server-Plugin `src/game/structs.hpp`, commit bf1632f4:
+
+| Struct | Field | Note |
+|---|---|---|
+| serverStatic_s | `client_s clients[4]` @0x171410 | each client_s ≈ 0x58D30 bytes |
+| serverStatic_s | `snapshotEntities[4][5376]`, `snapshotClients[4][64]`, `snapshotActors[4][512]`, `snapshotAnimCmds[4][16384]` | per-client snapshot ring buffers |
+| serverStatic_s | `nextSnapshot*[4]`, `playerScore[4]`, `playerDeaths[4]` | |
+| serverStaticHeader_s | pointer arrays `[4]` | |
+| client_s | `muteList[4]` | |
+| snapshot_s (client) | `clientState_s parseClients[4]` | net receive side |
+| cg_s (client) | `clientInfo_t clientInfo[4]`, `score_t scores[4]` | scoreboard/HUD |
+| sentient_s | `meleeAttackerSpot[4]` | AI melee slots around players |
+| actor_s | `ai_suppression_t Suppressant[4]` | |
+| gentity_s | `flame_timed_damage[4]` | |
+
+Entity numbers 0..3 are reserved for players in `g_entities`. Expect hard-coded `cmp reg, 4`, loop bounds, and net message bit-widths throughout the code. All of these would have to be found and patched.
+
+## Script-side (GSC) 4-player assumptions
+Source: SyndiShanX/COD-GSC-Source `WAW-GSC/maps/_zombiemode*.gsc`
+- `player.entity_num = player GetEntityNumber()` drives character model, viewhands, and voice (`"plr_" + index + "_vox_..."`). Only 4 characters/voice sets exist.
+- Spawn/revive points matched via `script_int == entity_num + 1` (maps place 4 of them).
+- Zombie count already scales: `max += (players-1) * zombie_vars["zombie_ai_per_player"]`.
+- Points, perks, and powerups are mostly per-player loops over `get_players()`, so they're fine for N players.
+
+All of this is fixable in GSC (wrap with `% 4`, add extra spawn structs).
+
+## MP exe has a working actor/AI system
+- WaW MP attack dogs: `maps/mp/_dogs.gsc` → `dog = level.dog_spawner spawnactor(); dog setgoalnode(...)`.
+- MP has `maps/mp/animscripts/` (dog_* plus shared/utility/traverse), path nodes, `Actor_*`, and `addtestclient` (bots).
+- The MP exe even references `nazi_zombie_*` map names and zombie overlays.
+- Open question: does the MP actor code fully support the **human** species (zombie animscripts, melee, traversals, window boards)? SP animscripts for zombies would need porting to `maps/mp/animscripts`.
+
+## MP port ruled out (2026-10-19)
+- Zombie AI uses the generic SP human animscripts (`animscripts/*.gsc`). Together with the `_zombiemode*` scripts they call 335 engine builtins, and **97 are missing in the MP exe**. Among them is the whole anim-tree API (`setanim`, `clearanim`, `setflaggedanimknob*`, `animscripted`, `useanimtree`), with about 600 uses.
+- MP actors (dogs) use `setanimstate("move_run")`. The dog states are hard-coded strings in `CoDWaWmp.exe`, so MP has no general anim system for AI.
+- Custom maps (~99 in E:\Smazenky\smazpacky\ZombiePacks) are SP mods with compiled SP scripts in mod.ff.
+- Side note: SP and MP share the XAssetType enum and fastfile version (IWffu100 / 0x183). GameWorldSp and GameWorldMp have identical layouts.
+- **Decision: patch the SP engine (route 2).**
+
+## SP engine: what we know (LanFixed exe)
+- `svs` (serverStatic_s) base ≈ 0x23D5C80. `sv_maxclients` dvar ptr at 0x23D5C30.
+- `svs.clients` static array at **0x2547090**, stride 0x58D30 (94 code sites use that stride).
+- SV_ChangeMaxClients ≈ 0x6319A0 (registers sv_maxclients 1..4, then copies clients through a hunk temp buffer).
+- svsHeader-like pointer table at 0x300DC40 (snapshotClients[4] ptrs), 0x300DC50 (snapshotActors[4] ptrs), filled at 0x639A01. These can be redirected.
+- Direct code refs into 4-slot server arrays: clients 176, snapshot counters 37, deaths/score 27, animCmds 10, snapshotClients 5, snapshotActors 5 (scan: scratchpad rangescan.py).
+- Still to map: g_entities/level.clients (game), cl/cg arrays (client), netcode bit widths, AI per-player arrays.
+
+## Game-side and client-side globals (found 2026-10-19)
+- `g_entities` 0x176C6F0 (1024 × 0x378). `level` (level_locals_s) 0x18F5D88.
+- `g_clients[4]` 0x18ED068 (4 × 0x2348). It sits right before `level`. **Only G_InitGame (0x502020) references it directly**; everything else goes through `level.clients`.
+- G_InitGame hard-codes `level.maxclients = 4` (0x18F6DC0) and `level.num_entities = 4` (0x18F5D94). It calls SV_LocateGameData(g_entities, 4, 0x378, clients, 0x2348, actors, 0x31B8, ...), which stores to 0x23D4AD8..0x23D4AFC.
+- `cgArray` (cg_s) 0x34732B8. `level_bgs` 0x1855830. `cg_bgs` 0x3530420. In both bgs_s, `clientInfo[4]` is at +0x87A28 (stride 0x594). cg_s `scores[4]` is at +0xB8150. snapshot_s `parseClients[4]` is at +0x544CC.
+- SV_DirectConnect 0x62E3A0 loops to `sv_maxclients` (dynamic). It contains "join in progress isn't allowed in COOP", which needs checking. A party slot lookup goes through FUN_0064f9e0(&0x4DA9A00).
+
+## Patch design (draft)
+1. **Delivery:** fork T4M-Enhanced (d3d9.dll proxy, already used by many custom maps) and add an `8players` component. All LAN players need it, because client-side arrays change too.
+2. **Static arrays not inside larger structs** (svs.clients, svs snapshot tables, g_clients): allocate 8-slot arrays in the DLL, then rewrite every instruction operand that points into the old array (`new_base + offset`).
+   - Loop-end bounds (`old_base + 4*stride`) become `new_base + 8*stride`.
+   - Patch list = union of Ghidra references and a raw capstone operand scan (Ghidra misses some `sub reg, imm` forms).
+3. **[4] arrays embedded inside larger structs** (bgs clientInfo, cg scores, snapshot parseClients, client_s muteList, AI per-player arrays): these can't grow in place.
+   - Static instances: redirect operands to external arrays.
+   - Pointer-based accesses (`cg.snap->parseClients[i]`): hook the functions.
+4. **Hard-coded 4s:** G_InitGame's maxclients/num_entities, the `sv_maxclients` registration max, entity-number `< 4` checks, net bit widths. Candidates: ~104 functions that touch client data and contain a 4-like constant (heuristic list in decomp corpus).
+5. **GSC side:** characters/voices via `entity_num % 4`; extra spawn points. Custom-map compiled scripts need a per-map check.
+
+## Workspace
+- Tools: Ghidra 12.1.4 at F:\Program Files\ghidra_12.1.4_PUBLIC (JDK 24 on PATH). PyGhidra 3.1.0 is pip-installed. Cheat Engine 7.2 is on F:.
+- `re/bin/CoDWaW_sp.exe` = copy of LanFixed exe. `re/bin/CoDWaW_mp.exe` = copy of MP exe.
+- `re/ghidra_proj/WaW/WaW.gpr` = Ghidra project (12.8k functions, 1.08M instructions). `re/scripts/symbols_sp.tsv` = 574 known SP symbols (T4SP plugin, T4M, t4-rtx).
+- `re/scripts/`: `gh.py` (PyGhidra helper), `apply_symbols.py`, `autoname_from_strings.py` (67 names), `decomp.py`, `dump_all.py`, `inventory.py`.
+- `re/out/decomp/sp_all.c` = full decompilation (18.5 MB). `re/out/inventory.md` = per-region reference list (871 refs).
+- Build toolchain: VS 2022 Build Tools in F:\Program Files\Microsoft Visual Studio\2022\BuildTools, Windows SDK 10.0.22621 in C:\Program Files (x86)\Windows Kits\10 (the user approved C: for the SDK).
+
+## Candidate routes (original assessment)
+1. **Port Zombies to the MP exe (most realistic).** 64-client netcode already works, LAN works, AI actors exist. Work: port `_zombiemode*` GSC to MP gametype; port zombie animscripts; make maps compile as MP (needs map sources; custom maps with source are easiest); character/HUD fixes.
+2. **Patch the SP engine to MAX_CLIENTS = 8 (hardest).** Relocate every 4-sized array above (server, client, cgame, AI), patch all loop bounds/compares/bit widths, then GSC fixes. Done as a d3d9.dll proxy (like T4M) or by hand-patching LanFixed exe. It's months of RE, with high crash risk (snapshot/netcode).
+3. **Existing projects to check:** "The Rising" (ModDB; claims up to 64 players, details conflicting); Plutonium T4 (8-player claims come from BO2 threads, unverified for T4, and online-account-based).
+
+## Resources
+- JezuzLizard/T4SP-Server-Plugin: SP exe structs/symbols/decomp (use commit bf1632f4 or branch `thar-be-vm`; `main` is stripped).
+- JezuzLizard/t4sp_bot_warfare: bots in T4SP zombies.
+- JBShady/T4M-Enhanced: d3d9.dll proxy hooking framework for the SP exe, with `include/cod/structs.hpp`.
+- xoxor4d/t4-rtx: another SP-exe hooking codebase (level_locals @ 0x18F5D88).
+- SyndiShanX/COD-GSC-Source (WAW-GSC): full stock GSC, SP+ZM+MP.
+- JBShady/COD5-Remastered: modded stock zombie scripts.
+- ineedbots/t4_bot_warfare: MP bots (testclient handling).
