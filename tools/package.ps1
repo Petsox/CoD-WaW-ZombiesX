@@ -9,12 +9,34 @@ Copy-Item (Join-Path $root "zombiesx") $out -Recurse
 
 @'
 @echo off
-rem ZombiesX test launcher: console log on, server limit raised to 16.
+rem ZombiesX launcher (host or lobby): console log on, joining games in progress allowed.
 cd /d "%~dp0"
 set EXE=CoDWaW LanFixed.exe
 if not exist "%EXE%" set EXE=CoDWaW.exe
-start "" "%EXE%" +set logfile 2 +set developer 1 +set sv_maxclients 16 +set party_joinInProgressAllowed 1
+start "" "%EXE%" +set logfile 2 +set developer 1 +set party_joinInProgressAllowed 1
 '@ | Set-Content -Encoding ascii (Join-Path $out "ZombiesX.bat")
+
+@'
+@echo off
+rem ZombiesX: join a running game by IP (for players 5 and up, no console needed).
+rem Usage: double-click and type the host's IP (Enter reuses the last one),
+rem        or pass it as an argument:  "ZombiesX Join.bat" 192.168.1.119
+setlocal
+cd /d "%~dp0"
+set EXE=CoDWaW LanFixed.exe
+if not exist "%EXE%" set EXE=CoDWaW.exe
+set IPFILE=zombiesx\join_ip.txt
+set LASTIP=
+set IP=%~1
+if exist "%IPFILE%" set /p LASTIP=<"%IPFILE%"
+if not defined IP if defined LASTIP set /p IP=Host IP address [%LASTIP%]:
+if not defined IP if not defined LASTIP set /p IP=Host IP address:
+if not defined IP set IP=%LASTIP%
+if not defined IP exit /b
+>"%IPFILE%" echo %IP%
+echo Joining %IP% ...
+start "" "%EXE%" +set logfile 2 +set developer 1 +set zx_autostart "connect %IP%"
+'@ | Set-Content -Encoding ascii (Join-Path $out "ZombiesX Join.bat")
 
 @'
 ZombiesX test build  (more than 4 players in WaW Zombies, LAN)
@@ -26,7 +48,14 @@ INSTALL
 1. Go to your Call of Duty - World at War folder (where "CoDWaW LanFixed.exe" is).
 2. If there is already a d3d9.dll there, rename it to d3d9.dll.bak (it is probably T4M; this
    build already contains T4M).
-3. Copy d3d9.dll, the zombiesx folder and ZombiesX.bat into that folder.
+3. Copy d3d9.dll, the zombiesx folder, ZombiesX.bat and "ZombiesX Join.bat" into that folder.
+
+STARTING
+- Host (and up to 3 friends in the lobby): start the game with ZombiesX.bat and use the lobby
+  as usual.
+- Everyone else (players 5-16): when the host is in game, double-click "ZombiesX Join.bat" and
+  type the host's IP address (the host finds it with "ipconfig", e.g. 192.168.1.119). The game
+  starts and joins by itself. Next time just press Enter to reuse the last address.
 
 FIRST START
 - Start the game with ZombiesX.bat.
@@ -45,8 +74,8 @@ TEST 2: 16 players (host + you + bots)
 
 TEST 3: joining a game that is already running (the way players 5-16 will join)
 - Host: start a LAN co-op Zombies game ALONE (nobody else in the lobby) and get in game.
-- Second PC: open the console (~ key) in the main menu and type:
-      connect <host's IP address>        (for example: connect 192.168.1.119)
+- Second PC: double-click "ZombiesX Join.bat" and type the host's IP (for example 192.168.1.119).
+  (Same as typing  connect 192.168.1.119  in the console.)
 - Tell me what happens (joins / error message / nothing).
 
 AFTER TESTING, send back from BOTH PCs:
@@ -55,7 +84,8 @@ AFTER TESTING, send back from BOTH PCs:
 - anything shown in error windows (a photo or screenshot is fine)
 
 UNINSTALL
-- Delete d3d9.dll, zombiesx and ZombiesX.bat (rename d3d9.dll.bak back if you had one).
+- Delete d3d9.dll, zombiesx, ZombiesX.bat and "ZombiesX Join.bat" (rename d3d9.dll.bak back if
+  you had one).
 '@ | Set-Content -Encoding ascii (Join-Path $out "README.txt")
 
 $zip = Join-Path $root "release\ZombiesX-test.zip"
