@@ -3,6 +3,8 @@ violations (first chance) with registers, the faulting function and a heuristic 
 
 usage: python debug_run.py [--seconds 150] [--all] -- <game args>
   --all   report every access violation (default: stop after the first one in game code)
+  --watch addr[,addr..]   hardware write watchpoints (up to 4, hex, 4 bytes each); every write
+                          is logged with eip and stack, execution continues
 """
 import bisect
 import ctypes
@@ -29,6 +31,9 @@ DBG_EXCEPTION_NOT_HANDLED = 0x80010001
 EXCEPTION_ACCESS_VIOLATION = 0xC0000005
 THREAD_ALL = 0x001F03FF
 WOW64_CONTEXT_FULL = 0x0001000B
+WOW64_CONTEXT_DEBUG_REGISTERS = 0x00010010
+EXCEPTION_SINGLE_STEP = 0x80000004
+STATUS_WX86_SINGLE_STEP = 0x4000001E
 
 
 class EXCEPTION_RECORD(ctypes.Structure):
@@ -75,6 +80,11 @@ class WOW64_CONTEXT(ctypes.Structure):
                 ("ExtendedRegisters", ctypes.c_byte * 512)]
 
 
+DUMPS = []  # (lo, hi) memory ranges printed on an access violation (--dump lo-hi, hex)
+WATCH = []  # hardware write watchpoints (--watch)
+DUMPBIN = []  # (lo, hi, file) raw memory saved on an access violation (--dumpbin lo-hi file)
+
+
 def load_functions():
     heads = []
     with open(CORPUS, encoding="utf-8") as f:
@@ -97,6 +107,20 @@ def main():
     if "--all" in args:
         report_all = True
         args.remove("--all")
+    while "--dump" in args:
+        i = args.index("--dump")
+        lo, hi = args[i + 1].split("-")
+        DUMPS.append((int(lo, 16), int(hi, 16)))
+        del args[i:i + 2]
+    while "--dumpbin" in args:
+        i = args.index("--dumpbin")
+        lo, hi = args[i + 1].split("-")
+        DUMPBIN.append((int(lo, 16), int(hi, 16), args[i + 2]))
+        del args[i:i + 3]
+    if "--watch" in args:
+        i = args.index("--watch")
+        WATCH.extend(int(a, 16) for a in args[i + 1].split(",")[:4])
+        del args[i:i + 2]
     if "--" in args:
         args = args[args.index("--") + 1:]
 
@@ -138,6 +162,21 @@ def main():
                     res.append(v)
         return res
 
+    def arm(tid):
+        h = k32.OpenThread(THREAD_ALL, False, tid)
+        ctx = WOW64_CONTEXT()
+        ctx.ContextFlags = WOW64_CONTEXT_DEBUG_REGISTERS
+        k32.Wow64GetThreadContext(h, ctypes.byref(ctx))
+        dr7 = 0
+        for n, a in enumerate(WATCH):
+            ctx.Dr[n] = a
+            dr7 |= (1 << (2 * n)) | (0xD << (16 + 4 * n))  # local enable, write, 4 bytes
+        ctx.Dr[5] = dr7
+        ctx.Dr[4] = 0
+        k32.Wow64SetThreadContext(h, ctypes.byref(ctx))
+        k32.CloseHandle(h)
+
+    watch_hits = 0
     deadline = time.time() + seconds
     ev = DEBUG_EVENT()
     reported = 0
@@ -165,12 +204,40 @@ def main():
                         ctx.Eax, ctx.Ebx, ctx.Ecx, ctx.Edx, ctx.Esi, ctx.Edi, ctx.Ebp, ctx.Esp))
                     print("  code: " + read(addr, 16).hex())
                     print("  stack: " + " <- ".join(name(r) for r in stack(ctx.Esp)[:10]))
+                    for lo, hi in DUMPS:
+                        blob = read(lo, hi - lo)
+                        words = [int.from_bytes(blob[i:i + 4], "little") for i in range(0, len(blob) - 3, 4)]
+                        print("  dump %08X..%08X:" % (lo, hi))
+                        for i in range(0, len(words), 8):
+                            print("    %08X: %s" % (lo + i * 4, " ".join("%08X" % w for w in words[i:i + 8])))
+                    for lo, hi, path in DUMPBIN:
+                        with open(path, "wb") as f:
+                            f.write(read(lo, hi - lo))
+                        print("  saved %08X..%08X to %s" % (lo, hi, path))
                     reported += 1
                     if in_exe and not report_all:
                         break
                 status = DBG_EXCEPTION_NOT_HANDLED
+            elif exc in (EXCEPTION_SINGLE_STEP, STATUS_WX86_SINGLE_STEP) and WATCH:
+                h = k32.OpenThread(THREAD_ALL, False, ev.dwThreadId)
+                ctx = WOW64_CONTEXT()
+                ctx.ContextFlags = WOW64_CONTEXT_FULL | WOW64_CONTEXT_DEBUG_REGISTERS
+                k32.Wow64GetThreadContext(h, ctypes.byref(ctx))
+                dr6 = ctx.Dr[4]
+                ctx.Dr[4] = 0
+                k32.Wow64SetThreadContext(h, ctypes.byref(ctx))
+                k32.CloseHandle(h)
+                watch_hits += 1
+                if watch_hits <= 400:
+                    which = [WATCH[n] for n in range(len(WATCH)) if dr6 & (1 << n)]
+                    vals = " ".join("%08X=%s" % (a, read(a, 4)[::-1].hex()) for a in which)
+                    print("WATCH %s by %08X %s; esp=%08X stack: %s" % (vals, ctx.Eip, name(ctx.Eip), ctx.Esp,
+                          " <- ".join(name(r) for r in stack(ctx.Esp)[:6])))
+                    sys.stdout.flush()
             elif exc not in (0x80000003, 0x4000001F):  # breakpoints (incl. WOW64 initial) are continued
                 status = DBG_EXCEPTION_NOT_HANDLED
+        elif code in (CREATE_PROCESS_DEBUG_EVENT, CREATE_THREAD_DEBUG_EVENT) and WATCH:
+            arm(ev.dwThreadId)
         elif code == EXIT_PROCESS_DEBUG_EVENT:
             print("process exited")
             return

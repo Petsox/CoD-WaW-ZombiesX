@@ -247,6 +247,57 @@ namespace zx
 	}
 }
 
+namespace zx
+{
+	// Diagnostic + guard for bullet fire (0x4E6810, esi = weapon parms, [esp+4] = shooting entity):
+	// weaponParms.weapDef (+0x3C) must be bg_weaponDefs[ent->s.weapon]. A corrupted value has been
+	// seen with > 4 players; log who fired and repair it so the shot doesn't crash.
+	SafetyHookMid BulletFire_check;
+	int badWeapDefReports;
+
+	int badEntReports;
+
+	bool IsEntity(DWORD p)
+	{
+		const DWORD base = 0x176C6F0, size = 0x378, count = 1024;
+		return p >= base && p < base + size * count && (p - base) % size == 0;
+	}
+
+	void CheckBulletFire(SafetyHookContext& ctx)
+	{
+		BYTE* wp = (BYTE*)ctx.esi;
+		DWORD ret = *(DWORD*)ctx.esp;
+		DWORD p1 = *(DWORD*)(ctx.esp + 4), p3 = *(DWORD*)(ctx.esp + 12), p4 = *(DWORD*)(ctx.esp + 16);
+		if ((p3 && !IsEntity(p3)) || !IsEntity(p1))
+		{
+			if (badEntReports++ < 20)
+				Com_Printf(0, "zx: bullet fire from %08X with bad entity args p1=%08X p3=%08X p4=%08X esi=%08X\n",
+					ret, p1, p3, p4, ctx.esi);
+		}
+		BYTE* ent = (BYTE*)p1;
+		if (!wp || !IsEntity(p1))
+			return;
+		int weapon = *(int*)(ent + 0xE0);
+		DWORD expected = (weapon >= 0 && weapon < 0x180) ? ((DWORD*)0x8F6770)[weapon] : 0;
+		DWORD actual = *(DWORD*)(wp + 0x3C);
+		if (!expected || actual == expected)
+			return;
+		if (badWeapDefReports++ < 20)
+		{
+			DWORD* w = (DWORD*)wp;
+			Com_Printf(0, "zx: bad weapDef %08X (want %08X) ent %d client %d weapon %d wp: %08X %08X %08X %08X %08X %08X %08X %08X %08X %08X %08X %08X %08X %08X %08X %08X\n",
+				actual, expected, *(int*)ent, *(BYTE**)(ent + 0x180) ? *(int*)(*(BYTE**)(ent + 0x180) + 0xF8) : -1, weapon,
+				w[0], w[1], w[2], w[3], w[4], w[5], w[6], w[7], w[8], w[9], w[10], w[11], w[12], w[13], w[14], w[15]);
+		}
+		*(DWORD*)(wp + 0x3C) = expected;
+	}
+}
+
+void ZX_InstallDiagnostics()
+{
+	zx::BulletFire_check = safetyhook::create_mid(0x4E6810, zx::CheckBulletFire);
+}
+
 void ZX_Frame()
 {
 	zx::AutoStart_Frame();
@@ -263,5 +314,6 @@ void PatchZX()
 {
 	ZX_ApplyPlayerLimit();
 	ZX_PatchScripts();
+	ZX_InstallDiagnostics();
 	zx::SV_BotFrame_hook = safetyhook::create_inline(0x636070, zx::SV_BotFrame);
 }

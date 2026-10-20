@@ -580,6 +580,196 @@ namespace zx
 	}
 
 	// ---------------------------------------------------------------------------------------------
+	// Anti-lag: G_AntiLagRewindClientPos (0x54F7C0) saves every client's origin into a caller stack
+	// struct { vec3_t pos[4]; bool rewound[4]; } (0x34 bytes) and G_AntiLagRestoreClientPos
+	// (0x54F8D0) puts them back. With more clients it writes past the caller's frame (corrupted
+	// weapon parms in bullet fire). Both now work on an internal buffer sized for 64 clients, with
+	// the flags moved to +0x300.
+
+	struct AntiLagSave
+	{
+		void* callerBuf;
+		BYTE data[64 * 12 + 64];
+	};
+	AntiLagSave antiLagStack[8];
+	int antiLagDepth;
+
+	SafetyHookInline AntiLagRewind_hook;
+	SafetyHookInline AntiLagRestore_hook;
+
+	void __cdecl AntiLagRewind(int time, void* callerBuf)
+	{
+		memset(callerBuf, 0, 0x34);
+		if (antiLagDepth >= _countof(antiLagStack))
+		{
+			Log("anti-lag rewind nested too deep\n");
+			return;
+		}
+		AntiLagSave& s = antiLagStack[antiLagDepth++];
+		s.callerBuf = callerBuf;
+		memset(s.data, 0, sizeof(s.data));
+		AntiLagRewind_hook.unsafe_ccall(time, (void*)s.data);
+	}
+
+	void __cdecl AntiLagRestore(void* callerBuf)
+	{
+		for (int i = antiLagDepth - 1; i >= 0; i--)
+		{
+			if (antiLagStack[i].callerBuf != callerBuf)
+				continue;
+			AntiLagRestore_hook.unsafe_ccall((void*)antiLagStack[i].data);
+			antiLagDepth = i;
+			return;
+		}
+	}
+
+	const DWORD antiLagRewindCont = 0x54F8A6;
+	const DWORD antiLagRestoreRewound = 0x54F905;
+	const DWORD antiLagRestoreSkip = 0x54F961;
+
+	__declspec(naked) void AntiLagSetFlag_stub()
+	{
+		__asm
+		{
+			mov byte ptr [edx + ebp + 0x300], 1
+			jmp antiLagRewindCont
+		}
+	}
+
+	__declspec(naked) void AntiLagTestFlag_stub()
+	{
+		__asm
+		{
+			cmp byte ptr [ecx + ebp + 0x300], 0
+			je skip
+			jmp antiLagRestoreRewound
+		skip:
+			jmp antiLagRestoreSkip
+		}
+	}
+
+	void PatchAntiLag()
+	{
+		PatchImm8(0x54F7DB, 0);       // memset(buf, 0, 0x34) -> 0 bytes; AntiLagRewind clears it all
+		WriteJmp(0x54F8A1, (DWORD)AntiLagSetFlag_stub);
+		WriteJmp(0x54F8FE, (DWORD)AntiLagTestFlag_stub);
+		AntiLagRewind_hook = safetyhook::create_inline(0x54F7C0, AntiLagRewind);
+		AntiLagRestore_hook = safetyhook::create_inline(0x54F8D0, AntiLagRestore);
+	}
+
+	// ---------------------------------------------------------------------------------------------
+	// Player score HUD: the list of { clientNum, score } it draws (0x368FC74, [4]) is built by code
+	// unrolled for clients 0..3 (CG_SortScores 0x666620 and two zombiemode copies), and the
+	// per-client animated score (0x368FC60, [4]) is next to it. The draw loops run to cg.numScores,
+	// so with more players they read dvar pointers that follow the list as client numbers. Both
+	// arrays now hold 64 entries and the list is built by a loop over all clients.
+
+	struct ScoreListEntry
+	{
+		int client;
+		int score;
+	};
+	ScoreListEntry scoreList[64];
+	int animScore[64];
+	DWORD cgClientInfoValid;      // &cg.bgs.clientInfo[0].infoValid (relocated)
+	DWORD cgScore;                // &cg.scores[0].score (relocated)
+	const int CLIENTINFO_SIZE = 0x594;
+	const int SCORE_SIZE = 0x34;
+
+	int __cdecl BuildScoreList(int sort)
+	{
+		int n = 0;
+		for (int i = 0; i < maxPlayers; i++)
+		{
+			if (!*(int*)(cgClientInfoValid + i * CLIENTINFO_SIZE))
+				continue;
+			scoreList[n].client = i;
+			scoreList[n].score = *(int*)(cgScore + i * SCORE_SIZE);
+			n++;
+		}
+		for (int i = n; i < _countof(scoreList); i++)
+			scoreList[i] = {};
+		if (sort)
+		{
+			typedef int(__cdecl* Compare)(const void*, const void*);
+			qsort(scoreList, n, sizeof(ScoreListEntry), (Compare)0x666600); // by score
+			qsort(scoreList, n, sizeof(ScoreListEntry), (Compare)0x6665E0);
+		}
+		return n;
+	}
+
+	// replaces CG_SortScores (ecx = cg, esi = count)
+	__declspec(naked) void SortScores_stub()
+	{
+		__asm
+		{
+			pushad
+			push 1
+			call BuildScoreList
+			add esp, 4
+			popad
+			ret
+		}
+	}
+
+	// replaces the unrolled zombiemode list (clients in order); keeps every register incl. xmm
+	__declspec(naked) void ZombieScoreList_stub()
+	{
+		__asm
+		{
+			pushad
+			sub esp, 0x80
+			movups [esp], xmm0
+			movups [esp + 0x10], xmm1
+			movups [esp + 0x20], xmm2
+			movups [esp + 0x30], xmm3
+			movups [esp + 0x40], xmm4
+			movups [esp + 0x50], xmm5
+			movups [esp + 0x60], xmm6
+			movups [esp + 0x70], xmm7
+			push 0
+			call BuildScoreList
+			add esp, 4
+			movups xmm0, [esp]
+			movups xmm1, [esp + 0x10]
+			movups xmm2, [esp + 0x20]
+			movups xmm3, [esp + 0x30]
+			movups xmm4, [esp + 0x40]
+			movups xmm5, [esp + 0x50]
+			movups xmm6, [esp + 0x60]
+			movups xmm7, [esp + 0x70]
+			add esp, 0x80
+			popad
+			ret
+		}
+	}
+
+	// FUN_00655BA0 copies cg.bgs.clientInfo[i] name/rank into party member i (party_t.members[4]
+	// at +0x1028, stride 0xC0); the relocation made it run to the new client count, past the members.
+	void PatchPartyNames()
+	{
+		PatchImm32(0x655C6C, *(DWORD*)0x655BB1 + 4 * CLIENTINFO_SIZE);
+	}
+
+	void PatchScoreList()
+	{
+		// read the (already relocated) clientInfo / score addresses before the code is replaced
+		cgClientInfoValid = *(DWORD*)(0x667D5C + 2);
+		cgScore = 0x34732B8 + *(DWORD*)(0x66662F + 2);
+		Log("score list: clientInfo %08X, scores %08X\n", cgClientInfoValid, cgScore);
+
+		WriteJmp(0x666620, (DWORD)SortScores_stub);
+		ReplaceBlock(0x667D5A, 0x667DB2, (DWORD)ZombieScoreList_stub, nullptr, 0, 0x667DC7);
+		ReplaceBlock(0x669106, 0x66915E, (DWORD)ZombieScoreList_stub, nullptr, 0, 0x669168);
+
+		PatchImm32(0x667DE0 + 3, (DWORD)&scoreList[0].client); // mov ecx, [ebx*8 + list]
+		PatchImm32(0x669180 + 3, (DWORD)&scoreList[0].client); // mov ecx, [ebp*8 + list]
+		const DWORD animSites[] = { 0x6666D2, 0x666716, 0x66671D, 0x666734, 0x66673B };
+		for (DWORD a : animSites)
+			PatchImm32(a + 3, (DWORD)animScore);
+	}
+
+	// ---------------------------------------------------------------------------------------------
 	// memset(&svs, 0, sizeof(svs)) at 0x633A8F also has to clear the svs arrays that moved out
 
 	void* __cdecl SvsMemset(void* dst, int value, size_t size)
@@ -689,6 +879,20 @@ namespace zx
 			{ 0x41D3AB, "\xE8\x90\x2B\x39\x00", 5 },
 			{ 0x62B840, "\xE8\xFB\x46\x18\x00", 5 },
 			{ 0x633A8F, "\xE8\xAC\xC4\x17\x00", 5 },
+			{ 0x54F7DA, "\x6A\x34", 2 },
+			{ 0x54F8A1, "\xC6\x44\x2A\x30\x01", 5 },
+			{ 0x54F8FE, "\x80\x7C\x29\x30\x00", 5 },
+			{ 0x666620, "\x33\xC0\x39\x81\x90\x4B\x14\x00", 8 },
+			{ 0x667D5A, "\x33\xC0\x39\x05\x48\x7E\x5B\x03", 8 },
+			{ 0x669106, "\x33\xC0\x39\x05\x48\x7E\x5B\x03", 8 },
+			{ 0x66662F, "\x8B\x81\x54\x81\x0B\x00", 6 },
+			{ 0x667DE0, "\x8B\x0C\xDD\x74\xFC\x68\x03", 7 },
+			{ 0x669180, "\x8B\x0C\xED\x74\xFC\x68\x03", 7 },
+			{ 0x6666D2, "\x2B\x0C\x95\x60\xFC\x68\x03", 7 },
+			{ 0x666716, "\x01\x34\x95\x60\xFC\x68\x03", 7 },
+			{ 0x66671D, "\x8B\x34\x95\x60\xFC\x68\x03", 7 },
+			{ 0x666734, "\x89\x04\x95\x60\xFC\x68\x03", 7 },
+			{ 0x66673B, "\x8B\x04\x95\x60\xFC\x68\x03", 7 },
 			{ 0x4B5EDF, "\x81\xFF\xE0\x0D\x00\x00", 6 },
 			{ 0x4E0557, "\x81\xFD\xE0\x0D\x00\x00", 6 },
 			{ 0x501A55, "\x81\xFE\x50\x16\x00\x00", 6 },
@@ -729,6 +933,12 @@ bool ZX_ApplyPlayerLimit()
 		PatchSentientCounts();
 	if (!Skipped("weapon_bits"))
 		PatchWeaponBits();
+	if (!Skipped("antilag"))
+		PatchAntiLag();
+	if (!Skipped("scorelist"))
+		PatchScoreList();
+	if (!Skipped("partynames"))
+		PatchPartyNames();
 	if (!Skipped("hdrhook"))
 		SV_InitSnapshotHeader_hook = safetyhook::create_inline(0x639910, SV_InitSnapshotHeader);
 	if (!Skipped("pm_ctx"))

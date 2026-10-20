@@ -1,0 +1,9 @@
+# Regex substitutions applied to every script the game loads (stock and custom maps).
+# Format: <regex> => <replacement>   (ECMAScript regex; $1.. refer to groups)
+
+# Character model / voice choices are "switch( self.entity_num ) { case 0: .. case 3: }";
+# players 5+ reuse the four characters.
+switch\s*\(\s*([A-Za-z_]\w*)\.entity_num\s*\) => switch( $1.entity_num % 4 )
+
+# get_player_index() picks the voice set (plr_0 .. plr_3) from entity_num
+return\s+player\.entity_num\s*; => return player.entity_num % 4;

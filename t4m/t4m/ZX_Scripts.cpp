@@ -15,6 +15,7 @@
 #include "StdInc.h"
 #include <safetyhook.hpp>
 #include <cctype>
+#include <regex>
 
 int ZX_MaxPlayers();
 
@@ -194,6 +195,7 @@ namespace zx
 
 	std::string patchDir;
 	std::map<std::string, std::string> patchedSource; // script name -> patched text (kept alive)
+	std::vector<std::pair<std::regex, std::string>> substitutions;
 
 	bool ReadFileText(const std::string& path, std::string& out)
 	{
@@ -202,6 +204,21 @@ namespace zx
 			return false;
 		out.assign(std::istreambuf_iterator<char>(f), std::istreambuf_iterator<char>());
 		return true;
+	}
+
+	// When zombiesx\dump\ exists, every script the game loads is written there (original text).
+	void DumpScript(const char* filename, const std::string& text)
+	{
+		std::string dir = patchDir + "..\\dump\\";
+		if (GetFileAttributesA(dir.c_str()) == INVALID_FILE_ATTRIBUTES)
+			return;
+		std::string path = dir + filename;
+		for (char& c : path)
+			if (c == '/')
+				c = '\\';
+		for (size_t p = dir.size(); (p = path.find('\\', p)) != std::string::npos; p++)
+			CreateDirectoryA(path.substr(0, p).c_str(), nullptr);
+		std::ofstream(path, std::ios::binary) << text;
 	}
 
 	void PatchScript(const char* filename)
@@ -218,22 +235,63 @@ namespace zx
 		for (char& c : path)
 			if (c == '/')
 				c = '\\';
-		std::string patch;
-		if (!ReadFileText(path, patch))
-			return;
-
-		size_t pos;
-		std::string cap = std::to_string(ZX_MaxPlayers());
-		while ((pos = patch.find("ZX_MAX_PLAYERS")) != std::string::npos)
-			patch.replace(pos, strlen("ZX_MAX_PLAYERS"), cap);
+		std::string text = rf->buffer;
+		DumpScript(filename, text);
+		int substituted = 0;
+		for (auto& sub : substitutions)
+		{
+			auto begin = std::sregex_iterator(text.begin(), text.end(), sub.first);
+			int n = (int)std::distance(begin, std::sregex_iterator());
+			if (n)
+			{
+				text = std::regex_replace(text, sub.first, sub.second);
+				substituted += n;
+			}
+		}
 
 		int replaced = 0, added = 0;
-		std::string merged = MergeFunctions(rf->buffer, patch, filename, replaced, added);
+		std::string patch;
+		if (ReadFileText(path, patch))
+		{
+			size_t pos;
+			std::string cap = std::to_string(ZX_MaxPlayers());
+			while ((pos = patch.find("ZX_MAX_PLAYERS")) != std::string::npos)
+				patch.replace(pos, strlen("ZX_MAX_PLAYERS"), cap);
+			text = MergeFunctions(text, patch, filename, replaced, added);
+		}
+		else if (!substituted)
+			return;
+
 		std::string& keep = patchedSource[filename];
-		keep = merged;
+		keep = text;
 		rf->buffer = keep.c_str();
 		rf->len = (int)keep.size();
-		Com_Printf(0, "zx: patched script %s (%d replaced, %d added)\n", filename, replaced, added);
+		Com_Printf(0, "zx: patched script %s (%d replaced, %d added, %d substituted)\n", filename, replaced, added,
+			substituted);
+	}
+
+	// zombiesx\scripts\substitutions.txt: "<regex> => <replacement>" per line (ECMAScript syntax,
+	// $1 etc. in the replacement), applied to every script that is loaded. # starts a comment line.
+	void LoadSubstitutions()
+	{
+		std::ifstream f(patchDir + "substitutions.txt");
+		std::string line;
+		while (std::getline(f, line))
+		{
+			if (!line.empty() && line.back() == '\r')
+				line.pop_back();
+			size_t sep = line.find(" => ");
+			if (line.empty() || line[0] == '#' || sep == std::string::npos)
+				continue;
+			try
+			{
+				substitutions.emplace_back(std::regex(line.substr(0, sep)), line.substr(sep + 4));
+			}
+			catch (const std::regex_error&)
+			{
+				Com_Printf(0, "zx: bad substitution regex: %s\n", line.c_str());
+			}
+		}
 	}
 
 	SafetyHookInline Scr_ReadFile_FastFile_hook;
@@ -252,5 +310,6 @@ void ZX_PatchScripts()
 	std::string dir = exe;
 	dir = dir.substr(0, dir.find_last_of("\\/") + 1);
 	zx::patchDir = dir + "zombiesx\\scripts\\";
+	zx::LoadSubstitutions();
 	zx::Scr_ReadFile_FastFile_hook = safetyhook::create_inline(0x68AE30, zx::Scr_ReadFile_FastFile);
 }
