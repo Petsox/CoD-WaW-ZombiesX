@@ -969,6 +969,11 @@ namespace zx
 		PatchImm8(0x63A622, maxPlayers);                  // cmp ecx, 4
 		PatchImm32(0x63A626, maxPlayers);                 // mov ecx, 4
 
+		// 0x6366C0: a LAN / online co-op server ends with EXE_TOOFEWPLAYERS once all players were
+		// connected and only one is left. With players joining and leaving during the game the host
+		// may be alone (e.g. waiting for others to join), so only an empty server ends.
+		PatchImm8(0x636708, 0);                           // cmp eax, 1 -> cmp eax, 0
+
 		// CG_ParseScores: cg.numScores is clamped to MAX_CLIENTS
 		PatchImm8(0x458161, maxPlayers);                  // cmp eax, 4
 		PatchImm32(0x458165, maxPlayers);                 // mov eax, 4
@@ -1044,6 +1049,7 @@ namespace zx
 			{ 0x501A55, "\x81\xFE\x50\x16\x00\x00", 6 },
 			{ 0x501B5F, "\x81\xFE\x50\x16\x00\x00", 6 },
 			{ 0x63A620, "\x83\xF9\x04\x7E\x05\xB9\x04\x00\x00\x00", 10 },
+			{ 0x636701, "\xE8\x8A\xFC\xFF\xFF\x83\xF8\x01", 8 },
 			{ 0x45815F, "\x83\xF8\x04\x7E\x05\xB8\x04\x00\x00\x00", 10 },
 			{ 0x66464A, "\xE8\xF1\xB8\x14\x00", 5 },
 			{ 0x666785, "\x83\xF9\x03\x77\x36\xFF\x24\x8D\x04\x68\x66\x00", 12 },
