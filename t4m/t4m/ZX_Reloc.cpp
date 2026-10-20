@@ -487,6 +487,41 @@ namespace zx
 	}
 
 	// ---------------------------------------------------------------------------------------------
+	// client_s.muteList[4] (+0x554D0) is indexed by the sender's client number. The voice relay at
+	// 0x67C7B9 reads it for every sender; senders >= 4 would read the following fields (stats), so
+	// they are treated as not muted. (Players >= 4 can't be muted; the mute commands reject them.)
+
+	DWORD muteListBase;           // relocated &svs.clients[0].muteList[0]
+	const DWORD muteCheckReturn = 0x67C7C1;
+
+	__declspec(naked) void VoiceMuteCheck_stub()
+	{
+		__asm
+		{
+			cmp eax, 4
+			jae not_muted
+			push ecx
+			mov ecx, muteListBase
+			add ecx, edi
+			cmp byte ptr [ecx + eax], 0
+			pop ecx
+			jmp muteCheckReturn
+		not_muted:
+			cmp eax, eax                  // ZF = 1: "not muted" for the jne that follows
+			jmp muteCheckReturn
+		}
+	}
+
+	void PatchMuteList()
+	{
+		PatchImm8(0x63087B, 3);       // mute: cmp eax, 4 -> 3 (stock allowed index 4, past the array)
+		PatchImm8(0x6308CB, 3);       // unmute
+		muteListBase = *(DWORD*)(0x67C7B9 + 3); // disp of `cmp byte ptr [edi + eax + disp], 0`, already relocated
+		WriteJmp(0x67C7B9, (DWORD)VoiceMuteCheck_stub);
+		memset((void*)(0x67C7B9 + 5), 0x90, 3);
+	}
+
+	// ---------------------------------------------------------------------------------------------
 	// memset(&svs, 0, sizeof(svs)) at 0x633A8F also has to clear the svs arrays that moved out
 
 	void* __cdecl SvsMemset(void* dst, int value, size_t size)
@@ -574,6 +609,9 @@ namespace zx
 			{ 0x7E8A17, "\xBF\x03\x00\x00\x00", 5 },
 			{ 0x7EA4C0, "\xB9\x03\x00\x00\x00\xB8\x44\x7F\x6E\x04", 10 },
 			{ 0x502720, "\x55\x8B\xEC\x51", 4 },
+			{ 0x630879, "\x83\xF8\x04", 3 },
+			{ 0x6308C9, "\x83\xF8\x04", 3 },
+			{ 0x67C7B9, "\x80\xBC\x07\x60\xC5\x59\x02\x00", 8 },
 			{ 0x633A8F, "\xE8\xAC\xC4\x17\x00", 5 },
 			{ 0x4B5EDF, "\x81\xFF\xE0\x0D\x00\x00", 6 },
 			{ 0x4E0557, "\x81\xFD\xE0\x0D\x00\x00", 6 },
@@ -609,6 +647,8 @@ bool ZX_ApplyPlayerLimit()
 		PatchConstants();
 	if (!Skipped("unrolled"))
 		PatchUnrolled();
+	if (!Skipped("mutelist"))
+		PatchMuteList();
 	if (!Skipped("hdrhook"))
 		SV_InitSnapshotHeader_hook = safetyhook::create_inline(0x639910, SV_InitSnapshotHeader);
 	if (!Skipped("pm_ctx"))

@@ -6,6 +6,7 @@
 #include <safetyhook.hpp>
 
 bool ZX_ApplyPlayerLimit();
+int ZX_MaxPlayers();
 void ZX_PatchScripts();
 DWORD ZX_SvsClients();
 
@@ -255,7 +256,7 @@ void ZX_RegisterCommands()
 {
 	Cmd_AddCommand("zx_addtestclient", zx::AddTestClient_f);
 	Cmd_AddCommand("zx_status", zx::Status_f);
-	Com_Printf(0, "zx: ZombiesX loaded\n");
+	Com_Printf(0, "zx: ZombiesX loaded (build " __DATE__ " " __TIME__ ", capacity %d)\n", ZX_MaxPlayers());
 }
 
 void PatchZX()
