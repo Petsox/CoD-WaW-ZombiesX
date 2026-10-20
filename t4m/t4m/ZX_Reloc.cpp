@@ -766,6 +766,111 @@ namespace zx
 		}
 	}
 
+	// ---------------------------------------------------------------------------------------------
+	// Player colors (names above heads, HUD points): clients 0..3 use cg_ScoresColor_Gamertag_0..3
+	// (white, light blue, yellow, green); the lookups have a switch for 0..3 only. Players 5+ get
+	// colors from this table. Other "cg_ScoresColor_*_N" lookups use N % 4.
+
+	float playerColors[64][4];
+
+	void InitPlayerColors()
+	{
+		static const BYTE palette[][3] = {
+			{ 255, 150, 50 },  // orange
+			{ 190, 120, 255 }, // purple
+			{ 255, 130, 200 }, // pink
+			{ 80, 230, 230 },  // cyan
+			{ 255, 90, 90 },   // red
+			{ 190, 255, 90 },  // lime
+			{ 210, 170, 120 }, // tan
+			{ 240, 80, 240 },  // magenta
+			{ 120, 170, 255 }, // sky blue
+			{ 255, 215, 0 },   // gold
+			{ 60, 200, 160 },  // teal
+			{ 190, 190, 190 }, // silver
+		};
+		for (int i = 4; i < 64; i++)
+		{
+			const BYTE* c = palette[(i - 4) % _countof(palette)];
+			playerColors[i][0] = c[0] / 255.0f;
+			playerColors[i][1] = c[1] / 255.0f;
+			playerColors[i][2] = c[2] / 255.0f;
+			playerColors[i][3] = 1.0f;
+		}
+	}
+
+	const DWORD gamertagColorPrefix = 0x895A78;  // "cg_ScoresColor_Gamertag"
+	const DWORD scoresColorEpilogue = 0x6667FC;  // pop ebx; add esp, 0x24; ret (after pop edi/esi)
+
+	// FUN_00666750 at 0x666785: eax = dvar name prefix, ecx = client, ebx = out vec4
+	__declspec(naked) void ScoresColor_stub()
+	{
+		__asm
+		{
+			cmp ecx, 3
+			jbe stock
+			cmp ecx, 64
+			jae masked
+			cmp eax, gamertagColorPrefix
+			jne masked
+			shl ecx, 4
+			add ecx, offset playerColors
+			mov eax, [ecx]
+			mov [ebx], eax
+			mov eax, [ecx + 4]
+			mov [ebx + 4], eax
+			mov eax, [ecx + 8]
+			mov [ebx + 8], eax
+			mov eax, [ecx + 12]
+			mov [ebx + 12], eax
+			pop edi
+			pop esi
+			jmp scoresColorEpilogue
+		masked:
+			and ecx, 3
+		stock:
+			jmp dword ptr [ecx * 4 + 0x666804]
+		}
+	}
+
+	const DWORD overheadColorTeam = 0x43BF94;    // replaced: lea ecx, [esp+0x38]; push ecx; jmp 0x43BFA0
+	const DWORD overheadColorTeamCont = 0x43BFA0;
+	const DWORD overheadColorDone = 0x43BFAA;
+
+	// FUN_0043BD40 zombiemode name color, clients other than 0..3 (eax = client)
+	__declspec(naked) void OverheadColor_stub()
+	{
+		__asm
+		{
+			cmp eax, 64
+			jae team
+			shl eax, 4
+			add eax, offset playerColors
+			mov ecx, [eax]
+			mov [esp + 0x38], ecx
+			mov ecx, [eax + 4]
+			mov [esp + 0x3C], ecx
+			mov ecx, [eax + 8]
+			mov [esp + 0x40], ecx
+			mov ecx, [eax + 12]
+			mov [esp + 0x44], ecx
+			jmp overheadColorDone
+		team:
+			lea ecx, [esp + 0x38]
+			push ecx
+			jmp overheadColorTeamCont
+		}
+	}
+
+	void PatchPlayerColors()
+	{
+		InitPlayerColors();
+		WriteJmp(0x666785, (DWORD)ScoresColor_stub);
+		memset((void*)(0x666785 + 5), 0x90, 0x666791 - 0x666785 - 5);
+		WriteJmp(overheadColorTeam, (DWORD)OverheadColor_stub);
+		memset((void*)(overheadColorTeam + 5), 0x90, 2);
+	}
+
 	// FUN_00655BA0 copies cg.bgs.clientInfo[i] name/rank into party member i (party_t.members[4]
 	// at +0x1028, stride 0xC0); the relocation made it run to the new client count, past the members.
 	void PatchPartyNames()
@@ -941,6 +1046,8 @@ namespace zx
 			{ 0x63A620, "\x83\xF9\x04\x7E\x05\xB9\x04\x00\x00\x00", 10 },
 			{ 0x45815F, "\x83\xF8\x04\x7E\x05\xB8\x04\x00\x00\x00", 10 },
 			{ 0x66464A, "\xE8\xF1\xB8\x14\x00", 5 },
+			{ 0x666785, "\x83\xF9\x03\x77\x36\xFF\x24\x8D\x04\x68\x66\x00", 12 },
+			{ 0x43BF94, "\x8D\x4C\x24\x38\x51\xEB\x05", 7 },
 			{ 0x66465D, "\xE8\xDE\xB8\x14\x00", 5 },
 		};
 		bool ok = true;
@@ -992,6 +1099,8 @@ bool ZX_ApplyPlayerLimit()
 		PatchScoreList();
 	if (!Skipped("partynames"))
 		PatchPartyNames();
+	if (!Skipped("colors"))
+		PatchPlayerColors();
 	if (!Skipped("hdrhook"))
 		SV_InitSnapshotHeader_hook = safetyhook::create_inline(0x639910, SV_InitSnapshotHeader);
 	if (!Skipped("pm_ctx"))
