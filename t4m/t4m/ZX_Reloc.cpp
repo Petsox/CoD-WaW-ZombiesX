@@ -977,6 +977,20 @@ namespace zx
 		// CG_ParseScores: cg.numScores is clamped to MAX_CLIENTS
 		PatchImm8(0x458161, maxPlayers);                  // cmp eax, 4
 		PatchImm32(0x458165, maxPlayers);                 // mov eax, 4
+
+		// snapshot clientStates: a client number that doesn't follow the previous one is sent in
+		// 2 bits (MAX_CLIENTS 4). 6 bits fit every capacity, independent of MaxPlayers so host and
+		// joining players with different settings still agree.
+		PatchImm8(0x67AECB, 6);                           // server: removed client
+		PatchImm8(0x67AEFD, 6);                           // server: changed client
+		PatchImm8(0x64B7F0, 6);                           // client: read
+
+		// Both the server (per client) and the client keep the clientStates of the last snapshots
+		// in a ring of 64 (MAX_CLIENTS * 16). The server deltas against snapshots up to 12 frames
+		// old, which with more players were already overwritten (the client drops them as "Delta
+		// parseClientsNum too old" and times out). Older delta bases get a full snapshot instead.
+		int maxDeltaAge = 64 / maxPlayers;                 // age * N + N - 1 entries must fit in 64
+		PatchImm8(0x638142, maxDeltaAge < 13 ? maxDeltaAge : 13);  // cmp eax, 0xd
 	}
 
 	bool VerifyConstants()
@@ -1055,6 +1069,10 @@ namespace zx
 			{ 0x666785, "\x83\xF9\x03\x77\x36\xFF\x24\x8D\x04\x68\x66\x00", 12 },
 			{ 0x43BF94, "\x8D\x4C\x24\x38\x51\xEB\x05", 7 },
 			{ 0x66465D, "\xE8\xDE\xB8\x14\x00", 5 },
+			{ 0x67AECA, "\x6A\x02\x57\x8B\xD6", 5 },
+			{ 0x67AEFC, "\x6A\x02\x6A\x24", 4 },
+			{ 0x64B7EF, "\x6A\x02\x8B\xD6\xE8", 5 },
+			{ 0x638140, "\x83\xF8\x0D\x7C\x4E", 5 },
 		};
 		bool ok = true;
 		for (auto& e : expect)
