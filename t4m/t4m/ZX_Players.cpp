@@ -176,7 +176,7 @@ namespace zx
 			else if (d->type == DVAR_TYPE_BOOL)
 				Com_Printf(0, "zx:   %s %d\n", name, d->current.enabled ? 1 : 0);
 			else
-				Com_Printf(0, "zx:   %s %d (max %d)\n", name, d->current.integer, d->max.i);
+				Com_Printf(0, "zx:   %s %d (dvar at %p)\n", name, d->current.integer, (void*)d);
 		}
 		for (int i = 0; i < MaxClients(); i++)
 		{

@@ -792,6 +792,10 @@ namespace zx
 
 		// dvar limits
 		PatchImm8(0x6319B2, maxPlayers);                  // sv_maxclients max (push 4)
+		// sv_maxclients default: starting a party match resets sv_maxclients (0x658546), which
+		// would bring it back to 4
+		PatchImm32(0x6319B6, maxPlayers);                 // mov eax, 4
+		PatchImm32(0x632EE7, maxPlayers);                 // mov eax, 4
 		PatchImm32(0x631A9E, maxPlayers);                 // sv_maxclients max/default (mov ecx, 4) in SV_ChangeMaxClients
 		PatchImm8(0x632EE3, maxPlayers);                  // sv_maxclients max (push 4)
 		PatchImm8(0x67CE30, maxPlayers);                  // sv_maxclients max (push 4)
@@ -840,7 +844,8 @@ namespace zx
 	bool VerifyConstants()
 	{
 		struct { DWORD addr; const char* bytes; int len; } expect[] = {
-			{ 0x6319B1, "\x6A\x04", 2 },
+			{ 0x6319B1, "\x6A\x04\x6A\x01\xB8\x04\x00\x00\x00", 9 },
+			{ 0x632EE2, "\x6A\x04\x6A\x01\xB8\x04\x00\x00\x00", 9 },
 			{ 0x631A9D, "\xB9\x04\x00\x00\x00", 5 },
 			{ 0x632EE2, "\x6A\x04", 2 },
 			{ 0x67CE2F, "\x6A\x04", 2 },
