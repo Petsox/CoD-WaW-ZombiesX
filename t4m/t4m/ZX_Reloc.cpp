@@ -573,6 +573,28 @@ namespace zx
 		WriteCall(0x4B4CE2, (DWORD)ActorMemset);
 	}
 
+	// cgame init clears the overhead name fade state (0x40) and name cache (0x1A0) at 0x664645 /
+	// 0x664658; clear the whole moved tables
+	void* __cdecl OverheadFadeMemset(void* dst, int value, size_t size)
+	{
+		memset((void*)newBase[RT_cg_overheadFade], value,
+			relocTargets[RT_cg_overheadFade].stride * NewCount(RT_cg_overheadFade));
+		return dst;
+	}
+
+	void* __cdecl OverheadNamesMemset(void* dst, int value, size_t size)
+	{
+		memset((void*)newBase[RT_cg_overheadNames], value,
+			relocTargets[RT_cg_overheadNames].stride * NewCount(RT_cg_overheadNames));
+		return dst;
+	}
+
+	void PatchOverheadNames()
+	{
+		WriteCall(0x66464A, (DWORD)OverheadFadeMemset);
+		WriteCall(0x66465D, (DWORD)OverheadNamesMemset);
+	}
+
 	void PatchWeaponBits()
 	{
 		WriteCall(0x41D3AB, (DWORD)WeaponBitsMemset);
@@ -918,6 +940,8 @@ namespace zx
 			{ 0x501B5F, "\x81\xFE\x50\x16\x00\x00", 6 },
 			{ 0x63A620, "\x83\xF9\x04\x7E\x05\xB9\x04\x00\x00\x00", 10 },
 			{ 0x45815F, "\x83\xF8\x04\x7E\x05\xB8\x04\x00\x00\x00", 10 },
+			{ 0x66464A, "\xE8\xF1\xB8\x14\x00", 5 },
+			{ 0x66465D, "\xE8\xDE\xB8\x14\x00", 5 },
 		};
 		bool ok = true;
 		for (auto& e : expect)
@@ -960,6 +984,8 @@ bool ZX_ApplyPlayerLimit()
 		PatchSentientCounts();
 	if (!Skipped("weapon_bits"))
 		PatchWeaponBits();
+	if (!Skipped("ovh_fade") && !Skipped("ovh_names"))
+		PatchOverheadNames();
 	if (!Skipped("antilag"))
 		PatchAntiLag();
 	if (!Skipped("scorelist"))

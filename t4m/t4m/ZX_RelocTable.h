@@ -25,6 +25,9 @@ namespace zx
 		RT_g_weaponsUsedBits,
 		RT_g_sentients,
 		RT_g_clients,
+		RT_cg_overheadTime,
+		RT_cg_overheadFade,
+		RT_cg_overheadNames,
 		RT_bgs_clientInfo,
 		RT_snap_parseClients,
 		RT_cg_scores,
@@ -58,6 +61,9 @@ namespace zx
 		{ "g_weaponsUsedBits", T1_ARRAY, "weapon_bits", 0x008F6D78, 0x10, 0x0, 0x0, 4 },
 		{ "g_sentients", T1_ARRAY, "sentients", 0x018E73C0, 0x88, 0x0, 0x0, 36 },
 		{ "g_clients", T1_ARRAY, "g_clients", 0x018ED068, 0x2348, 0x0, 0x0, 4 },
+		{ "cg_overheadTime", T1_ARRAY, "ovh_time", 0x00928610, 0x4, 0x0, 0x0, 4 },
+		{ "cg_overheadFade", T1_ARRAY, "ovh_fade", 0x00928620, 0x10, 0x0, 0x0, 4 },
+		{ "cg_overheadNames", T1_ARRAY, "ovh_names", 0x00928660, 0x68, 0x0, 0x0, 4 },
 		{ "bgs_clientInfo", T3_ANCHORED, "bgs_clientInfo", 0x018DD258, 0x594, 0x87A28, 0x2, 4 },
 		{ "snap_parseClients", T3_ANCHORED, "snap_parseClients", 0x034C77B0, 0x94, 0x544CC, 0x2, 4 },
 		{ "cg_scores", T3_ANCHORED, "cg_scores", 0x0352B408, 0x34, 0xB8150, 0x1, 4 },
@@ -78,6 +84,9 @@ namespace zx
 	struct RelocSite { unsigned int insn; unsigned char pos; unsigned char target; unsigned char kind; unsigned int oldValue; unsigned int offset; };
 	static const RelocSite relocSites[] =
 	{
+		{ 0x00403B36, 3, RT_bgs_clientInfo, RK_REL, 0x00144B90, 0xBD168 }, // cmp dword ptr [ecx + edi + 0x144b90], 0
+		{ 0x00403B3E, 3, RT_bgs_clientInfo, RK_REL, 0x00144B90, 0xBD168 }, // lea ecx, [ecx + edi + 0x144b90]
+		{ 0x00403B45, 3, RT_bgs_clientInfo, RK_REL, 0x00144B90, 0xBD168 }, // lea edx, [edx + edi + 0x144b90]
 		{ 0x00406D1A, 3, RT_bgs_clientInfo, RK_REL, 0x00087A28, 0x0 }, // lea ebp, [ecx + eax + 0x87a28]
 		{ 0x00407116, 3, RT_bgs_clientInfo, RK_REL, 0x00087EA8, 0x480 }, // lea edx, [eax + esi*8 + 0x87ea8]
 		{ 0x00407127, 3, RT_bgs_clientInfo, RK_REL, 0x00087EAC, 0x484 }, // mov dword ptr [eax + edi + 0x87eac], 0
@@ -145,29 +154,59 @@ namespace zx
 		{ 0x00434BA8, 2, RT_bgs_clientInfo, RK_ABS, 0x035B7E48, 0x1000000 }, // add ecx, 0x35b7e48
 		{ 0x00434BAE, 2, RT_bgs_clientInfo, RK_ABS, 0x035B7E48, 0x1000000 }, // add esi, 0x35b7e48
 		{ 0x0043A56D, 1, RT_bgs_clientInfo, RK_ABS, 0x035B82BC, 0x1000474 }, // mov ebx, 0x35b82bc
+		{ 0x0043A5C3, 3, RT_cg_overheadTime, RK_ELEM, 0x00928610, 0x0 }, // cmp dword ptr [eax*4 + 0x928610], edi
+		{ 0x0043A5CC, 3, RT_cg_overheadTime, RK_ELEM, 0x00928610, 0x0 }, // mov dword ptr [eax*4 + 0x928610], 0
+		{ 0x0043A5D9, 3, RT_cg_overheadTime, RK_ELEM, 0x00928610, 0x0 }, // sub ecx, dword ptr [eax*4 + 0x928610]
 		{ 0x0043A9A5, 2, RT_bgs_clientInfo, RK_ABSEND, 0x035B990C, 0x1000474 }, // cmp ebx, 0x35b990c
 		{ 0x0043B342, 3, RT_snap_parseClients, RK_REL, 0x000544D0, 0x4 }, // mov edx, dword ptr [edx + ecx + 0x544d0]
 		{ 0x0043B351, 3, RT_snap_parseClients, RK_REL, 0x000544D0, 0x4 }, // cmp edx, dword ptr [eax + ecx + 0x544d0]
 		{ 0x0043B35A, 3, RT_snap_parseClients, RK_REL, 0x000544D0, 0x4 }, // cmp dword ptr [ecx + eax + 0x544d0], 0
+		{ 0x0043BB80, 2, RT_cg_overheadNames, RK_ELEM, 0x00928660, 0x0 }, // add esi, 0x928660
+		{ 0x0043BD99, 2, RT_cg_overheadNames, RK_ELEM, 0x00928660, 0x0 }, // add esi, 0x928660
 		{ 0x0043C1DD, 2, RT_bgs_clientInfo, RK_ABS, 0x035B7E7C, 0x1000034 }, // mov esi, dword ptr [ebx + 0x35b7e7c]
+		{ 0x0043C1E9, 2, RT_bgs_clientInfo, RK_REL, 0x00144BC8, 0xBD1A0 }, // mov eax, dword ptr [eax + 0x144bc8]
+		{ 0x0043C85B, 2, RT_cg_overheadNames, RK_ELEM, 0x00928660, 0x0 }, // add ebp, 0x928660
 		{ 0x0043CA3B, 2, RT_bgs_clientInfo, RK_ABS, 0x035B7E48, 0x1000000 }, // cmp dword ptr [edx + 0x35b7e48], 0
 		{ 0x0043CA4E, 2, RT_bgs_clientInfo, RK_ABS, 0x035B7E48, 0x1000000 }, // cmp dword ptr [eax + 0x35b7e48], 0
 		{ 0x0043CA6D, 4, RT_bgs_clientInfo, RK_ABS, 0x035B7E74, 0x100002C }, // mov dword ptr [esp + 0x10], 0x35b7e74
+		{ 0x0043CAB4, 2, RT_cg_overheadNames, RK_ELEM, 0x009286BC, 0x5C }, // cmp byte ptr [ecx + 0x9286bc], 0
+		{ 0x0043CAD9, 2, RT_cg_overheadNames, RK_ELEM, 0x009286C0, 0x60 }, // mov ecx, dword ptr [eax + 0x9286c0]
+		{ 0x0043CAF1, 2, RT_cg_overheadNames, RK_ELEM, 0x009286C4, 0x64 }, // mov ecx, dword ptr [eax + 0x9286c4]
 		{ 0x0043CB72, 1, RT_bgs_clientInfo, RK_ABSEND, 0x035B94C4, 0x100002C }, // cmp eax, 0x35b94c4
 		{ 0x0043CC1C, 2, RT_bgs_clientInfo, RK_ABS, 0x035B7E74, 0x100002C }, // mov eax, dword ptr [edx + 0x35b7e74]
+		{ 0x0043CCF4, 2, RT_cg_overheadNames, RK_ELEM, 0x009286BC, 0x5C }, // cmp byte ptr [eax + 0x9286bc], 0
+		{ 0x0043CD2A, 2, RT_cg_overheadFade, RK_ELEM, 0x0092862C, 0xC }, // mov bl, byte ptr [edi + 0x92862c]
+		{ 0x0043CD3A, 2, RT_cg_overheadFade, RK_ELEM, 0x00928620, 0x0 }, // cmp dword ptr [edi + 0x928620], ecx
+		{ 0x0043CD56, 2, RT_cg_overheadFade, RK_ELEM, 0x0092862C, 0xC }, // cmp byte ptr [edi + 0x92862c], 0
+		{ 0x0043CD65, 2, RT_cg_overheadFade, RK_ELEM, 0x0092862C, 0xC }, // mov byte ptr [edi + 0x92862c], 1
+		{ 0x0043CD6C, 2, RT_cg_overheadFade, RK_ELEM, 0x00928628, 0x8 }, // mov dword ptr [edi + 0x928628], edx
+		{ 0x0043CD74, 2, RT_cg_overheadFade, RK_ELEM, 0x0092862C, 0xC }, // mov byte ptr [edi + 0x92862c], 0
+		{ 0x0043CD7B, 3, RT_cg_overheadFade, RK_ELEM, 0x0092862C, 0xC }, // movzx ebx, byte ptr [edi + 0x92862c]
+		{ 0x0043CD91, 2, RT_cg_overheadFade, RK_ELEM, 0x00928620, 0x0 }, // mov dword ptr [edi + 0x928620], eax
+		{ 0x0043CDA1, 2, RT_cg_overheadFade, RK_ELEM, 0x00928624, 0x4 }, // mov dword ptr [edi + 0x928624], edx
+		{ 0x0043CDAF, 2, RT_cg_overheadFade, RK_ELEM, 0x00928624, 0x4 }, // mov eax, dword ptr [edi + 0x928624]
+		{ 0x0043CDC0, 2, RT_cg_overheadFade, RK_ELEM, 0x00928628, 0x8 }, // sub eax, dword ptr [edi + 0x928628]
 		{ 0x0043F51C, 1, RT_bgs_clientInfo, RK_ABS, 0x035B7E48, 0x1000000 }, // add eax, 0x35b7e48
 		{ 0x0043F539, 2, RT_bgs_clientInfo, RK_ABS, 0x035B7E74, 0x100002C }, // cmp dword ptr [edx + 0x35b7e74], eax
 		{ 0x00440D33, 2, RT_bgs_clientInfo, RK_ABS, 0x035B7E48, 0x1000000 }, // add edi, 0x35b7e48
+		{ 0x004423C4, 2, RT_bgs_clientInfo, RK_REL, 0x00144F9C, 0xBD574 }, // mov dword ptr [eax + 0x144f9c], ecx
+		{ 0x004423CA, 2, RT_bgs_clientInfo, RK_REL, 0x00144FA0, 0xBD578 }, // mov dword ptr [eax + 0x144fa0], ecx
+		{ 0x004423FA, 2, RT_bgs_clientInfo, RK_REL, 0x00144F9C, 0xBD574 }, // mov dword ptr [eax + 0x144f9c], 0
+		{ 0x00442404, 2, RT_bgs_clientInfo, RK_REL, 0x00144FA0, 0xBD578 }, // mov dword ptr [eax + 0x144fa0], 1
 		{ 0x0044477E, 2, RT_bgs_clientInfo, RK_ABS, 0x035B8368, 0x1000520 }, // cmp dword ptr [eax + 0x35b8368], edi
+		{ 0x0044615A, 3, RT_bgs_clientInfo, RK_REL, 0x00144B90, 0xBD168 }, // lea edi, [ecx + edi + 0x144b90]
 		{ 0x00446D53, 1, RT_bgs_clientInfo, RK_ABS, 0x035B7E48, 0x1000000 }, // add eax, 0x35b7e48
 		{ 0x00448858, 2, RT_bgs_clientInfo, RK_ABS, 0x035B7E84, 0x100003C }, // mov ecx, dword ptr [ecx + 0x35b7e84]
 		{ 0x00452606, 2, RT_bgs_clientInfo, RK_ABS, 0x035B7E48, 0x1000000 }, // cmp dword ptr [edx + 0x35b7e48], 0
+		{ 0x00452613, 2, RT_bgs_clientInfo, RK_REL, 0x00144B9C, 0xBD174 }, // lea edx, [ecx + 0x144b9c]
 		{ 0x00453EB5, 2, RT_bgs_clientInfo, RK_ABS, 0x035B7E48, 0x1000000 }, // cmp dword ptr [eax + 0x35b7e48], 0
 		{ 0x00453ED5, 2, RT_bgs_clientInfo, RK_ABS, 0x035B7E48, 0x1000000 }, // cmp dword ptr [edx + 0x35b7e48], 0
 		{ 0x00453FFE, 2, RT_bgs_clientInfo, RK_ABS, 0x035B7E48, 0x1000000 }, // add edx, 0x35b7e48
 		{ 0x00454133, 2, RT_bgs_clientInfo, RK_ABS, 0x035B7E48, 0x1000000 }, // add esi, 0x35b7e48
 		{ 0x00454A97, 1, RT_bgs_clientInfo, RK_ABS, 0x035B7E48, 0x1000000 }, // add eax, 0x35b7e48
+		{ 0x00454C08, 3, RT_cg_overheadTime, RK_ELEM, 0x00928610, 0x0 }, // mov dword ptr [ecx*4 + 0x928610], edx
 		{ 0x00454D01, 2, RT_bgs_clientInfo, RK_ABS, 0x035B7E48, 0x1000000 }, // add esi, 0x35b7e48
+		{ 0x00454D6F, 3, RT_bgs_clientInfo, RK_REL, 0x00144B90, 0xBD168 }, // lea edi, [edx + ebp + 0x144b90]
 		{ 0x00455086, 2, RT_bgs_clientInfo, RK_ABS, 0x035B7E48, 0x1000000 }, // add ebp, 0x35b7e48
 		{ 0x00455234, 3, RT_bgs_clientInfo, RK_REL, 0x00087A28, 0x0 }, // lea eax, [eax + ecx + 0x87a28]
 		{ 0x00458169, 1, RT_cg_scores, RK_SIZE, 0x000000D0, 0x0 }, // push 0xd0
@@ -183,6 +222,7 @@ namespace zx
 		{ 0x004583E6, 2, RT_cg_scores, RK_ABS, 0x0352B41C, 0x14 }, // mov dword ptr [eax + 0x352b41c], edx
 		{ 0x004583FB, 2, RT_bgs_clientInfo, RK_ABS, 0x035B7E80, 0x1000038 }, // mov edx, dword ptr [ecx + 0x35b7e80]
 		{ 0x00458407, 1, RT_cg_scores, RK_ABS, 0x0352B438, 0x30 }, // add eax, 0x352b438
+		{ 0x0045840D, 2, RT_bgs_clientInfo, RK_REL, 0x00144BC4, 0xBD19C }, // mov eax, dword ptr [ecx + 0x144bc4]
 		{ 0x00458423, 2, RT_cg_scores, RK_ABS, 0x0352B408, 0x0 }, // mov edx, dword ptr [ecx + 0x352b408]
 		{ 0x00458429, 2, RT_cg_scores, RK_ABS, 0x0352B408, 0x0 }, // lea ecx, [ecx + 0x352b408]
 		{ 0x0045844A, 2, RT_cg_scores, RK_ABS, 0x0352B408, 0x0 }, // mov eax, dword ptr [eax + 0x352b408]
@@ -190,6 +230,7 @@ namespace zx
 		{ 0x0045845F, 2, RT_bgs_clientInfo, RK_ABS, 0x035B7E94, 0x100004C }, // mov dword ptr [eax + 0x35b7e94], ecx
 		{ 0x0045846E, 2, RT_cg_scores, RK_ABS, 0x0352B408, 0x0 }, // mov ecx, dword ptr [edx + 0x352b408]
 		{ 0x0045847A, 2, RT_bgs_clientInfo, RK_ABS, 0x035B7E48, 0x1000000 }, // cmp dword ptr [ecx + 0x35b7e48], 0
+		{ 0x00458489, 2, RT_bgs_clientInfo, RK_REL, 0x00144BBC, 0xBD194 }, // mov ecx, dword ptr [ecx + 0x144bbc]
 		{ 0x00458499, 2, RT_cg_scores, RK_ABS, 0x0352B414, 0xC }, // mov dword ptr [eax + 0x352b414], ecx
 		{ 0x0045B610, 2, RT_bgs_clientInfo, RK_ABS, 0x035B7E48, 0x1000000 }, // add esi, 0x35b7e48
 		{ 0x0045BB40, 1, RT_bgs_clientInfo, RK_ABS, 0x035B835C, 0x1000514 }, // mov eax, 0x35b835c
@@ -636,6 +677,8 @@ namespace zx
 		{ 0x00663F4D, 2, RT_bgs_clientInfo, RK_ABSEND, 0x035B99A0, 0x1000508 }, // cmp esi, 0x35b99a0
 		{ 0x00663FFF, 1, RT_bgs_clientInfo, RK_ABS, 0x035B8350, 0x1000508 }, // mov esi, 0x35b8350
 		{ 0x00664026, 2, RT_bgs_clientInfo, RK_ABSEND, 0x035B99A0, 0x1000508 }, // cmp esi, 0x35b99a0
+		{ 0x00664645, 1, RT_cg_overheadFade, RK_ELEM, 0x00928620, 0x0 }, // push 0x928620
+		{ 0x00664658, 1, RT_cg_overheadNames, RK_ELEM, 0x00928660, 0x0 }, // push 0x928660
 		{ 0x0066662F, 2, RT_cg_scores, RK_REL, 0x000B8154, 0x4 }, // mov eax, dword ptr [ecx + 0xb8154]
 		{ 0x00666653, 2, RT_cg_scores, RK_REL, 0x000B8188, 0x38 }, // mov edx, dword ptr [ecx + 0xb8188]
 		{ 0x00666677, 2, RT_cg_scores, RK_REL, 0x000B81BC, 0x6C }, // mov edx, dword ptr [ecx + 0xb81bc]

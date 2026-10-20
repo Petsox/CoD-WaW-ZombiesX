@@ -7,3 +7,10 @@ switch\s*\(\s*([A-Za-z_]\w*)\.entity_num\s*\) => switch( $1.entity_num % 4 )
 
 # get_player_index() picks the voice set (plr_0 .. plr_3) from entity_num
 return\s+player\.entity_num\s*; => return player.entity_num % 4;
+
+# rebuild_barrier_reward is reset for every player at round start only; players who join in the
+# middle of a round don't have it until the next round
+(\w+)\.rebuild_barrier_reward\s*\+=\s*(\w+)\s*; => if( !isDefined( $1.rebuild_barrier_reward ) ) $1.rebuild_barrier_reward = 0; $1.rebuild_barrier_reward += $2;
+
+# score_total is set in onPlayerConnect; guard players that missed it (logged to the console)
+curr_total_score\s*\+=\s*players\[i\]\.score_total\s*; => if( !isDefined( players[i].score_total ) ) { println( "zx: player " + players[i] GetEntityNumber() + " has no score_total" ); players[i].score_total = 0; } curr_total_score += players[i].score_total;

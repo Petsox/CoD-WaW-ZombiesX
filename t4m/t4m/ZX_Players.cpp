@@ -143,14 +143,13 @@ namespace zx
 		return false;
 	}
 
+	// Test clients are added one per server frame: the zombiemode scripts pick up new players with a
+	// `level waittill("connecting", player)` loop, which misses players connecting in the same frame.
+	int pendingBots;
+
 	void AddTestClient_f()
 	{
-		int count = Cmd_Argc() >= 2 ? atoi(Cmd_Argv(1)) : 1;
-		for (int i = 0; i < count; i++)
-		{
-			if (!AddTestClient())
-				break;
-		}
+		pendingBots += Cmd_Argc() >= 2 ? atoi(Cmd_Argv(1)) : 1;
 	}
 
 	// zx_lookat <client>: moves the host's view in front of that client's entity, facing it (testing aid)
@@ -229,10 +228,32 @@ namespace zx
 namespace zx
 {
 	// Adds "zx_autobots" test clients once the host has been active for a moment (testing aid).
+	bool runAfterBots;
+
+	void PendingBots_Frame()
+	{
+		if (pendingBots <= 0)
+			return;
+		if (AddTestClient())
+			pendingBots--;
+		else
+			pendingBots = 0;
+
+		// "zx_afterbots": console commands to run once the bots are in (testing aid)
+		if (pendingBots == 0 && runAfterBots)
+		{
+			runAfterBots = false;
+			dvar_t* after = Dvars::Functions::Dvar_FindVar("zx_afterbots");
+			if (after && after->type == DVAR_TYPE_STRING && after->current.string && *after->current.string)
+				Cbuf_AddText(va("%s\n", after->current.string), 0);
+		}
+	}
+
 	void AutoBots_Frame()
 	{
 		static int activeFrames = 0;
 		static bool done = false;
+		PendingBots_Frame();
 		if (done)
 			return;
 
@@ -248,17 +269,8 @@ namespace zx
 		dvar_t* d = Dvars::Functions::Dvar_FindVar("zx_autobots");
 		if (!d || !d->current.string)
 			return;
-		int count = d->type == DVAR_TYPE_STRING ? atoi(d->current.string) : d->current.integer;
-		for (int i = 0; i < count; i++)
-		{
-			if (!AddTestClient())
-				break;
-		}
-
-		// "zx_afterbots": console commands to run once the bots are in (testing aid)
-		dvar_t* after = Dvars::Functions::Dvar_FindVar("zx_afterbots");
-		if (after && after->type == DVAR_TYPE_STRING && after->current.string && *after->current.string)
-			Cbuf_AddText(va("%s\n", after->current.string), 0);
+		pendingBots += d->type == DVAR_TYPE_STRING ? atoi(d->current.string) : d->current.integer;
+		runAfterBots = true;
 	}
 }
 

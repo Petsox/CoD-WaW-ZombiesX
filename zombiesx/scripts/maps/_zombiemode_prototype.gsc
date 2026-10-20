@@ -56,7 +56,8 @@ zx_spawn_origin( structs, i )
 	return s.origin;
 }
 
-// assigns a spawn point to players that connect after the initial placement
+// assigns a spawn point to players that connect after the initial placement, and moves them there
+// when they spawn (the engine's own spawn spot can be outside the opened area)
 zx_late_joiner_spawn_points( structs )
 {
 	level endon( "intermission" );
@@ -64,5 +65,13 @@ zx_late_joiner_spawn_points( structs )
 	{
 		level waittill( "connected", player );
 		player zx_assign_spawn_point( structs, player GetEntityNumber() );
+		player thread zx_place_late_joiner( structs );
 	}
+}
+
+zx_place_late_joiner( structs )
+{
+	self endon( "disconnect" );
+	self waittill( "spawned_player" );
+	self zx_assign_spawn_point( structs, self GetEntityNumber(), true );
 }

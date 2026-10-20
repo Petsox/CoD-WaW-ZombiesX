@@ -90,6 +90,13 @@ T1_GROUPS = {
     # g_clients sits right before `level`, so only G_InitGame's own references are touched.
     "g_clients": dict(arrays=[("g_clients", 0x18ED068, 0x2348)], end="loop",
                       only_in=[(0x502020, 0x502900)]),
+    # cgame overhead names (one local client in use, index localClient * 4 + clientNum):
+    # a per-client time, the per-client name fade state (16 bytes) and the name cache (0x68 each,
+    # 4 entries; 0x928800 is other data). Clients 4+ wrote into the next table (garbled names). The clears
+    # (memset 0x40 / 0x1A0 at 0x66464A / 0x66465D) are redirected in ZX_Reloc.cpp.
+    "ovh_time": dict(arrays=[("cg_overheadTime", 0x928610, 4)], end="loop"),
+    "ovh_fade": dict(arrays=[("cg_overheadFade", 0x928620, 0x10)], end="loop"),
+    "ovh_names": dict(arrays=[("cg_overheadNames", 0x928660, 0x68)], end="loop"),
 }
 
 CG = 0x34732B8   # cgArray (cg_s, a single local client)
@@ -108,7 +115,12 @@ ACTORS = 0x46E7DF8   # level.actors: 32 x actor_s (0x31B8)
 T3_ARRAYS = {
     "bgs_clientInfo": dict(stride=0x594, rel_off=0x87A28,
                            instances=[0x1855830 + 0x87A28, CG + 0xBD168 + 0x87A28],
-                           rel_exclude={0x42A2D0, 0x6DEC70, 0x738750}),
+                           rel_exclude={0x42A2D0, 0x6DEC70, 0x738750},
+                           # cg-relative accesses: `lea r, [idx*0x594 + cgArray]` then [r + 0x144B90 + field]
+                           # (cg.bgs is at cg+0xBD168); the anchor delta is the same, so they relocate like REL
+                           rel_alt=0xBD168 + 0x87A28,
+                           rel_alt_sites={0x403B36, 0x403B3E, 0x403B45, 0x43C1E9, 0x4423C4, 0x4423CA, 0x4423FA,
+                                          0x442404, 0x44615A, 0x452613, 0x454D6F, 0x45840D, 0x458489}),
     "snap_parseClients": dict(stride=0x94, rel_off=0x544CC,
                               rel_extra={0x67360B},  # add edi, 0x5450C (CG_UpdateClientInfos source pointer)
                               instances=[CG + 0x2C + 0x544CC, CG + 0x2C + 0x55620 + 0x544CC]),
@@ -247,6 +259,11 @@ def main():
                               and (ins.mnemonic == "cmp" or v == ibase + size) and steps_by(insns, idx, stride, back=14)):
                             sites.append((ins.address, pos, v, aname, "ABSEND", k * 0x1000000 + (v - ibase - size), text))
                             report[aname].append((ins.address, "absend%d+%X" % (k, v - ibase - size), aname, text))
+                elif src == "rel" and ins.address in spec.get("rel_alt_sites", ()):
+                    alt = spec["rel_alt"]
+                    if alt <= v < alt + size:
+                        sites.append((ins.address, pos, v, aname, "REL", v - roff, text))
+                        report[aname].append((ins.address, "relalt+%X" % (v - alt), aname, text))
                 elif src == "rel":
                     if func_of(ins.address) in spec.get("rel_exclude", ()):
                         continue
