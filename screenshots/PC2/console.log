@@ -1,0 +1,365 @@
+T4-SP (r7)
+Current language: english
+Current search path:
+D:\Call of Duty - World at War\main\iw_27.iwd (60 files)
+D:\Call of Duty - World at War\main\iw_26.iwd (522 files)
+D:\Call of Duty - World at War\main\iw_25.iwd (139 files)
+D:\Call of Duty - World at War\main\iw_24.iwd (502 files)
+D:\Call of Duty - World at War\main\iw_23.iwd (3 files)
+D:\Call of Duty - World at War\main\iw_22.iwd (529 files)
+D:\Call of Duty - World at War\main\iw_21.iwd (13 files)
+D:\Call of Duty - World at War\main\iw_20.iwd (69 files)
+D:\Call of Duty - World at War\main\iw_19.iwd (52 files)
+D:\Call of Duty - World at War\main\iw_18.iwd (51 files)
+D:\Call of Duty - World at War\main\iw_17.iwd (42 files)
+D:\Call of Duty - World at War\main\iw_16.iwd (44 files)
+D:\Call of Duty - World at War\main\iw_15.iwd (145 files)
+D:\Call of Duty - World at War\main\iw_14.iwd (655 files)
+D:\Call of Duty - World at War\main\iw_13.iwd (400 files)
+D:\Call of Duty - World at War\main\iw_12.iwd (453 files)
+D:\Call of Duty - World at War\main\iw_11.iwd (366 files)
+D:\Call of Duty - World at War\main\iw_10.iwd (549 files)
+D:\Call of Duty - World at War\main\iw_09.iwd (413 files)
+D:\Call of Duty - World at War\main\iw_08.iwd (484 files)
+D:\Call of Duty - World at War\main\iw_07.iwd (755 files)
+D:\Call of Duty - World at War\main\iw_06.iwd (537 files)
+D:\Call of Duty - World at War\main\iw_05.iwd (569 files)
+D:\Call of Duty - World at War\main\iw_04.iwd (711 files)
+D:\Call of Duty - World at War\main\iw_03.iwd (743 files)
+D:\Call of Duty - World at War\main\iw_02.iwd (694 files)
+D:\Call of Duty - World at War\main\iw_01.iwd (350 files)
+D:\Call of Duty - World at War\main\iw_00.iwd (808 files)
+D:\Call of Duty - World at War/main
+D:\Call of Duty - World at War/main_shared
+C:\Users\Petsox\AppData\Local\Activision\CoDWaW/players
+
+File Handles:
+handle 1: console.log
+----------------------
+27052 files in iwd files
+Adding channel: error
+Adding channel: gamenotify
+Adding channel: boldgame
+Adding channel: subtitle
+Adding channel: obituary
+Adding channel: logfile_only
+Adding channel: console_only
+Adding channel: gfx
+Adding channel: sound
+Adding channel: files
+Adding channel: devgui
+Adding channel: profile
+Adding channel: ui
+Adding channel: client
+Adding channel: server
+Adding channel: system
+Adding channel: playerweap
+Adding channel: ai
+Adding channel: anim
+Adding channel: physics
+Adding channel: fx
+Adding channel: leaderboards
+Adding channel: parserscript
+Adding channel: script
+Adding channel: coopinfo
+No channels added or hidden
+Adding channel: error
+Adding channel: error
+No channels added or hidden
+Adding channel: gamenotify
+Adding channel: obituary
+No channels added or hidden
+Adding channel: boldgame
+No channels added or hidden
+Adding channel: subtitle
+No channels added or hidden
+Adding channel: coopinfo
+execing default.cfg from disk
+execing default_controls.cfg from disk
+execing coop_arcademode.cfg from disk
+No channels added or hidden
+execing language.cfg from disk
+execing profiles/$$$/config.cfg from disk
+Hiding channel: error
+Hiding channel: gamenotify
+Hiding channel: boldgame
+Hiding channel: subtitle
+Hiding channel: obituary
+Hiding channel: logfile_only
+Hiding channel: console_only
+Hiding channel: gfx
+Hiding channel: sound
+Hiding channel: files
+Hiding channel: devgui
+Hiding channel: profile
+Hiding channel: ui
+Hiding channel: client
+Hiding channel: server
+Hiding channel: system
+Hiding channel: playerweap
+Hiding channel: ai
+Hiding channel: anim
+Hiding channel: physics
+Hiding channel: fx
+Hiding channel: leaderboards
+Hiding channel: parserscript
+Hiding channel: script
+Hiding channel: coopinfo
+No channels added or hidden
+Adding channel: error
+Adding channel: gamenotify
+Adding channel: boldgame
+Adding channel: subtitle
+Adding channel: obituary
+Adding channel: logfile_only
+Adding channel: console_only
+Adding channel: gfx
+Adding channel: sound
+Adding channel: files
+Adding channel: devgui
+Adding channel: profile
+Adding channel: ui
+Adding channel: client
+Adding channel: server
+Adding channel: system
+Adding channel: playerweap
+Adding channel: ai
+Adding channel: anim
+Adding channel: physics
+Adding channel: fx
+Adding channel: leaderboards
+Adding channel: parserscript
+Adding channel: script
+Adding channel: coopinfo
+Unknown command "updategamerprofile"
+Unknown command "updategamerprofile"
+Unknown command "updategamerprofile"
+CPU vendor is "GenuineIntel"
+CPU name is "Intel(R) Core(TM) Ultra 5 135U"
+8 logical CPUs reported
+8 physical CPUs detected
+Measured CPU speed is 0.01 GHz
+Total CPU performance is estimated as 0.06 GHz
+System memory is 1024 MB (capped at 1 GB)
+Video card is "Intel(R) Graphics"
+Streaming SIMD Extensions (SSE) supported
+
+Winsock Initialized
+Opening IP socket: localhost:28960
+Hostname: DESKTOP-2H2HU8J
+IP: 192.168.1.140
+----- Initializing Renderer ----
+execing ragdoll.cfg from disk
+----- Client Initialization -----
+----- Client Initialization Complete -----
+Trying SMP acceleration...
+...succeeded.
+----- R_Init -----
+Getting Direct3D 9 interface...
+Pixel shader version is 3.0
+Vertex shader version is 3.0
+Shader model 2.0 code path is available.
+Shader model 3.0 code path is available.
+Using Shader model 3.0 code path because it is the best available path on this hardware.
+Attempting 1920 x 1080 fullscreen with 32 bpp at 60 hz
+Game window successfully created.
+Using 4x anti-aliasing
+Creating Direct3D device...
+Com_TouchMemory: 0 msec. Using sum: 0
+Database: Assets Sync Started
+Database: Assets Sync Finished
+Loading fastfile code_post_gfx
+Loading fastfile ui
+Loading fastfile localized_common
+Loading fastfile common
+Loading fastfile patch
+Initializing render targets...
+Loading fastfile 'code_post_gfx'
+used 1.14 MB memory in DB alloc
+Requested frame buffer to be 24-bit color with 8-bit alpha
+DirectX returned a frame buffer that is 24-bit color with 8-bit alpha
+Initializing static model cache...
+Initializing dynamic buffers...
+Initializing particle cloud buffer...
+Creating Direct3D queries...
+Setting initial state...
+DirectX reports 128 MB of video memory and 3959 MB of available texture memory.
+Using video memory size to cap used texture memory at 112 MB.
+Texture detail is set automatically.
+Using picmip 1 on most textures, 1 on normal maps, and 1 on specular maps
+Waited 29 msec for asset 'cinematic' of type 'material'.
+Error: Could not load material "zombie_electric_shock_overlay".
+Error: Could not load material "zombie_transporter_overlay".
+Error: Could not load material "water_droplet".
+Loading fastfile 'ui'
+used 39.48 MB memory in DB alloc
+HLSL shader compiled successfully! Size: 1032 bytes
+Injected cached shader into pass 0
+Error: Could not load material "water_dynamic_spray".
+
+------- sound system initialization -------
+------- sound system successfully initialized -------
+Hostname: DESKTOP-2H2HU8J
+PC IP: 192.168.1.140
+end $init 3386 ms
+--- Common Initialization Complete ---
+Waited 303 msec for asset 'loadscreen_mak' of type 'material'.
+Waited 18 msec for asset 'loadscreen_pel1' of type 'material'.
+Waited 12 msec for asset 'loadscreen_pel2' of type 'material'.
+Waited 5 msec for asset 'loadscreen_see1' of type 'material'.
+Waited 4 msec for asset 'loadscreen_see2' of type 'material'.
+Waited 20 msec for asset 'loadscreen_nazi_zombie_prototype' of type 'material'.
+WARNING: Could not find zone 'D:\Call of Duty - World at War\zone\czech\localized_common.ff'
+Loading fastfile 'common'
+used 41.52 MB memory in DB alloc
+Loading fastfile 'patch'
+used 1.82 MB memory in DB alloc
+Waited 1785 msec for asset 'ui/patch_menus.txt' of type 'menufile'.
+Waited 107 msec for asset 'popup_party_privacy' of type 'menu'.
+Working directory: D:\Call of Duty - World at War
+Huffman Took 1 Milliseconds
+Connecting to Demonware...
+Controller #0 signed in locally
+DW_DNS_RESOLVING
+DW_GETUSERNAMES(11 msecs)
+Retrieving usernamesno accounts found :(
+Save Message First Frame Shown: 7073
+closeMenuOnDvar: cannot find dvar ui_lobbypopup
+Scanning for servers on the local network...
+Unknown command "splitscreen"
+1 servers listed in browser with 1 players.
+Registered new address handle (not resolved) in slot 0 of 104, 103 remain
+Setting potentialHost.addr to 192.168.1.119:3074
+Error: We expected to have players in our lobby but we found 0
+Error: We expected to have players in our lobby but we found 0
+Asking if another party has room for 1 players
+sending password  to lobbyhost
+Error: Could not load stringtable "mp/mapsTable.csv".
+Calling PartyClient_JoinParty()
+Calling PartyClient_JoinParty()
+Got a new Party state!!!!!!!!!!!!!!!!!!!!!!!!
+SessionID changed as well as the Key Exchange Key, so we're going to create a new session
+Party: new xuid e304cadf in slot 0 of game lobby
+Adding xuid e304cadf in a private slot to 'gameSession' session
+Party: new xuid f90e0cc1 in slot 1 of game lobby
+Adding xuid f90e0cc1 in a public slot to 'gameSession' session
+Successfully joined lobby!
+Got a new Party state!!!!!!!!!!!!!!!!!!!!!!!!
+Got a new Party state!!!!!!!!!!!!!!!!!!!!!!!!
+Received party go message for controller index: 0
+PROFILES: setting server info to 0.0.0.0:0
+Couldn't get profiles instance, are we logged on?
+Database: Assets Sync Started
+Database: Assets Sync Finished
+Loading fastfile nazi_zombie_prototype_load
+Database: Assets Sync Started
+Loading fastfile 'nazi_zombie_prototype_load'
+used 0.00 MB memory in DB alloc
+Database: Assets Sync Finished
+Database: Assets Sync Started
+Database: Assets Sync Finished
+Database: Assets Sync Started
+Database: Assets Sync Finished
+----- R_Init -----
+DirectX reports 128 MB of video memory and 3885 MB of available texture memory.
+Using video memory size to cap used texture memory at 112 MB.
+Texture detail is set automatically.
+Using picmip 1 on most textures, 1 on normal maps, and 1 on specular maps
+Reusing already compiled shader
+Injected cached shader into pass 0
+Database: Assets Sync Started
+Database: Assets Sync Finished
+Save Message First Frame Shown: 13703
+Unloaded fastfile ui
+PMem_Free( ui, 0 )
+Loading fastfile localized_nazi_zombie_prototype
+Database: Assets Sync Started
+WARNING: Could not find zone 'D:\Call of Duty - World at War\zone\czech\localized_nazi_zombie_prototype.ff'
+Database: Assets Sync Finished
+Loading fastfile nazi_zombie_prototype_patch
+Database: Assets Sync Started
+WARNING: Could not find zone 'D:\Call of Duty - World at War\zone\czech\nazi_zombie_prototype_patch.ff'
+Loading fastfile 'default'
+used 0.72 MB memory in DB alloc
+Database: Assets Sync Finished
+Loading fastfile nazi_zombie_prototype
+Ignoring stray go message
+Ignoring stray go message
+Loading fastfile 'nazi_zombie_prototype'
+used 76.85 MB memory in DB alloc
+Ignoring stray go message
+Ignoring stray go message
+Ignoring stray go message
+Client cancelled connecting to server
+PROFILES: setting server info to 0.0.0.0:0
+Couldn't get profiles instance, are we logged on?
+Calling Party_StopParty() on lobby
+Clearing party member 0's party info for gameSession
+Clearing party member 1's party info for gameSession
+Clearing migration data
+Database: Assets Sync Started
+Database: Assets Sync Finished
+********************
+Disconnecting: Odpojen/a od serveru
+********************
+PROFILES: setting server info to 0.0.0.0:0
+Couldn't get profiles instance, are we logged on?
+Database: Assets Sync Started
+Database: Assets Sync Finished
+Calling Party_StopParty() on lobby
+Clearing migration data
+Calling Party_StopParty() on party
+Clearing migration data
+----- R_Init -----
+DirectX reports 128 MB of video memory and 3858 MB of available texture memory.
+Using video memory size to cap used texture memory at 112 MB.
+Texture detail is set automatically.
+Using picmip 1 on most textures, 1 on normal maps, and 1 on specular maps
+Reusing already compiled shader
+Injected cached shader into pass 0
+Database: Assets Sync Started
+Database: Assets Sync Finished
+Unloaded fastfile default
+PMem_Free( default, 1 )
+Unloaded fastfile nazi_zombie_prototype_load
+PMem_Free( nazi_zombie_prototype_load, 1 )
+Unloaded fastfile nazi_zombie_prototype
+PMem_Free( nazi_zombie_prototype, 0 )
+Loading fastfile ui
+Loading fastfile 'ui'
+used 39.48 MB memory in DB alloc
+Waited 354 msec for asset 'loadscreen_mak' of type 'material'.
+Waited 3 msec for asset 'loadscreen_pel1' of type 'material'.
+Waited 5 msec for asset 'loadscreen_pel2' of type 'material'.
+Waited 1 msec for asset 'loadscreen_see1' of type 'material'.
+Waited 1 msec for asset 'loadscreen_see2' of type 'material'.
+Waited 4 msec for asset 'loadscreen_nazi_zombie_prototype' of type 'material'.
+Waited 258 msec for asset 'menu_xboxlive_lobby' of type 'menu'.
+Scanning for servers on the local network...
+Save Message First Frame Shown: 34530
+0 servers listed in browser with 0 players.
+CL_Live_StopPrivateParty was called, calling Party_StopParty
+Calling Party_StopParty() on party
+Clearing migration data
+PROFILES: setting server info to 0.0.0.0:0
+Couldn't get profiles instance, are we logged on?
+CL_Live_StopParty was called, calling Party_StopParty
+Calling Party_StopParty() on lobby
+Clearing migration data
+quitting...
+----- CL_Shutdown -----
+PROFILES: setting server info to 0.0.0.0:0
+Couldn't get profiles instance, are we logged on?
+-----------------------
+Database: Assets Sync Started
+Database: Assets Sync Finished
+Unloaded fastfile ui
+PMem_Free( ui, 0 )
+Unloaded fastfile patch
+PMem_Free( patch, 1 )
+Unloaded fastfile common
+PMem_Free( common, 1 )
+Unloaded fastfile code_post_gfx
+PMem_Free( code_post_gfx, 0 )
+Database: Assets Sync Started
+Database: Assets Sync Finished

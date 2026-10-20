@@ -1,0 +1,69 @@
+1328989104 ------------------------------------------------------------
+1328989104 InitGame: \fxfrustumCutoff\1000\g_compassShowEnemies\0\g_gametype\dm\gamename\Call of Duty: World at War\mapname\mp_airfield\penetrationCount\5\protocol\101\r_watersim_enabled\1\shortversion\1\sv_allowAnonymous\0\sv_disableClientConsole\0\sv_floodprotect\4\sv_hostname\CoDWaWHost\sv_maxclients\24\sv_maxPing\0\sv_maxRate\5000\sv_minPing\0\sv_privateClients\0\sv_punkbuster\1\sv_pure\1\sv_voice\1\ui_maxclients\32\g_logTimeStampInSeconds\1
+1328989111 J;1065790790;0;HrNaNe
+1328989115 JT;1065790790;0;allies;HrNaNe;
+1328989153 ShutdownGame:
+1328989153 ------------------------------------------------------------
+1328989234 ------------------------------------------------------------
+1328989234 InitGame: \fxfrustumCutoff\1000\g_compassShowEnemies\0\g_gametype\dm\gamename\Call of Duty: World at War\mapname\mp_airfield\penetrationCount\5\protocol\101\r_watersim_enabled\1\shortversion\1\sv_allowAnonymous\0\sv_disableClientConsole\0\sv_floodprotect\4\sv_hostname\CoDWaWHost\sv_maxclients\24\sv_maxPing\0\sv_maxRate\5000\sv_minPing\0\sv_privateClients\0\sv_punkbuster\1\sv_pure\1\sv_voice\1\ui_maxclients\32\g_logTimeStampInSeconds\1
+1328989240 J;1065790790;0;HrNaNe
+1328989244 JT;1065790790;0;allies;HrNaNe;
+1328989278 ShutdownGame:
+1328989278 ------------------------------------------------------------
+1330188184 ------------------------------------------------------------
+1330188184 InitGame: \fxfrustumCutoff\1000\g_compassShowEnemies\0\g_gametype\dm\gamename\Call of Duty: World at War\mapname\mp_asylum\penetrationCount\5\protocol\101\r_watersim_enabled\1\shortversion\1\sv_allowAnonymous\0\sv_disableClientConsole\0\sv_floodprotect\4\sv_hostname\CoDWaWHost\sv_maxclients\24\sv_maxPing\0\sv_maxRate\5000\sv_minPing\0\sv_privateClients\0\sv_punkbuster\1\sv_pure\1\sv_voice\1\ui_maxclients\32\g_logTimeStampInSeconds\1
+1330188371 J;1065790790;0;HrNaNe
+1330188375 JT;1065790790;0;allies;HrNaNe;
+1330188984 T;1065790790;0;HrNaNe
+1330188998 ShutdownGame:
+1330188998 ------------------------------------------------------------
+1644515926 ------------------------------------------------------------
+1644515926 InitGame: \fxfrustumCutoff\1000\g_compassShowEnemies\0\g_gametype\dm\gamename\Call of Duty: World at War\mapname\mp_airfield\penetrationCount\5\protocol\101\r_watersim_enabled\1\shortversion\1\sv_allowAnonymous\0\sv_disableClientConsole\0\sv_floodprotect\4\sv_hostname\Test\sv_maxclients\32\sv_maxPing\0\sv_maxRate\5000\sv_minPing\0\sv_privateClients\0\sv_punkbuster\1\sv_pure\1\sv_voice\0\ui_maxclients\32\g_logTimeStampInSeconds\1
+1644515934 J;1277538174;0;Unknown Soldier
+1644515936 JT;1277538174;0;axis;Unknown Soldier;
+1644515979 ShutdownGame:
+1644515979 ------------------------------------------------------------
+1674900858 ------------------------------------------------------------
+1674900858 InitGame: \fxfrustumCutoff\1000\g_compassShowEnemies\0\g_gametype\dm\gamename\Call of Duty: World at War\mapname\mp_airfield\penetrationCount\5\protocol\101\r_watersim_enabled\1\shortversion\1\sv_allowAnonymous\0\sv_disableClientConsole\0\sv_floodprotect\4\sv_hostname\Bots\sv_maxclients\24\sv_maxPing\0\sv_maxRate\5000\sv_minPing\0\sv_privateClients\0\sv_punkbuster\0\sv_pure\1\sv_voice\0\ui_maxclients\32\g_logTimeStampInSeconds\1
+1674900864 J;1277538174;0;Unknown Soldier
+1674900867 ShutdownGame:
+1674900867 ------------------------------------------------------------
+1764795836 ------------------------------------------------------------
+1764795836 InitGame: \fxfrustumCutoff\1000\g_compassShowEnemies\0\g_gametype\dm\gamename\Call of Duty: World at War\mapname\mp_airfield\penetrationCount\5\protocol\101\r_watersim_enabled\1\shortversion\1\sv_allowAnonymous\0\sv_disableClientConsole\0\sv_floodprotect\4\sv_hostname\Smaz_WaW2\sv_maxclients\30\sv_maxPing\250\sv_maxRate\25000\sv_minPing\0\sv_privateClients\0\sv_punkbuster\0\sv_pure\1\sv_voice\1\ui_maxclients\32\g_logTimeStampInSeconds\1
+1764795840 J;1277538174;0;[BUH]Petsox
+1764795841 JT;1277538174;0;axis;[BUH]Petsox;
+1764795885 ShutdownGame:
+1764795885 ------------------------------------------------------------
+1764795913 ------------------------------------------------------------
+1764795913 InitGame: \fxfrustumCutoff\1000\g_compassShowEnemies\0\g_gametype\dm\gamename\Call of Duty: World at War\mapname\mp_stalingrad\penetrationCount\5\protocol\101\r_watersim_enabled\1\shortversion\1\sv_allowAnonymous\0\sv_disableClientConsole\0\sv_floodprotect\4\sv_hostname\Smaz_WaW2\sv_maxclients\30\sv_maxPing\250\sv_maxRate\25000\sv_minPing\0\sv_privateClients\0\sv_punkbuster\0\sv_pure\1\sv_voice\1\ui_maxclients\32\g_logTimeStampInSeconds\1
+1764795915 J;1277538174;0;[BUH]Petsox
+1764795917 JT;1277538174;0;axis;[BUH]Petsox;
+1764795937 ShutdownGame:
+1764795937 ------------------------------------------------------------
+1764796059 ------------------------------------------------------------
+1764796059 InitGame: \fxfrustumCutoff\1000\g_compassShowEnemies\0\g_gametype\dm\gamename\Call of Duty: World at War\mapname\mp_airfield\penetrationCount\5\protocol\101\r_watersim_enabled\1\shortversion\1\sv_allowAnonymous\0\sv_disableClientConsole\0\sv_floodprotect\4\sv_hostname\Smaz_WaW2\sv_maxclients\30\sv_maxPing\250\sv_maxRate\25000\sv_minPing\0\sv_privateClients\0\sv_punkbuster\0\sv_pure\1\sv_voice\1\ui_maxclients\32\g_logTimeStampInSeconds\1
+1764796061 J;1277538174;0;[BUH]Petsox
+1764796062 JT;1277538174;0;axis;[BUH]Petsox;
+1764796102 D;1277538174;0;axis;[BUH]Petsox;;-1;world;;none;1;MOD_FALLING;none
+1764796676 T;1277538174;0;[BUH]Petsox
+1764796714 ExitLevel: executed
+1764796714 ShutdownGame:
+1764796714 ------------------------------------------------------------
+1764796717 ------------------------------------------------------------
+1764796717 InitGame: \fxfrustumCutoff\1000\g_compassShowEnemies\0\g_gametype\dm\gamename\Call of Duty: World at War\mapname\mp_asylum\penetrationCount\5\protocol\101\r_watersim_enabled\1\shortversion\1\sv_allowAnonymous\0\sv_disableClientConsole\0\sv_floodprotect\4\sv_hostname\Smaz_WaW2\sv_maxclients\30\sv_maxPing\250\sv_maxRate\25000\sv_minPing\0\sv_privateClients\0\sv_punkbuster\0\sv_pure\1\sv_voice\1\ui_maxclients\32\g_logTimeStampInSeconds\1
+1764796720 J;1277538174;0;[BUH]Petsox
+1764797010 JT;1277538174;0;allies;[BUH]Petsox;
+1764797016 ShutdownGame:
+1764797016 ------------------------------------------------------------
+1764797273 ------------------------------------------------------------
+1764797273 InitGame: \fxfrustumCutoff\1000\g_compassShowEnemies\0\g_gametype\dm\gamename\Call of Duty: World at War\mapname\mp_airfield\penetrationCount\5\protocol\101\r_watersim_enabled\1\shortversion\1\sv_allowAnonymous\0\sv_disableClientConsole\0\sv_floodprotect\4\sv_hostname\Smaz_WaW2\sv_maxclients\30\sv_maxPing\250\sv_maxRate\25000\sv_minPing\0\sv_privateClients\0\sv_punkbuster\0\sv_pure\1\sv_voice\1\ui_maxclients\32\g_logTimeStampInSeconds\1
+1764797274 J;1277538174;0;[BUH]Petsox
+1764797276 JT;1277538174;0;axis;[BUH]Petsox;
+1764797297 ShutdownGame:
+1764797297 ------------------------------------------------------------
+1764797553 ------------------------------------------------------------
+1764797553 InitGame: \fxfrustumCutoff\1000\g_compassShowEnemies\0\g_gametype\dm\gamename\Call of Duty: World at War\mapname\mp_airfield\penetrationCount\5\protocol\101\r_watersim_enabled\1\shortversion\1\sv_allowAnonymous\0\sv_disableClientConsole\0\sv_floodprotect\4\sv_hostname\Smaz_WaW2\sv_maxclients\30\sv_maxPing\250\sv_maxRate\25000\sv_minPing\0\sv_privateClients\0\sv_punkbuster\0\sv_pure\1\sv_voice\1\ui_maxclients\32\g_logTimeStampInSeconds\1
+1764797555 J;1277538174;0;[BUH]Petsox
+1764797556 JT;1277538174;0;axis;[BUH]Petsox;
+1764797597 ShutdownGame:
+1764797597 ------------------------------------------------------------

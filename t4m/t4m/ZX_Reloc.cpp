@@ -305,15 +305,16 @@ namespace zx
 		*(DWORD*)(from + 1) = to - (from + 5);
 	}
 
-	// Overwrites [start, end) with: call helper; <tail bytes>; jmp end; int3 padding.
-	void ReplaceBlock(DWORD start, DWORD end, DWORD helper, const BYTE* tail, int tailLen)
+	// Overwrites [start, end) with: call helper; <tail bytes>; jmp `cont` (default: end); int3 padding.
+	// Only [start, end) is touched, so code after `end` (e.g. another branch) stays intact.
+	void ReplaceBlock(DWORD start, DWORD end, DWORD helper, const BYTE* tail, int tailLen, DWORD cont = 0)
 	{
 		DWORD p = start;
 		WriteCall(p, helper);
 		p += 5;
 		memcpy((void*)p, tail, tailLen);
 		p += tailLen;
-		WriteJmp(p, end);
+		WriteJmp(p, cont ? cont : end);
 		p += 5;
 		if (p > end)
 		{
@@ -411,11 +412,13 @@ namespace zx
 			const BYTE tail[] = { 0xB9, 0x01, 0x00, 0x00, 0x00 };             // mov ecx, 1
 			ReplaceBlock(0x518B81, 0x518BAF, (DWORD)CountConnected_thunk, tail, sizeof(tail));
 		}
-		// 0x52E92B..0x52E957 (then jmp 0x52E995): esi = count connected, ebx = 1
+		// getnumexpectedplayers (0x52E910), non-party branch 0x52E92B..0x52E959: esi = count connected,
+		// ebx = 1, continue at 0x52E995. The party branch at 0x52E959 counts the party's 4 member
+		// slots and is left as is.
 		{
 			const BYTE tail[] = { 0x8B, 0xF0,                                 // mov esi, eax
 								  0xBB, 0x01, 0x00, 0x00, 0x00 };             // mov ebx, 1
-			ReplaceBlock(0x52E92B, 0x52E995, (DWORD)CountConnected_thunk, tail, sizeof(tail));
+			ReplaceBlock(0x52E92B, 0x52E959, (DWORD)CountConnected_thunk, tail, sizeof(tail), 0x52E995);
 		}
 		// 0x52E9E1..0x52EA37: esi = count active+10; original leaves eax = 4, ecx = 10
 		{
@@ -548,7 +551,8 @@ namespace zx
 		PatchImm8(0x632EE3, maxPlayers);                  // sv_maxclients max (push 4)
 		PatchImm8(0x67CE30, maxPlayers);                  // sv_maxclients max (push 4)
 		PatchImm8(0x632EC7, maxPlayers);                  // sv_privateClients max (push 4)
-		PatchImm32(0x654607, maxPlayers);                 // party_maxplayers max (mov ecx, 4)
+		// party_maxplayers stays at max 4: the party/lobby structures (0x4DA9A00 and the lobby copy) have
+		// exactly 4 member slots and many loops trust the dvar. Players 5+ join a running game instead.
 
 		// SV_Init/Shutdown clears svs
 		WriteCall(0x633A8F, (DWORD)SvsMemset);
