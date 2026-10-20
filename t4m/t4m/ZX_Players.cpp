@@ -9,6 +9,7 @@ bool ZX_ApplyPlayerLimit();
 int ZX_MaxPlayers();
 void ZX_PatchScripts();
 DWORD ZX_SvsClients();
+DWORD ZX_ClientInfoBase(int instance);
 
 namespace zx
 {
@@ -152,6 +153,17 @@ namespace zx
 		}
 	}
 
+	// zx_lookat <client>: moves the host's view in front of that client's entity, facing it (testing aid)
+	void LookAt_f()
+	{
+		int n = Cmd_Argc() >= 2 ? atoi(Cmd_Argv(1)) : 1;
+		const BYTE* ent = (const BYTE*)(0x176C6F0 + n * 0x378);
+		const float* origin = (const float*)(ent + 0x160); // r.currentOrigin
+		float x = origin[0] + 150.0f, y = origin[1], z = origin[2] + 10.0f;
+		Com_Printf(0, "zx: client %d at %.0f %.0f %.0f\n", n, origin[0], origin[1], origin[2]);
+		Cbuf_AddText(va("setviewpos %.0f %.0f %.0f 180\n", x, y, z), 0);
+	}
+
 	void Status_f()
 	{
 		const char* names[] = { "sv_maxclients", "sv_privateClients", "party_maxplayers",
@@ -171,6 +183,16 @@ namespace zx
 			BYTE* cl = ClientAt(i);
 			Com_Printf(0, "zx:   client %d state %d type %d name '%s'\n", i,
 				*(int*)(cl + CL_STATE), *(int*)(cl + CL_ADR_TYPE), (const char*)(cl + CL_NAME));
+			for (int k = 0; k < 2; k++)
+			{
+				const BYTE* ci = (const BYTE*)(ZX_ClientInfoBase(k) + i * 0x594);
+				Com_Printf(0, "zx:     %s clientInfo: valid %d name '%.32s' model '%.40s' attach0 '%.40s'\n",
+					k ? "cg" : "game", *(int*)ci, (const char*)(ci + 0xC), (const char*)(ci + 0x58),
+					(const char*)(ci + 0x98));
+			}
+			const BYTE* ent = (const BYTE*)(0x176C6F0 + i * 0x378);
+			const float* o = (const float*)(ent + 0x160);
+			Com_Printf(0, "zx:     entity origin %.0f %.0f %.0f\n", o[0], o[1], o[2]);
 		}
 	}
 }
@@ -231,6 +253,11 @@ namespace zx
 			if (!AddTestClient())
 				break;
 		}
+
+		// "zx_afterbots": console commands to run once the bots are in (testing aid)
+		dvar_t* after = Dvars::Functions::Dvar_FindVar("zx_afterbots");
+		if (after && after->type == DVAR_TYPE_STRING && after->current.string && *after->current.string)
+			Cbuf_AddText(va("%s\n", after->current.string), 0);
 	}
 }
 
@@ -307,6 +334,7 @@ void ZX_RegisterCommands()
 {
 	Cmd_AddCommand("zx_addtestclient", zx::AddTestClient_f);
 	Cmd_AddCommand("zx_status", zx::Status_f);
+	Cmd_AddCommand("zx_lookat", zx::LookAt_f);
 	Com_Printf(0, "zx: ZombiesX loaded (build " __DATE__ " " __TIME__ ", capacity %d)\n", ZX_MaxPlayers());
 }
 

@@ -660,6 +660,7 @@ namespace zx
 		{ 0x0067304E, 3, RT_snap_parseClients, RK_REL, 0x000544CC, 0x0 }, // mov esi, dword ptr [eax + ebp + 0x544cc]
 		{ 0x00673055, 3, RT_snap_parseClients, RK_REL, 0x000544CC, 0x0 }, // lea ebx, [eax + ebp + 0x544cc]
 		{ 0x00673062, 2, RT_bgs_clientInfo, RK_ABS, 0x035B7E48, 0x1000000 }, // add esi, 0x35b7e48
+		{ 0x0067360B, 2, RT_snap_parseClients, RK_REL, 0x0005450C, 0x40 }, // add edi, 0x5450c
 		{ 0x0067361A, 2, RT_bgs_clientInfo, RK_ABS, 0x035B7E48, 0x1000000 }, // add esi, 0x35b7e48
 		{ 0x00673662, 2, RT_cg_scores, RK_ABS, 0x0352B40C, 0x4 }, // mov dword ptr [edx + 0x352b40c], ecx
 		{ 0x00673671, 2, RT_cg_scores, RK_ABS, 0x0352B430, 0x28 }, // mov dword ptr [eax + 0x352b430], ecx

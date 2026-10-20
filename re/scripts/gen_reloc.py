@@ -102,13 +102,15 @@ CG = 0x34732B8   # cgArray (cg_s, a single local client)
 #   rel_exclude: functions whose matching displacements belong to other structures
 #   count:       old element count (default 4)
 #   rel_indexed: only pointer-relative accesses with an index register count (others are other fields)
-#   rel_extra:   additional pointer-relative sites (e.g. a loop's base pointer `lea edi, [ebx + off]`)
+#   rel_extra:   additional pointer-relative sites (e.g. a loop's base pointer `lea edi, [ebx + off]`
+#                or an immediate `add edi, off`)
 ACTORS = 0x46E7DF8   # level.actors: 32 x actor_s (0x31B8)
 T3_ARRAYS = {
     "bgs_clientInfo": dict(stride=0x594, rel_off=0x87A28,
                            instances=[0x1855830 + 0x87A28, CG + 0xBD168 + 0x87A28],
                            rel_exclude={0x42A2D0, 0x6DEC70, 0x738750}),
     "snap_parseClients": dict(stride=0x94, rel_off=0x544CC,
+                              rel_extra={0x67360B},  # add edi, 0x5450C (CG_UpdateClientInfos source pointer)
                               instances=[CG + 0x2C + 0x544CC, CG + 0x2C + 0x55620 + 0x544CC]),
     "cg_scores": dict(stride=0x34, rel_off=0xB8150, instances=[CG + 0xB8150]),
     # every actor keeps per-sentient data (36 x 0x28 at +0x1A88), indexed by sentient number
@@ -233,6 +235,8 @@ def main():
             text = "%s %s" % (ins.mnemonic, ins.op_str)
             for v, src in operands(ins):
                 pos = bytes(ins.bytes).find(struct.pack("<I", v))
+                if src == "imm" and ins.address in spec.get("rel_extra", ()) and roff <= v < roff + size:
+                    src = "rel"  # e.g. `add edi, off` turning a parent pointer into an element pointer
                 if src in ("imm", "abs") or (src == "rel" and v > 0x1000000):
                     for k, ibase in enumerate(spec["instances"]):
                         if ibase <= v < ibase + size:

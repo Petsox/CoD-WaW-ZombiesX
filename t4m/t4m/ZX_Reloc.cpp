@@ -827,6 +827,14 @@ namespace zx
 		// loops over the player entities end at &g_entities[MAX_CLIENTS].client
 		PatchImm32(0x516E7B, gentities + maxPlayers * gentitySize + 0x180);
 		PatchImm32(0x67C7EC, gentities + maxPlayers * gentitySize + 0x180);
+
+		// CL_GetSnapshot: clients copied into the cgame snapshot are clamped to MAX_CLIENTS
+		PatchImm8(0x63A622, maxPlayers);                  // cmp ecx, 4
+		PatchImm32(0x63A626, maxPlayers);                 // mov ecx, 4
+
+		// CG_ParseScores: cg.numScores is clamped to MAX_CLIENTS
+		PatchImm8(0x458161, maxPlayers);                  // cmp eax, 4
+		PatchImm32(0x458165, maxPlayers);                 // mov eax, 4
 	}
 
 	bool VerifyConstants()
@@ -897,6 +905,8 @@ namespace zx
 			{ 0x4E0557, "\x81\xFD\xE0\x0D\x00\x00", 6 },
 			{ 0x501A55, "\x81\xFE\x50\x16\x00\x00", 6 },
 			{ 0x501B5F, "\x81\xFE\x50\x16\x00\x00", 6 },
+			{ 0x63A620, "\x83\xF9\x04\x7E\x05\xB9\x04\x00\x00\x00", 10 },
+			{ 0x45815F, "\x83\xF8\x04\x7E\x05\xB8\x04\x00\x00\x00", 10 },
 		};
 		bool ok = true;
 		for (auto& e : expect)
@@ -912,6 +922,12 @@ bool ZX_ApplyPlayerLimit()
 	maxPlayers = ReadCapacity();
 	ReadSkipList();
 	Log("ZombiesX: capacity %d players\n", maxPlayers);
+	if (Skipped("all"))
+	{
+		maxPlayers = 4;
+		Log("zx_skip all: player patch NOT applied (stock baseline)\n");
+		return false;
+	}
 
 	// the constant/unrolled patch points are checked against the original bytes before the
 	// relocation pass rewrites some of them (0x54F1F1 holds a client-table address)
@@ -955,4 +971,11 @@ int ZX_MaxPlayers()
 DWORD ZX_SvsClients()
 {
 	return zx::newBase[zx::RT_svs_clients] ? zx::newBase[zx::RT_svs_clients] : 0x2547090;
+}
+
+// &bgs.clientInfo[0] of the game (instance 0) or cgame (instance 1) after relocation
+DWORD ZX_ClientInfoBase(int instance)
+{
+	const unsigned int* inst = zx::T3Instances(zx::RT_bgs_clientInfo);
+	return inst[instance] + zx::anchorDelta[zx::RT_bgs_clientInfo];
 }
