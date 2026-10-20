@@ -45,6 +45,7 @@ SVS = 0x23D5C80
 #   bases_only: arrays only ever referenced at exact slot bases (other values are coincidences)
 #   only_in:    restrict to instructions inside these [start, end) ranges
 #   endfield:   accept `cmp reg, end + fieldOffset` loop bounds
+#   count:      old element count (default 4); the new count is count + (capacity - 4)
 T1_GROUPS = {
     "clients": dict(arrays=[("svs_clients", SVS + 0x171410, 0x58D30)], end="imm", endfield=True),
     "snapshots": dict(arrays=[
@@ -75,6 +76,17 @@ T1_GROUPS = {
     # movement / collision; constructed by 0x7E8A10, destroyed by 0x7EA4C0, reset in G_ShutdownGame.
     # level.actors (0x46E7DF8) starts 8 bytes after the array, so its end is only a loop bound.
     "pm_ctx": dict(arrays=[("g_pmCtx", 0x46E5DD0, 0x808)], end="loop"),
+    # per-client "weapons used" bitmask (4 dwords = 128 weapons per client), indexed by ps.clientNum.
+    # A per-weapon float table starts right at its end (0x8F6DB8), so the end is only a loop bound.
+    # The two memset(.., 0x40) clears are redirected in ZX_Reloc.cpp; the save/load of 0x40 bytes
+    # (0x511BBC, 0x513325) keeps the first 4 clients only.
+    "weapon_bits": dict(arrays=[("g_weaponsUsedBits", 0x8F6D78, 0x10)], end="loop"),
+    # sentients are shared by players and AI: 4 players + 32 actors. Grows with the capacity so every
+    # player keeps a slot next to 32 AI (Sentient_Alloc 0x566030 takes the first free one).
+    # Sentients are referenced by 1-based handles; the compiler folds that into the biased base
+    # sentients - 0x88 (0x18E7338), used with a register (handles1). Plain absolute addresses just
+    # below the table are other globals.
+    "sentients": dict(arrays=[("g_sentients", 0x18E73C0, 0x88)], end="loop", count=36, handles1=True),
     # g_clients sits right before `level`, so only G_InitGame's own references are touched.
     "g_clients": dict(arrays=[("g_clients", 0x18ED068, 0x2348)], end="loop",
                       only_in=[(0x502020, 0x502900)]),
@@ -88,6 +100,10 @@ CG = 0x34732B8   # cgArray (cg_s, a single local client)
 #   instances:   absolute address of the array start in every static parent instance
 #   rel_off:     offset of the array inside the parent (for pointer-relative accesses)
 #   rel_exclude: functions whose matching displacements belong to other structures
+#   count:       old element count (default 4)
+#   rel_indexed: only pointer-relative accesses with an index register count (others are other fields)
+#   rel_extra:   additional pointer-relative sites (e.g. a loop's base pointer `lea edi, [ebx + off]`)
+ACTORS = 0x46E7DF8   # level.actors: 32 x actor_s (0x31B8)
 T3_ARRAYS = {
     "bgs_clientInfo": dict(stride=0x594, rel_off=0x87A28,
                            instances=[0x1855830 + 0x87A28, CG + 0xBD168 + 0x87A28],
@@ -95,6 +111,12 @@ T3_ARRAYS = {
     "snap_parseClients": dict(stride=0x94, rel_off=0x544CC,
                               instances=[CG + 0x2C + 0x544CC, CG + 0x2C + 0x55620 + 0x544CC]),
     "cg_scores": dict(stride=0x34, rel_off=0xB8150, instances=[CG + 0xB8150]),
+    # every actor keeps per-sentient data (36 x 0x28 at +0x1A88), indexed by sentient number
+    "actor_sentientInfo": dict(stride=0x28, rel_off=0x1A88, count=36, rel_indexed=True,
+                               rel_extra={0x4DEC98},
+                               # same displacement range, other structures (stack buffer, renderer)
+                               rel_exclude={0x594CA0, 0x5E9BC0, 0x716CC0, 0x7580B0, 0x758280},
+                               instances=[ACTORS + k * 0x31B8 + 0x1A88 for k in range(32)]),
 }
 
 SKIP = {
@@ -156,11 +178,12 @@ def main():
     # ---- T1
     for g, spec in T1_GROUPS.items():
         arrays = spec["arrays"]
+        cnt = spec.get("count", OLD_COUNT)
         for (n1, b1, s1), (n2, b2, s2) in zip(arrays, arrays[1:]):
-            assert b1 + s1 * OLD_COUNT == b2, "%s does not end where %s begins" % (n1, n2)
+            assert b1 + s1 * cnt == b2, "%s does not end where %s begins" % (n1, n2)
         start = arrays[0][1]
         last = arrays[-1]
-        end = last[1] + last[2] * OLD_COUNT
+        end = last[1] + last[2] * cnt
         for idx, ins in enumerate(insns):
             if "only_in" in spec and not any(a <= ins.address < b for a, b in spec["only_in"]):
                 continue
@@ -169,9 +192,17 @@ def main():
             text = "%s %s" % (ins.mnemonic, ins.op_str)
             for v, src in operands(ins):
                 pos = bytes(ins.bytes).find(struct.pack("<I", v))
+                # (a cmp against such a value is the loop end of the array before the table)
+                if (spec.get("handles1") and start - arrays[0][2] <= v < start and src != "abs"
+                        and ins.mnemonic != "cmp"):
+                    # biased base of a 1-based handle: element -1 (+ field)
+                    name, base, stride = arrays[0]
+                    sites.append((ins.address, pos, v, name, "ELEM", (v - base) & 0xFFFFFFFF, text))
+                    report[g].append((ins.address, "handle", name, text))
+                    continue
                 if start <= v < end:
                     for name, base, stride in arrays:
-                        if base <= v < base + stride * OLD_COUNT:
+                        if base <= v < base + stride * cnt:
                             break
                     if name in spec.get("bases_only", ()) and (v - base) % stride:
                         continue
@@ -194,7 +225,7 @@ def main():
         return fstarts[i] if i >= 0 else 0
     for aname, spec in T3_ARRAYS.items():
         stride = spec["stride"]
-        size = stride * OLD_COUNT
+        size = stride * spec.get("count", OLD_COUNT)
         roff = spec["rel_off"]
         for idx, ins in enumerate(insns):
             if ins.address in SKIP:
@@ -215,6 +246,10 @@ def main():
                 elif src == "rel":
                     if func_of(ins.address) in spec.get("rel_exclude", ()):
                         continue
+                    if spec.get("rel_indexed") and ins.address not in spec.get("rel_extra", ()):
+                        if not any(op.type == x86.X86_OP_MEM and op.mem.index and (op.mem.disp & 0xFFFFFFFF) == v
+                                   for op in ins.operands):
+                            continue
                     if roff <= v < roff + size:
                         sites.append((ins.address, pos, v, aname, "REL", v - roff, text))
                         report[aname].append((ins.address, "rel+%X" % (v - roff), aname, text))
@@ -224,7 +259,7 @@ def main():
 
     # ---- size constants: push 4*stride shortly before a call to memset/memcpy
     MEMFUNCS = {0x7AFF40, 0x7AFFC0}
-    sized = {spec["stride"] * OLD_COUNT: name for name, spec in T3_ARRAYS.items()}
+    sized = {spec["stride"] * spec.get("count", OLD_COUNT): name for name, spec in T3_ARRAYS.items()}
     for idx, ins in enumerate(insns):
         if ins.mnemonic != "push" or ins.operands[0].type != x86.X86_OP_IMM:
             continue
@@ -261,10 +296,11 @@ def emit(sites):
     targets = []
     for g, spec in T1_GROUPS.items():
         for name, base, stride in spec["arrays"]:
-            targets.append((name, "T1", g, base, stride, 0, 0))
+            targets.append((name, "T1", g, base, stride, 0, 0, spec.get("count", OLD_COUNT)))
     t3_instances = {}
     for aname, spec in T3_ARRAYS.items():
-        targets.append((aname, "T3", aname, spec["instances"][0], spec["stride"], spec["rel_off"], len(spec["instances"])))
+        targets.append((aname, "T3", aname, spec["instances"][0], spec["stride"], spec["rel_off"],
+                        len(spec["instances"]), spec.get("count", OLD_COUNT)))
         t3_instances[aname] = spec["instances"]
     hdr = os.path.join(ROOT, "t4m", "t4m", "ZX_RelocTable.h")
     with open(hdr, "w") as f:
@@ -273,17 +309,18 @@ def emit(sites):
         f.write("\tenum RelocTarget\n\t{\n" + "".join("\t\tRT_%s,\n" % t[0] for t in targets) + "\t\tRT_COUNT\n\t};\n\n")
         f.write("\tenum RelocTargetType { T1_ARRAY, T3_ANCHORED };\n")
         f.write("\t// T3: base = first instance's array start, arrayOff = offset in parent, size = number of instances\n")
-        f.write("\tstruct RelocTargetDef { const char* name; RelocTargetType type; const char* group; unsigned int base; unsigned int stride; unsigned int arrayOff; unsigned int size; };\n")
+        f.write("\t// oldCount: element count in the stock exe; new count = oldCount + (capacity - 4)\n")
+        f.write("\tstruct RelocTargetDef { const char* name; RelocTargetType type; const char* group; unsigned int base; unsigned int stride; unsigned int arrayOff; unsigned int size; unsigned int oldCount; };\n")
         f.write("\tstatic const RelocTargetDef relocTargets[RT_COUNT] =\n\t{\n")
         tt = {"T1": "T1_ARRAY", "T3": "T3_ANCHORED"}
-        for name, typ, g, base, stride, aoff, size in targets:
-            f.write('\t\t{ "%s", %s, "%s", 0x%08X, 0x%X, 0x%X, 0x%X },\n' % (name, tt[typ], g, base, stride, aoff, size))
+        for name, typ, g, base, stride, aoff, size, cnt in targets:
+            f.write('\t\t{ "%s", %s, "%s", 0x%08X, 0x%X, 0x%X, 0x%X, %d },\n' % (name, tt[typ], g, base, stride, aoff, size, cnt))
         f.write("\t};\n\n")
         f.write("\t// instance array starts of each T3 target, in RelocTarget order\n")
-        f.write("\tstatic const unsigned int relocT3Instances[][4] =\n\t{\n")
-        for name, typ, g, base, stride, aoff, size in targets:
+        f.write("\tstatic const unsigned int relocT3Instances[][32] =\n\t{\n")
+        for name, typ, g, base, stride, aoff, size, cnt in targets:
             if typ == "T3":
-                inst = t3_instances[name] + [0] * (4 - len(t3_instances[name]))
+                inst = t3_instances[name] + [0] * (32 - len(t3_instances[name]))
                 f.write("\t\t{ %s }, // %s\n" % (", ".join("0x%08X" % x for x in inst), name))
         f.write("\t};\n\n")
         f.write("\t// RK_ABS/RK_ABSEND offset: instance index * 0x1000000 + offset in the array\n")

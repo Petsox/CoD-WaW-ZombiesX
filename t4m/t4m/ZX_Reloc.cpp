@@ -125,20 +125,33 @@ namespace zx
 	// T3: distance between every parent instance's old array and its new array
 	DWORD anchorDelta[RT_COUNT];
 
+	// Element count of a target after the change: arrays sized MAX_CLIENTS (4) get the capacity,
+	// arrays like the sentient pool (4 players + 32 AI) grow by the same number of slots.
+	DWORD NewCount(int t)
+	{
+		return relocTargets[t].oldCount + (maxPlayers - OLD_MAX);
+	}
+
+	// array start in every parent instance of a T3 target
+	const unsigned int* T3Instances(int t)
+	{
+		for (int i = 0, k = 0; i < RT_COUNT; i++)
+		{
+			if (relocTargets[i].type != T3_ANCHORED)
+				continue;
+			if (i == t)
+				return relocT3Instances[k];
+			k++;
+		}
+		return nullptr;
+	}
+
 	// Reserves one range so each instance's new array lies at the same distance from its old one,
 	// then commits only the pages that hold the new arrays.
 	void AllocateAnchored(int t)
 	{
 		const RelocTargetDef& def = relocTargets[t];
-		const unsigned int* inst = relocT3Instances[0];
-		for (int i = 0, k = 0; i < RT_COUNT; i++)
-			if (relocTargets[i].type == T3_ANCHORED && i != t)
-				k++;
-			else if (i == t)
-			{
-				inst = relocT3Instances[k];
-				break;
-			}
+		const unsigned int* inst = T3Instances(t);
 
 		DWORD lo = 0xFFFFFFFF, hi = 0;
 		for (unsigned int k = 0; k < def.size; k++)
@@ -146,7 +159,7 @@ namespace zx
 			lo = min(lo, inst[k]);
 			hi = max(hi, inst[k]);
 		}
-		DWORD arrayBytes = def.stride * maxPlayers;
+		DWORD arrayBytes = def.stride * NewCount(t);
 		DWORD span = hi - lo + arrayBytes;
 		void* r = VirtualAlloc(nullptr, span, MEM_RESERVE, PAGE_NOACCESS);
 		if (!r)
@@ -163,7 +176,8 @@ namespace zx
 				Log("commit %08X (%s) failed\n", p, def.name);
 				ExitProcess(1);
 			}
-			Log("anchored %-18s instance %u: %08X -> %08X\n", def.name, k, inst[k], p);
+			if (k < 2)
+				Log("anchored %-18s instance %u: %08X -> %08X (%u slots)\n", def.name, k, inst[k], p, NewCount(t));
 		}
 		newBase[t] = inst[0] + anchorDelta[t];
 	}
@@ -182,14 +196,17 @@ namespace zx
 			int j = i;
 			DWORD total = 0;
 			while (j < RT_COUNT && relocTargets[j].type == T1_ARRAY && !strcmp(relocTargets[j].group, first.group))
-				total += relocTargets[j++].stride * maxPlayers;
+			{
+				total += relocTargets[j].stride * NewCount(j);
+				j++;
+			}
 
 			DWORD p = Alloc(total);
 			Log("group %-14s %u bytes at %08X\n", first.group, total, p);
 			for (int k = i; k < j; k++)
 			{
 				newBase[k] = p;
-				p += relocTargets[k].stride * maxPlayers;
+				p += relocTargets[k].stride * NewCount(k);
 			}
 			i = j;
 		}
@@ -203,37 +220,25 @@ namespace zx
 	DWORD NewValue(const RelocSite& s)
 	{
 		const RelocTargetDef& t = relocTargets[s.target];
-		const unsigned int* inst = nullptr;
-		if (t.type == T3_ANCHORED)
-		{
-			for (int i = 0, k = 0; i < RT_COUNT; i++)
-				if (relocTargets[i].type == T3_ANCHORED)
-				{
-					if (i == s.target)
-					{
-						inst = relocT3Instances[k];
-						break;
-					}
-					k++;
-				}
-		}
+		const unsigned int* inst = t.type == T3_ANCHORED ? T3Instances(s.target) : nullptr;
+		DWORD bytes = t.stride * NewCount(s.target);
 		DWORD k = s.offset >> 24, o = s.offset & 0xFFFFFF;
 		switch (s.kind)
 		{
 		case RK_ELEM:
 			return newBase[s.target] + s.offset;
 		case RK_END:
-			return newBase[s.target] + t.stride * maxPlayers + s.offset;
+			return newBase[s.target] + bytes + s.offset;
 		case RK_ABS:
 			return inst[k] + anchorDelta[s.target] + o;
 		case RK_ABSEND:
-			return inst[k] + anchorDelta[s.target] + t.stride * maxPlayers + o;
+			return inst[k] + anchorDelta[s.target] + bytes + o;
 		case RK_REL:
 			return t.arrayOff + o + anchorDelta[s.target];
 		case RK_RELEND:
-			return t.arrayOff + t.stride * maxPlayers + anchorDelta[s.target];
+			return t.arrayOff + bytes + anchorDelta[s.target];
 		case RK_SIZE:
-			return t.stride * maxPlayers;
+			return bytes;
 		}
 		return s.oldValue;
 	}
@@ -525,6 +530,56 @@ namespace zx
 	}
 
 	// ---------------------------------------------------------------------------------------------
+	// Actor_Alloc (0x4B4CDA) clears the whole actor; its per-sentient table now lives outside the
+	// actor (anchored), so clear that too.
+
+	void* __cdecl ActorMemset(void* dst, int value, size_t size)
+	{
+		memset(dst, value, size);
+		DWORD info = (DWORD)dst + relocTargets[RT_actor_sentientInfo].arrayOff + anchorDelta[RT_actor_sentientInfo];
+		memset((void*)info, 0, relocTargets[RT_actor_sentientInfo].stride * NewCount(RT_actor_sentientInfo));
+		return dst;
+	}
+
+	// memset(&weaponsUsedBits, 0, 4 * 16) at 0x41D3AB and 0x62B840 -> clear the whole moved table
+	void* __cdecl WeaponBitsMemset(void* dst, int value, size_t size)
+	{
+		memset((void*)newBase[RT_g_weaponsUsedBits], value,
+			relocTargets[RT_g_weaponsUsedBits].stride * NewCount(RT_g_weaponsUsedBits));
+		return dst;
+	}
+
+	// sentient pool size (4 players + 32 AI in the stock game)
+	void PatchSentientCounts()
+	{
+		const int count = NewCount(RT_g_sentients);
+		const DWORD bytes = count * relocTargets[RT_g_sentients].stride;
+
+		const DWORD countSites[] = {
+			0x4DED17, // actor: loop over its per-sentient table
+			0x50E648, 0x50EA92, 0x50EACF, // sentient handle range checks
+			0x5120BD, 0x5136FF, // loops over all sentients
+			0x56604F, // Sentient_Alloc
+			0x56682C, 0x56686F, 0x56689C, // sentient helpers
+		};
+		for (DWORD a : countSites)
+			PatchImm8(a + 2, count);
+
+		PatchImm32(0x4BB5AC, bytes);  // cmp esi, 0x1320
+		PatchImm32(0x4E2953, bytes);  // lea ecx, [eax + 0x1320]
+		PatchImm32(0x4E29C8, bytes);  // add ecx, 0x1320
+		PatchImm32(0x566B50, bytes);  // cmp eax, 0x1320
+
+		WriteCall(0x4B4CE2, (DWORD)ActorMemset);
+	}
+
+	void PatchWeaponBits()
+	{
+		WriteCall(0x41D3AB, (DWORD)WeaponBitsMemset);
+		WriteCall(0x62B840, (DWORD)WeaponBitsMemset);
+	}
+
+	// ---------------------------------------------------------------------------------------------
 	// memset(&svs, 0, sizeof(svs)) at 0x633A8F also has to clear the svs arrays that moved out
 
 	void* __cdecl SvsMemset(void* dst, int value, size_t size)
@@ -616,6 +671,23 @@ namespace zx
 			{ 0x630879, "\x83\xF8\x04", 3 },
 			{ 0x6308C9, "\x83\xF8\x04", 3 },
 			{ 0x67C7B9, "\x80\xBC\x07\x60\xC5\x59\x02\x00", 8 },
+			{ 0x4DED17, "\x83\xFA\x24", 3 },
+			{ 0x50E648, "\x83\xFF\x24", 3 },
+			{ 0x50EA92, "\x83\xFF\x24", 3 },
+			{ 0x50EACF, "\x83\xFF\x24", 3 },
+			{ 0x5120BD, "\x83\xF8\x24", 3 },
+			{ 0x5136FF, "\x83\xF8\x24", 3 },
+			{ 0x56604F, "\x83\xF8\x24", 3 },
+			{ 0x56682C, "\x83\xF8\x24", 3 },
+			{ 0x56686F, "\x83\xF8\x24", 3 },
+			{ 0x56689C, "\x83\xF8\x24", 3 },
+			{ 0x4BB5AA, "\x81\xFE\x20\x13\x00\x00", 6 },
+			{ 0x4E2951, "\x8D\x88\x20\x13\x00\x00", 6 },
+			{ 0x4E29C6, "\x81\xC1\x20\x13\x00\x00", 6 },
+			{ 0x566B4F, "\x3D\x20\x13\x00\x00", 5 },
+			{ 0x4B4CE2, "\xE8\x59\xB2\x2F\x00", 5 },
+			{ 0x41D3AB, "\xE8\x90\x2B\x39\x00", 5 },
+			{ 0x62B840, "\xE8\xFB\x46\x18\x00", 5 },
 			{ 0x633A8F, "\xE8\xAC\xC4\x17\x00", 5 },
 			{ 0x4B5EDF, "\x81\xFF\xE0\x0D\x00\x00", 6 },
 			{ 0x4E0557, "\x81\xFD\xE0\x0D\x00\x00", 6 },
@@ -653,6 +725,10 @@ bool ZX_ApplyPlayerLimit()
 		PatchUnrolled();
 	if (!Skipped("mutelist"))
 		PatchMuteList();
+	if (!Skipped("sentients"))
+		PatchSentientCounts();
+	if (!Skipped("weapon_bits"))
+		PatchWeaponBits();
 	if (!Skipped("hdrhook"))
 		SV_InitSnapshotHeader_hook = safetyhook::create_inline(0x639910, SV_InitSnapshotHeader);
 	if (!Skipped("pm_ctx"))
