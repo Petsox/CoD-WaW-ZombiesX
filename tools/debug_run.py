@@ -3,6 +3,7 @@ violations (first chance) with registers, the faulting function and a heuristic 
 
 usage: python debug_run.py [--seconds 150] [--all] -- <game args>
   --all   report every access violation (default: stop after the first one in game code)
+  --watchptr ptr+off      watch [ptr]+off once the pointer at ptr is set (hex), e.g. a dvar's value
   --watch addr[,addr..]   hardware write watchpoints (up to 4, hex, 4 bytes each); every write
                           is logged with eip and stack, execution continues
 """
@@ -117,6 +118,12 @@ def main():
         lo, hi = args[i + 1].split("-")
         DUMPBIN.append((int(lo, 16), int(hi, 16), args[i + 2]))
         del args[i:i + 3]
+    watchptr = None
+    if "--watchptr" in args:
+        i = args.index("--watchptr")
+        p, o = args[i + 1].split("+")
+        watchptr = (int(p, 16), int(o, 16))
+        del args[i:i + 2]
     if "--watch" in args:
         i = args.index("--watch")
         WATCH.extend(int(a, 16) for a in args[i + 1].split(",")[:4])
@@ -176,12 +183,36 @@ def main():
         k32.Wow64SetThreadContext(h, ctypes.byref(ctx))
         k32.CloseHandle(h)
 
+    threads = set()
+
+    def arm_all():
+        for tid in list(threads):
+            h = k32.OpenThread(THREAD_ALL, False, tid)
+            if not h:
+                threads.discard(tid)
+                continue
+            k32.Wow64SuspendThread(h)
+            k32.CloseHandle(h)
+            arm(tid)
+            h = k32.OpenThread(THREAD_ALL, False, tid)
+            k32.ResumeThread(h)
+            k32.CloseHandle(h)
+
     watch_hits = 0
+    watched_ptr = 0
     deadline = time.time() + seconds
     ev = DEBUG_EVENT()
     reported = 0
     while time.time() < deadline:
-        if not k32.WaitForDebugEvent(ctypes.byref(ev), 500):
+        if watchptr:
+            raw = read(watchptr[0], 4)
+            ptr = int.from_bytes(raw, "little") if len(raw) == 4 else 0
+            if ptr and ptr != watched_ptr:
+                watched_ptr = ptr
+                WATCH[:] = [ptr + watchptr[1]]
+                print("watching %08X (pointer %08X)" % (WATCH[0], ptr))
+                arm_all()
+        if not k32.WaitForDebugEvent(ctypes.byref(ev), 200):
             continue
         status = DBG_CONTINUE
         code = ev.dwDebugEventCode
@@ -218,7 +249,7 @@ def main():
                     if in_exe and not report_all:
                         break
                 status = DBG_EXCEPTION_NOT_HANDLED
-            elif exc in (EXCEPTION_SINGLE_STEP, STATUS_WX86_SINGLE_STEP) and WATCH:
+            elif exc in (EXCEPTION_SINGLE_STEP, STATUS_WX86_SINGLE_STEP) and (WATCH or watchptr):
                 h = k32.OpenThread(THREAD_ALL, False, ev.dwThreadId)
                 ctx = WOW64_CONTEXT()
                 ctx.ContextFlags = WOW64_CONTEXT_FULL | WOW64_CONTEXT_DEBUG_REGISTERS
@@ -236,8 +267,10 @@ def main():
                     sys.stdout.flush()
             elif exc not in (0x80000003, 0x4000001F):  # breakpoints (incl. WOW64 initial) are continued
                 status = DBG_EXCEPTION_NOT_HANDLED
-        elif code in (CREATE_PROCESS_DEBUG_EVENT, CREATE_THREAD_DEBUG_EVENT) and WATCH:
-            arm(ev.dwThreadId)
+        elif code in (CREATE_PROCESS_DEBUG_EVENT, CREATE_THREAD_DEBUG_EVENT):
+            threads.add(ev.dwThreadId)
+            if WATCH:
+                arm(ev.dwThreadId)
         elif code == EXIT_PROCESS_DEBUG_EVENT:
             print("process exited")
             return

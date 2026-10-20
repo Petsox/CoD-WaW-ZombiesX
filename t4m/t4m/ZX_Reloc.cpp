@@ -796,6 +796,12 @@ namespace zx
 		// would bring it back to 4
 		PatchImm32(0x6319B6, maxPlayers);                 // mov eax, 4
 		PatchImm32(0x632EE7, maxPlayers);                 // mov eax, 4
+		// and its minimum: the profile's config.cfg archives "sv_maxclients 4" and is applied after
+		// the command line; with min = capacity that value is rejected (the capacity is set by
+		// MaxPlayers in d3d9.ini / zx_maxplayers)
+		PatchImm8(0x6319B4, maxPlayers);                  // push 1
+		PatchImm8(0x632EE5, maxPlayers);                  // push 1
+		PatchImm32(0x631AA4, maxPlayers);                 // mov eax, 1
 		PatchImm32(0x631A9E, maxPlayers);                 // sv_maxclients max/default (mov ecx, 4) in SV_ChangeMaxClients
 		PatchImm8(0x632EE3, maxPlayers);                  // sv_maxclients max (push 4)
 		PatchImm8(0x67CE30, maxPlayers);                  // sv_maxclients max (push 4)
@@ -846,7 +852,7 @@ namespace zx
 		struct { DWORD addr; const char* bytes; int len; } expect[] = {
 			{ 0x6319B1, "\x6A\x04\x6A\x01\xB8\x04\x00\x00\x00", 9 },
 			{ 0x632EE2, "\x6A\x04\x6A\x01\xB8\x04\x00\x00\x00", 9 },
-			{ 0x631A9D, "\xB9\x04\x00\x00\x00", 5 },
+			{ 0x631A9D, "\xB9\x04\x00\x00\x00\x51\xB8\x01\x00\x00\x00", 11 },
 			{ 0x632EE2, "\x6A\x04", 2 },
 			{ 0x67CE2F, "\x6A\x04", 2 },
 			{ 0x632EC6, "\x6A\x04", 2 },

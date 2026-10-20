@@ -216,6 +216,7 @@ namespace zx
 			return;
 
 		done = true;
+
 		dvar_t* d = Dvars::Functions::Dvar_FindVar("zx_autostart");
 		if (!d || d->type != DVAR_TYPE_STRING || !d->current.string || !*d->current.string)
 			return;
