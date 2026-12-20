@@ -125,15 +125,20 @@ Host + 15 bots on nazi_zombie_prototype for 180 s: no crash, 0 script errors.
 - Scripts: zombiesx/scripts/maps/{_callbackglobal,_zombiemode,_zombiemode_prototype,_zombiemode_asylum}.gsc (breadcrumbs, spawn points round-robin + side offset, late joiners).
 - Debug tools: tools/debug_run.py (Win32 debugger, reports first access violation with stack), tools/sample_threads.py (stacks of a hung game), tools/bisect.ps1 + `zx_skip`.
 
+## Status 2026-12-20
+- Real remote players work (MainPC host + PC2 client + 14 bots, 2026-10-20): snapshot clientNum bits, delta age limit for the 64-entry clientState ring, EXE_TOOFEWPLAYERS. Done: mute list, score HUD/names/colors, character/voice sets (`entity_num % 4` substitutions), party name copy.
+- "Crash on game exit" (screenshot 2026-10-20 18:10) no longer reproduces. Exit to menu was clean in the 22:56 two-PC session and in debugger runs with 1 and 15 bots (exit, reload map, re-enter).
+- **pack(1) leak (fixed):** `xasset.h` lacked a `#pragma pack(pop)` after `struct XAsset`, so every file including T4.h compiled with pack(1). safetyhook.cpp (default packing) wrote past the end of hook objects declared there (MidHook 0x75 vs 0x78 bytes). That corrupted `AutoStart_Frame`'s `done` flag (autostart never ran with VS 17.14). Asserts in structs.hpp/clientscript (enabled for a test build) report no new size mismatch with the fix.
+- Test launches with `zx_autostart` delete `%LOCALAPPDATA%\Activision\CoDWaW\__CoDWaW` (the "safe mode?" prompt after a killed run). The autostart flag is read at DLL init, because the game splits the command line buffer in place later.
+
 ## Remaining work
-1. Real remote players (second PC or instance): client snapshot parsing, cl.parseClients ring (64), delta compression with 16 clientStates.
-2. Lobby/party UI for >4 (party menu, `xstartprivateparty` flow, join over LAN).
-3. client_s.muteList[4] (+0x554D0) is indexed by sender client number → overflow for senders ≥ 4.
-4. AI per-player arrays: sentient.meleeAttackerSpot[4], actor.Suppressant[4], gentity.flame_timed_damage[4]. Check what they're indexed by.
-5. Per-client bitmasks / net field widths (only matters if anything packs client numbers in < 4 bits).
-6. HUD: scoreboard rows, player names/colors; character models/vox for entity_num ≥ 4 in zombie scripts.
-7. Zombie count scaling with 16 players (zombie_ai_per_player).
-8. Other stock maps (asylum, sumpf, factory) and custom maps.
+1. Lobby/party UI for >4 (party menu, `xstartprivateparty` flow, join over LAN). For now party_maxplayers stays 4 and players 5+ join a running game (`ZombiesX Join.bat`).
+2. AI per-player arrays:
+   - actor.Suppressant[4] is safe: FUN_004e0fd0 finds a slot by suppressor, else takes the oldest.
+   - sentient.meleeAttackerSpot[4] and gentity.flame_timed_damage[4] still need checking. The T4M offset 0x1D8 for flame_timed_damage looks wrong (FUN_00533f70 initializes other fields there).
+3. Per-client bitmasks / other net field widths (anything that packs client numbers in < 4 bits).
+4. Zombie count: stock round_spawning already adds `zombie_ai_per_player` (6) × multiplier per extra player (16 players, round 10: ~294 zombies vs 78 for 4), but at most 32 are alive (`get_enemy_count() > 31`, actor pool). Decide on scaling vs raising the actor limit.
+5. Other stock maps (asylum, sumpf, factory) and custom maps.
 
 ## Build status
 - T4M-Enhanced builds with VS2022 BT (Release|Win32) → `t4m/t4m/Release/d3d9.dll`. Fixes: Release config, `<setjmp.h>`, LTCG off.
@@ -151,12 +156,14 @@ Host + 15 bots on nazi_zombie_prototype for 180 s: no crash, 0 script errors.
 5. **GSC side:** characters/voices via `entity_num % 4`; extra spawn points. Custom-map compiled scripts need a per-map check.
 
 ## Workspace
-- Tools: Ghidra 12.1.4 at F:\Program Files\ghidra_12.1.4_PUBLIC (JDK 24 on PATH). PyGhidra 3.1.0 is pip-installed. Cheat Engine 7.2 is on F:.
+- Tools (current PC, 2026-12-20): Ghidra 12.2 at C:\Program Files\ghidra_12.2_PUBLIC, JDK 25 (C:\Program Files\Java\jdk-25), Cheat Engine 7.5. Ghidra scripts run on **Python 3.13** (`py -3.13`, PyGhidra 3.2.0 + JPype 1.5.2 from Ghidra's pypkg); JPype doesn't work on Python 3.14. The project owner in `WaW.rep/project.prp` must match the Windows user.
+- Game paths: the test game is `testgame\` (full copy); console.log goes to `testgame\main\console.log`, the profile and the `__CoDWaW` crash marker to `%LOCALAPPDATA%\Activision\CoDWaW`.
+- Earlier PC: Ghidra 12.1.4 and VS Build Tools on F:, game install on E:\Smazenky.
 - `re/bin/CoDWaW_sp.exe` = copy of LanFixed exe. `re/bin/CoDWaW_mp.exe` = copy of MP exe.
 - `re/ghidra_proj/WaW/WaW.gpr` = Ghidra project (12.8k functions, 1.08M instructions). `re/scripts/symbols_sp.tsv` = 574 known SP symbols (T4SP plugin, T4M, t4-rtx).
 - `re/scripts/`: `gh.py` (PyGhidra helper), `apply_symbols.py`, `autoname_from_strings.py` (67 names), `decomp.py`, `dump_all.py`, `inventory.py`.
 - `re/out/decomp/sp_all.c` = full decompilation (18.5 MB). `re/out/inventory.md` = per-region reference list (871 refs).
-- Build toolchain: VS 2022 Build Tools in F:\Program Files\Microsoft Visual Studio\2022\BuildTools, Windows SDK 10.0.22621 in C:\Program Files (x86)\Windows Kits\10 (the user approved C: for the SDK).
+- Build toolchain: VS 2022 Build Tools (MSVC 14.44) in C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools, Windows SDK 10.0.22621. tools\build.ps1 finds MSBuild with vswhere; the linker writes `Release\d3d9.map` (to look up DLL globals).
 
 ## Candidate routes (original assessment)
 1. **Port Zombies to the MP exe (most realistic).** 64-client netcode already works, LAN works, AI actors exist. Work: port `_zombiemode*` GSC to MP gametype; port zombie animscripts; make maps compile as MP (needs map sources; custom maps with source are easiest); character/HUD fixes.

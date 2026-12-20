@@ -1,6 +1,9 @@
 # Builds the T4M/ZombiesX d3d9.dll (Release|Win32) and copies it into testgame\.
 $root = Split-Path -Parent $PSScriptRoot
-$msbuild = "F:\Program Files\Microsoft Visual Studio\2022\BuildTools\MSBuild\Current\Bin\MSBuild.exe"
+$vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
+$vs = if (Test-Path $vswhere) { & $vswhere -products * -latest -requires Microsoft.Component.MSBuild -property installationPath }
+if (-not $vs) { $vs = "F:\Program Files\Microsoft Visual Studio\2022\BuildTools" }
+$msbuild = Join-Path $vs "MSBuild\Current\Bin\MSBuild.exe"
 $log = Join-Path $root "re\out\build.log"
 
 & $msbuild (Join-Path $root "t4m\t4m\t4m.sln") /p:Configuration=Release /p:Platform=Win32 /m /nologo /v:minimal 2>&1 | Out-File -Encoding utf8 $log

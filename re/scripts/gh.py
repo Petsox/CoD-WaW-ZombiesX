@@ -3,8 +3,13 @@ import os
 import sys
 from contextlib import contextmanager
 
-os.environ.setdefault("GHIDRA_INSTALL_DIR", r"F:\Program Files\ghidra_12.1.4_PUBLIC")
-os.environ.setdefault("JAVA_HOME", r"C:\Program Files\Java\jdk-24")
+def _first_dir(*paths):
+    return next((p for p in paths if os.path.isdir(p)), paths[0])
+
+
+os.environ.setdefault("GHIDRA_INSTALL_DIR", _first_dir(r"C:\Program Files\ghidra_12.2_PUBLIC",
+                                                       r"F:\Program Files\ghidra_12.1.4_PUBLIC"))
+os.environ.setdefault("JAVA_HOME", _first_dir(r"C:\Program Files\Java\jdk-25", r"C:\Program Files\Java\jdk-24"))
 
 import pyghidra
 

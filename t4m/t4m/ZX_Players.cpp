@@ -201,27 +201,53 @@ namespace zx
 	// controller 0's "signed in locally" flag, set by the sign-in handler at 0x5FC130
 	int* controller0_signedIn = (int*)0x229A0F0;
 
+	// "zx_autostart" on the command line; read at DLL init, because the game later splits the
+	// command line buffer in place
+	bool autoStartRequested;
+
 	// Runs the "zx_autostart" dvar (set on the command line) once, after the profile has signed
 	// in. A command-line devmap that runs before sign-in makes the level-start autosave reload the
 	// map, and the reconnect then fails with EXE_ERR_HOSTALREADYCONNECTED.
+	// The profile can sign in before the command line's "+set"s have run, so the dvar is looked
+	// for every frame until it shows up (or ~20 s after sign-in).
 	void AutoStart_Frame()
 	{
 		static bool done = false;
 		static int settleFrames = 0;
-		if (done || *controller0_signedIn != 1)
+		if (done || !autoStartRequested || *controller0_signedIn != 1)
 			return;
 
 		if (++settleFrames < 30)
 			return;
 
-		done = true;
-
 		dvar_t* d = Dvars::Functions::Dvar_FindVar("zx_autostart");
 		if (!d || d->type != DVAR_TYPE_STRING || !d->current.string || !*d->current.string)
+		{
+			if (settleFrames > 2000)
+				done = true;
 			return;
+		}
 
+		done = true;
 		Com_Printf(0, "zx: autostart: %s\n", d->current.string);
+		// skip the "click to begin the mission" screen after the level has loaded
+		Cbuf_AddText("set ui_autoContinue 1\n", 0);
 		Cbuf_AddText(va("%s\n", d->current.string), 0);
+	}
+
+	// Test launches (zx_autostart on the command line) remove the "__CoDWaW" marker the game
+	// leaves when it wasn't shut down cleanly (e.g. killed by a test script), so it doesn't stop
+	// at the "safe mode?" question.
+	void RemoveSafeModeMarker()
+	{
+		if (!autoStartRequested)
+			return;
+		char path[MAX_PATH];
+		DWORD n = GetEnvironmentVariableA("LOCALAPPDATA", path, sizeof(path));
+		if (!n || n >= sizeof(path))
+			return;
+		strcat_s(path, "\\Activision\\CoDWaW\\__CoDWaW");
+		DeleteFileA(path);
 	}
 }
 
@@ -353,6 +379,8 @@ void ZX_RegisterCommands()
 
 void PatchZX()
 {
+	zx::autoStartRequested = strstr(GetCommandLineA(), "zx_autostart") != nullptr;
+	zx::RemoveSafeModeMarker();
 	ZX_ApplyPlayerLimit();
 	ZX_PatchScripts();
 	ZX_InstallDiagnostics();

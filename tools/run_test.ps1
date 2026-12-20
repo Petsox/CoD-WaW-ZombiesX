@@ -17,7 +17,8 @@ param(
 
 $root = Split-Path -Parent $PSScriptRoot
 $game = Join-Path $root "testgame"
-$log = "E:\Smazenky\Call of Duty - World at War\main\console.log"
+# console.log is written to fs_homepath\main (the game folder here)
+$log = Join-Path $root "testgame\main\console.log"
 
 Get-Process CoDWaW -ErrorAction SilentlyContinue | Stop-Process -Force -Confirm:$false
 Start-Sleep 1

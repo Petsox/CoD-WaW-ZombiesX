@@ -103,6 +103,7 @@ if "$(SolutionDir)" == "C:\dev\COD Archive\t4\T4M\t4m\" (
       <OptimizeReferences>true</OptimizeReferences>
       <AdditionalLibraryDirectories>$(SolutionDir)..\deps\lib\;$(SolutionDir)include\dxsdk\lib\x86</AdditionalLibraryDirectories>
       <AdditionalDependencies>/NODEFAULTLIB:MSVCRT;%(AdditionalDependencies)</AdditionalDependencies>
+      <GenerateMapFile>true</GenerateMapFile>
     </Link>
     <PostBuildEvent>
       <Command>

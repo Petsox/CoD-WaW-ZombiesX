@@ -80,6 +80,8 @@ struct XAsset
   XAssetType type;
   XAssetHeader header;
 };
+#pragma pack(pop) // ZombiesX: this pop was missing, so pack(1) leaked into every file including T4.h
+                  // (e.g. safetyhook's classes then had a different layout than in safetyhook.cpp)
 
 #pragma pack(push, 1)
 struct XAssetEntry

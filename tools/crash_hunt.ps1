@@ -4,7 +4,8 @@ param([string]$Extra = "", [int]$Runs = 3, [int]$Capacity = 16, [int]$Bots = 15,
 $root = Split-Path -Parent $PSScriptRoot
 $outDir = Join-Path $root "re\out\crash_hunt"
 New-Item -ItemType Directory -Force $outDir | Out-Null
-$log = "E:\Smazenky\Call of Duty - World at War\main\console.log"
+# console.log is written to fs_homepath\main (the game folder here)
+$log = Join-Path $root "testgame\main\console.log"
 if (-not $Tag) { $Tag = "c$Capacity-b$Bots" }
 for ($i = 1; $i -le $Runs; $i++) {
     Get-Process CoDWaW -ErrorAction SilentlyContinue | Stop-Process -Force -Confirm:$false

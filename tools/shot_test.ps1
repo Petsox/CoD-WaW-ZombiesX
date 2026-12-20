@@ -3,7 +3,8 @@
 param([string]$Out, [int]$Bots = 3, [int]$Capacity = 16, [string]$Extra = "", [int]$Delay = 15,
     [string]$After = "cg_thirdperson 1; cg_thirdPersonRange 250")
 $root = Split-Path -Parent $PSScriptRoot
-$log = "E:\Smazenky\Call of Duty - World at War\main\console.log"
+# console.log is written to fs_homepath\main (the game folder here)
+$log = Join-Path $root "testgame\main\console.log"
 Get-Process CoDWaW -ErrorAction SilentlyContinue | Stop-Process -Force -Confirm:$false
 Start-Sleep -Milliseconds 500
 Remove-Item $log -ErrorAction SilentlyContinue
