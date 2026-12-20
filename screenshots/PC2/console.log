@@ -1,4 +1,4 @@
-T4-SP (r7)
+T4-SP (r17)
 Current language: english
 Current search path:
 D:\Call of Duty - World at War\main\iw_27.iwd (60 files)
@@ -139,7 +139,7 @@ CPU name is "Intel(R) Core(TM) Ultra 5 135U"
 8 logical CPUs reported
 8 physical CPUs detected
 Measured CPU speed is 0.01 GHz
-Total CPU performance is estimated as 0.06 GHz
+Total CPU performance is estimated as 0.07 GHz
 System memory is 1024 MB (capped at 1 GB)
 Video card is "Intel(R) Graphics"
 Streaming SIMD Extensions (SSE) supported
@@ -187,7 +187,8 @@ DirectX reports 128 MB of video memory and 3959 MB of available texture memory.
 Using video memory size to cap used texture memory at 112 MB.
 Texture detail is set automatically.
 Using picmip 1 on most textures, 1 on normal maps, and 1 on specular maps
-Waited 29 msec for asset 'cinematic' of type 'material'.
+Waited 7 msec for asset 'stencilshadow' of type 'material'.
+Waited 96 msec for asset 'cinematic' of type 'material'.
 Error: Could not load material "zombie_electric_shock_overlay".
 Error: Could not load material "zombie_transporter_overlay".
 Error: Could not load material "water_droplet".
@@ -201,29 +202,55 @@ Error: Could not load material "water_dynamic_spray".
 ------- sound system successfully initialized -------
 Hostname: DESKTOP-2H2HU8J
 PC IP: 192.168.1.140
-end $init 3386 ms
+end $init 1454 ms
 --- Common Initialization Complete ---
-Waited 303 msec for asset 'loadscreen_mak' of type 'material'.
-Waited 18 msec for asset 'loadscreen_pel1' of type 'material'.
-Waited 12 msec for asset 'loadscreen_pel2' of type 'material'.
-Waited 5 msec for asset 'loadscreen_see1' of type 'material'.
-Waited 4 msec for asset 'loadscreen_see2' of type 'material'.
-Waited 20 msec for asset 'loadscreen_nazi_zombie_prototype' of type 'material'.
+ - R_Cinematic_BeginLostDevice()...
+DB_BeginRecoverLostDevice()...
+R_ResetModelLighting()...
+R_ReleaseAllModels()...
+R_ReleaseLostImages()...
+Material_ReleaseAll()...
+R_ReleaseWorld()...
+Com_TouchMemory: 0 msec. Using sum: 0
+Recovering lost device...
+R_ResetDevice()...
+Initializing render targets...
+Requested frame buffer to be 24-bit color with 8-bit alpha
+DirectX returned a frame buffer that is 24-bit color with 8-bit alpha
+Initializing static model cache...
+Initializing dynamic buffers...
+Initializing particle cloud buffer...
+Creating Direct3D queries...
+R_ReloadWorld()...
+Material_ReloadAll()...
+R_ReloadLostImages()...
+R_OptimizeAllModels()...
+DB_EndRecoverLostDevice()...
+R_Cinematic_EndLostDevice()...
+R_AbortRenderCommands()...
+R_PushRemoteScreenUpdate()...
+Finished recovering lost device.
+Waited 2133 msec for asset 'loadscreen_mak' of type 'material'.
+Waited 17 msec for asset 'loadscreen_pel1' of type 'material'.
+Waited 18 msec for asset 'loadscreen_pel2' of type 'material'.
+Waited 4 msec for asset 'loadscreen_see1' of type 'material'.
+Waited 5 msec for asset 'loadscreen_see2' of type 'material'.
+Waited 18 msec for asset 'loadscreen_nazi_zombie_prototype' of type 'material'.
 WARNING: Could not find zone 'D:\Call of Duty - World at War\zone\czech\localized_common.ff'
 Loading fastfile 'common'
 used 41.52 MB memory in DB alloc
 Loading fastfile 'patch'
 used 1.82 MB memory in DB alloc
-Waited 1785 msec for asset 'ui/patch_menus.txt' of type 'menufile'.
-Waited 107 msec for asset 'popup_party_privacy' of type 'menu'.
+Waited 1379 msec for asset 'ui/patch_menus.txt' of type 'menufile'.
+Waited 79 msec for asset 'popup_party_privacy' of type 'menu'.
 Working directory: D:\Call of Duty - World at War
 Huffman Took 1 Milliseconds
 Connecting to Demonware...
 Controller #0 signed in locally
 DW_DNS_RESOLVING
-DW_GETUSERNAMES(11 msecs)
+DW_GETUSERNAMES(12 msecs)
 Retrieving usernamesno accounts found :(
-Save Message First Frame Shown: 7073
+Save Message First Frame Shown: 10794
 closeMenuOnDvar: cannot find dvar ui_lobbypopup
 Scanning for servers on the local network...
 Unknown command "splitscreen"
@@ -239,10 +266,10 @@ Calling PartyClient_JoinParty()
 Calling PartyClient_JoinParty()
 Got a new Party state!!!!!!!!!!!!!!!!!!!!!!!!
 SessionID changed as well as the Key Exchange Key, so we're going to create a new session
-Party: new xuid e304cadf in slot 0 of game lobby
-Adding xuid e304cadf in a private slot to 'gameSession' session
-Party: new xuid f90e0cc1 in slot 1 of game lobby
-Adding xuid f90e0cc1 in a public slot to 'gameSession' session
+Party: new xuid 365a3d41 in slot 0 of game lobby
+Adding xuid 365a3d41 in a private slot to 'gameSession' session
+Party: new xuid 3aa41f52 in slot 1 of game lobby
+Adding xuid 3aa41f52 in a public slot to 'gameSession' session
 Successfully joined lobby!
 Got a new Party state!!!!!!!!!!!!!!!!!!!!!!!!
 Got a new Party state!!!!!!!!!!!!!!!!!!!!!!!!
@@ -261,7 +288,7 @@ Database: Assets Sync Finished
 Database: Assets Sync Started
 Database: Assets Sync Finished
 ----- R_Init -----
-DirectX reports 128 MB of video memory and 3885 MB of available texture memory.
+DirectX reports 128 MB of video memory and 3887 MB of available texture memory.
 Using video memory size to cap used texture memory at 112 MB.
 Texture detail is set automatically.
 Using picmip 1 on most textures, 1 on normal maps, and 1 on specular maps
@@ -269,7 +296,7 @@ Reusing already compiled shader
 Injected cached shader into pass 0
 Database: Assets Sync Started
 Database: Assets Sync Finished
-Save Message First Frame Shown: 13703
+Save Message First Frame Shown: 17590
 Unloaded fastfile ui
 PMem_Free( ui, 0 )
 Loading fastfile localized_nazi_zombie_prototype
@@ -283,35 +310,2147 @@ Loading fastfile 'default'
 used 0.72 MB memory in DB alloc
 Database: Assets Sync Finished
 Loading fastfile nazi_zombie_prototype
-Ignoring stray go message
-Ignoring stray go message
 Loading fastfile 'nazi_zombie_prototype'
 used 76.85 MB memory in DB alloc
 Ignoring stray go message
 Ignoring stray go message
 Ignoring stray go message
-Client cancelled connecting to server
+Ignoring stray go message
+Ignoring stray go message
+CHALLENGERESPONSE: Got server licenseid 32e7b82eb3da5082
+challenge: 1956784109
+Getting authticket for user $$$ with server license ID 32e7b82eb3da5082, password 000_____bdAuthService::authorizeAccount returns error 704
+
+FAIL(517 ms)Took 517 ms to get ticket!
+Connecting to Demonware...
+DW_DNS_RESOLVING
+DW_GETUSERNAMES(11 msecs)
+Retrieving usernamesno accounts found :(
+Database: Assets Sync Started
+Database: Assets Sync Finished
+Current language: czech
+Current search path:
+D:\Call of Duty - World at War\main\iw_27.iwd (60 files)
+D:\Call of Duty - World at War\main\iw_26.iwd (522 files)
+D:\Call of Duty - World at War\main\iw_25.iwd (139 files)
+D:\Call of Duty - World at War\main\iw_24.iwd (502 files)
+D:\Call of Duty - World at War\main\iw_23.iwd (3 files)
+D:\Call of Duty - World at War\main\iw_22.iwd (529 files)
+D:\Call of Duty - World at War\main\iw_21.iwd (13 files)
+D:\Call of Duty - World at War\main\iw_20.iwd (69 files)
+D:\Call of Duty - World at War\main\iw_19.iwd (52 files)
+D:\Call of Duty - World at War\main\iw_18.iwd (51 files)
+D:\Call of Duty - World at War\main\iw_17.iwd (42 files)
+D:\Call of Duty - World at War\main\iw_16.iwd (44 files)
+D:\Call of Duty - World at War\main\iw_15.iwd (145 files)
+D:\Call of Duty - World at War\main\iw_14.iwd (655 files)
+D:\Call of Duty - World at War\main\iw_13.iwd (400 files)
+D:\Call of Duty - World at War\main\iw_12.iwd (453 files)
+D:\Call of Duty - World at War\main\iw_11.iwd (366 files)
+D:\Call of Duty - World at War\main\iw_10.iwd (549 files)
+D:\Call of Duty - World at War\main\iw_09.iwd (413 files)
+D:\Call of Duty - World at War\main\iw_08.iwd (484 files)
+D:\Call of Duty - World at War\main\iw_07.iwd (755 files)
+D:\Call of Duty - World at War\main\iw_06.iwd (537 files)
+D:\Call of Duty - World at War\main\iw_05.iwd (569 files)
+D:\Call of Duty - World at War\main\iw_04.iwd (711 files)
+D:\Call of Duty - World at War\main\iw_03.iwd (743 files)
+D:\Call of Duty - World at War\main\iw_02.iwd (694 files)
+D:\Call of Duty - World at War\main\iw_01.iwd (350 files)
+D:\Call of Duty - World at War\main\iw_00.iwd (808 files)
+D:\Call of Duty - World at War/main
+D:\Call of Duty - World at War/main_shared
+C:\Users\Petsox\AppData\Local\Activision\CoDWaW/players
+D:\Call of Duty - World at War\main\localized_czech_iw06.iwd (1804 files)
+    localized assets iwd file for czech
+D:\Call of Duty - World at War\main\localized_czech_iw05.iwd (1246 files)
+    localized assets iwd file for czech
+D:\Call of Duty - World at War\main\localized_Czech_iw04.iwd (363 files)
+    localized assets iwd file for czech
+D:\Call of Duty - World at War\main\localized_Czech_iw03.iwd (28 files)
+    localized assets iwd file for czech
+D:\Call of Duty - World at War\main\localized_Czech_iw02.iwd (3175 files)
+    localized assets iwd file for czech
+D:\Call of Duty - World at War\main\localized_Czech_iw01.iwd (5167 files)
+    localized assets iwd file for czech
+D:\Call of Duty - World at War\main\localized_Czech_iw00.iwd (4611 files)
+    localized assets iwd file for czech
+
+File Handles:
+handle 1: console.log
+----------------------
+54104 files in iwd files
+Setting state to CA_LOADING in CL_DownloadsComplete
+nazi_zombie_prototype matches, incrementing leaderboard num 3, entry 0 to 1!
+Setting state to CA_LOADING in CL_InitCGame
+Player 0 no longer burning at time: 0
+Player 0 no longer electrified at time: 0
+Player 0 no longer transporter sick at time: 0
+Error: Could not load xmodel "viewmodel_knife_bowie".
+Error: Could not load material "nightvision_overlay_goggles".
+Error: Could not load material "ammo_counter_tesla".
+Error: Could not load material "decode_characters".
+Error: Could not load material "decode_characters_glow".
+Error: Could not load material "killicondied".
+Error: Could not load material "killiconcrush".
+Error: Could not load material "killiconfalling".
+Error: Could not load material "killiconsuicide".
+Error: Could not load material "killiconheadshot".
+Error: Could not load material "killiconmelee".
+stielhandgranate: WEAPON_FRAGGRENADE
+fraggrenade: WEAPON_FRAGGRENADE
+napalmblob: WEAPON_SMOKE
+napalmbloblight: WEAPON_SMOKE
+syrette: WEAPON_SYRETTE
+molotov: WEAPON_SMOKE
+zx: patched script maps/_callbackglobal.gsc (1 replaced, 0 added, 0 substituted)
+zx: patched script maps/_zombiemode_prototype.gsc (1 replaced, 4 added, 0 substituted)
+zx: patched script maps/_zombiemode_blockers.gsc (0 replaced, 0 added, 1 substituted)
+zx: patched script maps/_zombiemode_powerups.gsc (0 replaced, 0 added, 1 substituted)
+animscripts/traverse/wall_hopError: Could not load xanim "ai_flamethrower_crouch_pain".
+Error: Could not load xanim "ai_flamethrower_stand_pain".
+Error: Could not load xanim "ai_flamethrower_wounded_stand_leg".
+Error: Could not load xanim "ai_flamethrower_wounded_stand_head".
+Error: Could not load xanim "ai_flamethrower_wounded_stand_chest".
+Error: Could not load xanim "ai_flamethrower_wounded_stand_arm".
+Error: Could not load xanim "ai_bonzai_buddy_fail_rear".
+Error: Could not load xanim "ai_bonzai_buddy_fail_front".
+Error: Could not load xanim "ai_bonzai_enemy_fail_rear".
+Error: Could not load xanim "ai_bonzai_enemy_fail_right".
+Error: Could not load xanim "ai_bonzai_enemy_fail_left".
+Error: Could not load xanim "ai_bonzai_enemy_fail_front".
+Error: Could not load xanim "ai_flamethrower_crouch_death".
+Error: Could not load xanim "ai_flamethrower_stand_death".
+Error: Could not load xanim "ai_flamethrower_death_b".
+Error: Could not load xanim "ai_bonzai_enemy_attack_player_success".
+Error: Could not load xanim "ai_bonzai_enemy_attack_player_fail".
+Error: Could not load xanim "ai_bonzai_enemy_attack_player_intro".
+Error: Could not load xanim "ai_bonzai_enemy_attack_player".
+Error: Could not load xanim "ai_bonzai_enemy_attack_player_impact".
+Error: Could not load xanim "ai_bonzai_enemy_success_rear".
+Error: Could not load xanim "ai_bonzai_enemy_success_front".
+Error: Could not load xanim "ai_bonzai_buddy_success_rear".
+Error: Could not load xanim "ai_bonzai_buddy_success_right".
+Error: Could not load xanim "ai_bonzai_buddy_success_left".
+Error: Could not load xanim "ai_bonzai_buddy_success_front".
+Error: Could not load xanim "ai_flamethrower_stand_2_crouch".
+Error: Could not load xanim "ai_flamethrower_crouch_2_stand".
+Error: Could not load xanim "ai_flamethrower_crouch_turn90r".
+Error: Could not load xanim "ai_flamethrower_crouch_turn90l".
+Error: Could not load xanim "ai_flamethrower_turn180".
+Error: Could not load xanim "ai_flamethrower_turn135r".
+Error: Could not load xanim "ai_flamethrower_turn135l".
+Error: Could not load xanim "ai_flamethrower_turn90r".
+Error: Could not load xanim "ai_flamethrower_turn90l".
+Error: Could not load xanim "ai_flamethrower_turn45r".
+Error: Could not load xanim "ai_flamethrower_turn45l".
+Error: Could not load xanim "ai_flamethrower_crouch_aim_5".
+Error: Could not load xanim "ai_flamethrower_aim_5".
+Error: Could not load xanim "ai_flamethrower_crouch_idle_a_alert_v1".
+Error: Could not load xanim "ai_flamethrower_stand_idle_alert_v1".
+Error: Could not load xanim "ai_flamethrower_crouch_aim_8".
+Error: Could not load xanim "ai_flamethrower_aim_8".
+Error: Could not load xanim "ai_flamethrower_crouch_aim_2".
+Error: Could not load xanim "ai_flamethrower_aim_2".
+Error: Could not load xanim "ai_flamethrower_crouch_aim_6".
+Error: Could not load xanim "ai_flamethrower_aim_6".
+Error: Could not load xanim "ai_flamethrower_crouch_aim_4".
+Error: Could not load xanim "ai_flamethrower_aim_4".
+Error: Could not load xanim "ai_mg_shoulder_run".
+Error: Could not load xanim "ai_bonzai_sprint_d".
+Error: Could not load xanim "ai_bonzai_sprint_c".
+Error: Could not load xanim "ai_bonzai_sprint_b".
+Error: Could not load xanim "ai_bonzai_sprint_a".
+Error: Could not load xanim "ai_flamethrower_combatrun_c".
+Error: Could not load xanim "ai_flamethrower_crouch_twitch".
+Error: Could not load xanim "ai_flamethrower_crouch_idle_b".
+Error: Could not load xanim "ai_flamethrower_crouch_idle_a".
+Error: Could not load xanim "ai_flamethrower_stand_twitch".
+Error: Could not load xanim "ai_flamethrower_stand_idle_casual_v1".
+Error: Could not load xanim "ai_mg_shoulder_run2crouch".
+Error: Could not load xanim "ai_mg_shoulder_crouch_idle".
+Error: Could not load xanim "ai_mg_shoulder_run2stand".
+Error: Could not load xanim "ai_mg_shoulder_stand_idle".
+Error: Could not load xanim "ai_flame_crouch_fire_center".
+Error: Could not load xanim "ai_flame_fire_center".
+Error: Could not load xanim "void_loop".
+Error: Could not load xanim "int_bonzai_attack_player_success".
+Error: Could not load xanim "int_bonzai_attack_player_fail".
+Error: Could not load xanim "int_bonzai_attack_player_intro".
+Error: Could not load xanim "int_bonzai_attack_player".
+Error: Could not load xanim "int_bonzai_attack_player_impact".
+Error: Could not load xanim "v_opelblitz_flattire_rf".
+Error: Could not load xanim "v_opelblitz_flattire_rb".
+Error: Could not load xanim "v_opelblitz_flattire_lf".
+Error: Could not load xanim "v_opelblitz_flattire_lb".
+Error: Could not load xanim "v_opelblitz_explode".
+zx: patched script clientscripts/_callbacks.csc (1 replaced, 0 added, 0 substituted)
+Could not find label 'sound_notify' in script 'clientscripts/_callbacks'
+Error: Could not load rawfile "clientscripts/_zombie_mode.csc".
+Could not find script 'clientscripts/_zombie_mode'
+Error: Could not load xanim "p_makinraid_hatch".
+Error: Could not load xanim "crew_sherman_passenger9_combatidle_player".
+Error: Could not load xanim "crew_sherman_passenger8_combatidle_player".
+Error: Could not load xanim "crew_lvt4_peleliu1_character9_player".
+Error: Could not load xanim "crew_lvt4_peleliu1_character5_player".
+Error: Could not load xanim "crew_lvt4_peleliu1_character4_player".
+Error: Could not load xanim "p_flak1_tag2_idle".
+Error: Could not load xanim "pb_prone_crawl_right_hold_satchel".
+Error: Could not load xanim "pb_prone_crawl_left_hold_satchel".
+Error: Could not load xanim "pb_prone_crawl_back_hold_satchel".
+Error: Could not load xanim "pb_prone_crawl_hold_satchel".
+Error: Could not load xanim "pb_crouch_hold_run_right_satchel".
+Error: Could not load xanim "pb_crouch_hold_run_left_satchel".
+Error: Could not load xanim "pb_crouch_hold_run_back_satchel".
+Error: Could not load xanim "pb_crouch_hold_run_satchel".
+Error: Could not load xanim "pb_hold_run_left_satchel".
+Error: Could not load xanim "pb_hold_run_right_satchel".
+Error: Could not load xanim "pb_hold_run_back_satchel".
+Error: Could not load xanim "pb_hold_run_satchel".
+Error: Could not load xanim "pb_sprint_hold_satchel".
+Error: Could not load xanim "pb_crouch_hold_idle_satchel".
+Error: Could not load xanim "pb_hold_idle_satchel".
+Error: Could not load xanim "pb_prone_hold_satchel".
+Error: Could not load xanim "pt_hold_prone_throw_satchel".
+Error: Could not load xanim "pt_hold_throw_satchel".
+LOADING... collision map
+LOADING... graphics
+LOADING... maps/nazi_zombie_prototype.d3dbsp
+
+Foliage: --------------------------
+Foliage: smodelCount = 1506
+Foliage: foliage model count = 1506 (max=16384)
+Foliage: sizeof(g_modelInfos) = 16384, element size = 1
+Foliage: --------------------------
+
+vertex stream 2: --------------------------
+vertex stream 2: needs 327944 bytes
+vertex stream 2: vertex buffer allocate ok
+vertex stream 2: --------------------------
+LOADING... game media
+LOADING...  - textures
+Error: Could not load material "headicondisconnected".
+Error: Could not load material "headiconyouinkillcam".
+Error: Could not load material "objective_up".
+Error: Could not load material "objective_down".
+Error: Could not load material "compassping_friendly".
+Error: Could not load material "objective_friendly_chat".
+Error: Could not load material "compassping_enemy".
+Error: Could not load material "compass_radarline".
+Error: Could not load material "compass_objpoint_airstrike_busy".
+Error: Could not load material "compass_objpoint_airstrike_friendly".
+Error: Could not load material "hud_flashbangicon".
+Error: Could not load material "hud_banzai".
+Error: Could not load material "hud_banzaigrenade".
+LOADING...  - models
+LOADING...  - items
+LOADING...  - inline models
+LOADING...  - server models
+Error: Could not load fx "bio/player/fx_footstep_snow".
+Error: Could not load fx "weapon/grenade/fx_american_smoke_grenade".
+Error: Could not load fx "misc/fx_flare_sky_white_10sec".
+Error: Could not load fx "weapon/grenade/fx_gas_grenade_22sec".
+Error: Could not load fx "weapon/rocket/fx_trail_bazooka_geotrail".
+Error: Could not load fx "env/fire/fx_fire_player_sm_smk_2sec".
+Error: Could not load rawfile "shock/zombie_death.shock".
+Error: couldn't open 'shock/zombie_death.shock'.
+'0' is not a valid value for dvar 'bg_shock_viewKickPeriod'
+  Domain is any number from 0.001 to 1000
+'0' is not a valid value for dvar 'bg_shock_soundFadeInTime'
+  Domain is any number from 0.001 to 1000
+'0' is not a valid value for dvar 'bg_shock_soundFadeOutTime'
+  Domain is any number from 0.001 to 1000
+Error: Could not load fx "treadfx/heli_dust_default".
+Error: Could not load fx "treadfx/heli_water".
+Error: Could not load fx "smoke/smoke_trail_white_heli".
+Error: Could not load fx "smoke/smoke_trail_black_heli".
+Error: Could not load fx "fire/fire_smoke_trail_L".
+Error: Could not load fx "fire/jet_afterburner".
+Error: Could not load fx "vehicle/water/fx_wake_lvt_churn".
+LOADING...  - game media done
+LOADING... clients
+Error: Could not load menufile "ui/scriptmenus/briefing.menu".
+Error: Could not load menufile "ui/scriptmenus/loadout_splitscreen.menu".
+*** CLIENT SPAWN 0 script_brushmodels 0 script_models.
+Error: attempted to play spatialized alias 'light' while there is no active listener. Most likely this means you tried to play a spatialized sound while not in a level.
+Error: attempted to play spatialized alias 'light' while there is no active listener. Most likely this means you tried to play a spatialized sound while not in a level.
+Error: attempted to play spatialized alias 'light' while there is no active listener. Most likely this means you tried to play a spatialized sound while not in a level.
+Error: attempted to play spatialized alias 'light' while there is no active listener. Most likely this means you tried to play a spatialized sound while not in a level.
+Error: attempted to play spatialized alias 'light' while there is no active listener. Most likely this means you tried to play a spatialized sound while not in a level.
+Error: attempted to play spatialized alias 'light' while there is no active listener. Most likely this means you tried to play a spatialized sound while not in a level.
+Error: attempted to play spatialized alias 'light' while there is no active listener. Most likely this means you tried to play a spatialized sound while not in a level.
+Error: Could not load material "terrain_scorch_bark".
+Error: Could not load material "terrain_scorch_brick".
+Error: Could not load material "terrain_scorch_carpet".
+Error: Could not load material "terrain_scorch_cloth".
+Error: Could not load material "terrain_scorch_concrete".
+Error: Could not load material "terrain_scorch_dirt".
+Error: Could not load material "terrain_scorch_flesh".
+Error: Could not load material "terrain_scorch_foliage".
+Error: Could not load material "terrain_scorch_glass".
+Error: Could not load material "terrain_scorch_gravel".
+Error: Could not load material "terrain_scorch_ice".
+Error: Could not load material "terrain_scorch_metal".
+Error: Could not load material "terrain_scorch_paper".
+Error: Could not load material "terrain_scorch_plaster".
+Error: Could not load material "terrain_scorch_rock".
+Error: Could not load material "terrain_scorch_snow".
+Error: Could not load material "terrain_scorch_water".
+Error: Could not load material "terrain_scorch_wood".
+Error: Could not load material "terrain_scorch_asphalt".
+Error: Could not load material "terrain_scorch_ceramic".
+Error: Could not load material "terrain_scorch_plastic".
+Error: Could not load material "terrain_scorch_rubber".
+Error: Could not load material "terrain_scorch_cushion".
+Error: Could not load material "terrain_scorch_fruit".
+Error: Could not load material "terrain_scorch_paintedmetal".
+Error: Could not load material "terrain_scorch_player".
+Error: Could not load material "terrain_scorch_tallgrass".
+CL_InitCGame:  2.09 seconds
+Com_TouchMemory: 0 msec. Using sum: 1957404158
+Hiding channel: gamenotify
+Hiding channel: obituary
+Adding channel: gamenotify
+Adding channel: obituary
+Hiding channel: boldgame
+Adding channel: boldgame
+Hiding channel: subtitle
+Adding channel: subtitle
+Hiding channel: coopinfo
+Adding channel: coopinfo
+Database: Assets Sync Started
+Database: Assets Sync Finished
+WARNING: no alias prefix defined, using default
+Fade in 27135 1750
+Error: Unable to get name for client num: 4
+Error: Unable to get name for client num: 4
+Error: Unable to get name for client num: 4
+Error: Unable to get name for client num: 4
+Error: Unable to get name for client num: 4
+Error: Unable to get name for client num: 4
+Error: Unable to get name for client num: 4
+Error: Unable to get name for client num: 4
+Error: Unable to get name for client num: 4
+Error: Unable to get name for client num: 4
+Error: Unable to get name for client num: 4
+Error: Unable to get name for client num: 4
+Error: Unable to get name for client num: 4
+Error: Unable to get name for client num: 4
+Error: Unable to get name for client num: 4
+Error: Unable to get name for client num: 4
+Error: Unable to get name for client num: 4
+Error: Unable to get name for client num: 4
+Error: Unable to get name for client num: 4
+Error: Unable to get name for client num: 4
+Error: Unable to get name for client num: 12
+Error: Unable to get name for client num: 4
+Error: Unable to get name for client num: 12
+Error: Unable to get name for client num: 4
+Error: Unable to get name for client num: 12
+Error: Unable to get name for client num: 4
+Error: Unable to get name for client num: 12
+Error: Unable to get name for client num: 4
+Error: Unable to get name for client num: 12
+Error: Unable to get name for client num: 4
+Error: Unable to get name for client num: 12
+Error: Unable to get name for client num: 4
+Error: Unable to get name for client num: 12
+Error: Unable to get name for client num: 4
+Error: Unable to get name for client num: 12
+Error: Unable to get name for client num: 4
+Error: Unable to get name for client num: 12
+Error: Unable to get name for client num: 4
+Error: Unable to get name for client num: 12
+Error: Unable to get name for client num: 4
+Error: Unable to get name for client num: 12
+Error: Unable to get name for client num: 4
+Error: Unable to get name for client num: 12
+Error: Unable to get name for client num: 4
+Error: Unable to get name for client num: 12
+Error: Unable to get name for client num: 4
+Error: Unable to get name for client num: 12
+Error: Unable to get name for client num: 4
+Error: Unable to get name for client num: 12
+Error: Unable to get name for client num: 4
+Error: Unable to get name for client num: 12
+Error: Unable to get name for client num: 4
+Error: Unable to get name for client num: 12
+Error: Unable to get name for client num: 4
+Error: Unable to get name for client num: 12
+Error: Unable to get name for client num: 4
+Error: Unable to get name for client num: 12
+Error: Unable to get name for client num: 4
+Error: Unable to get name for client num: 12
+Error: Unable to get name for client num: 4
+Error: Unable to get name for client num: 12
+Error: Unable to get name for client num: 4
+Error: Unable to get name for client num: 12
+Error: Unable to get name for client num: 4
+Error: Unable to get name for client num: 12
+Error: Unable to get name for client num: 4
+Error: Unable to get name for client num: 12
+Error: Unable to get name for client num: 4
+Error: Unable to get name for client num: 12
+Error: Unable to get name for client num: 4
+Error: Unable to get name for client num: 12
+Error: Unable to get name for client num: 4
+Error: Unable to get name for client num: 12
+Error: Unable to get name for client num: 4
+Error: Unable to get name for client num: 12
+Error: Unable to get name for client num: 4
+Error: Unable to get name for client num: 12
+Error: Unable to get name for client num: 4
+Error: Unable to get name for client num: 12
+Error: Unable to get name for client num: 4
+Error: Unable to get name for client num: 12
+Error: Unable to get name for client num: 4
+Error: Unable to get name for client num: 12
+Error: Unable to get name for client num: 4
+Error: Unable to get name for client num: 12
+Error: Unable to get name for client num: 4
+Error: Unable to get name for client num: 12
+Error: Unable to get name for client num: 4
+Error: Unable to get name for client num: 12
+Error: Unable to get name for client num: 4
+Error: Unable to get name for client num: 12
+Error: Unable to get name for client num: 4
+Error: Unable to get name for client num: 12
+Error: Unable to get name for client num: 4
+Error: Unable to get name for client num: 12
+Error: Unable to get name for client num: 4
+Error: Unable to get name for client num: 12
+Error: Unable to get name for client num: 4
+Error: Unable to get name for client num: 12
+Error: Unable to get name for client num: 4
+Error: Unable to get name for client num: 12
+Error: Unable to get name for client num: 4
+Error: Unable to get name for client num: 12
+Error: Unable to get name for client num: 4
+Error: Unable to get name for client num: 12
+Error: Unable to get name for client num: 4
+Error: Unable to get name for client num: 12
+Error: Unable to get name for client num: 4
+Error: Unable to get name for client num: 12
+Secure socket timed out.
+Error: DROPPING 71 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 70 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 70 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 67 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 67 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 67 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 67 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 67 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 67 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 67 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 67 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 67 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 67 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 67 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 66 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 66 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 66 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 66 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 67 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 67 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 67 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 67 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 67 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 68 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 67 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 72 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 69 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 71 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 69 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 70 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 66 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 66 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 66 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 66 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 67 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 67 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 66 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 65 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 65 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 65 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 65 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 64 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 65 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 65 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 65 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 65 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 65 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 64 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 64 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 64 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 65 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 65 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 65 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 64 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 65 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 65 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 65 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 64 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 65 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 60 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 64 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 65 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 65 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 65 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 65 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 65 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 68 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 65 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 65 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 67 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 65 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 67 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 65 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 65 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 65 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 65 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 65 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 65 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 65 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 65 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 65 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 64 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 64 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 64 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 65 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 65 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 65 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 65 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 65 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 65 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 65 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 65 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 65 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 65 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 65 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 65 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 65 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 65 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 65 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 65 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 65 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 65 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 65 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 65 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 65 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 67 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 67 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 67 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 66 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 60 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 66 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 67 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 67 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 67 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 67 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 67 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 67 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 67 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 67 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 67 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 68 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 68 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 68 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 68 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 67 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 68 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 68 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 67 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 67 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 72 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 72 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 69 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 67 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 67 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 67 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 67 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 67 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 67 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 67 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 68 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 67 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 67 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 67 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 68 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 68 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 67 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 60 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 60 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 65 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 65 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 65 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 65 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 65 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 65 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 65 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 66 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 65 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 67 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 60 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 67 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 67 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 65 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 67 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 67 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 67 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 67 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 66 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 67 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 67 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 67 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 67 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 67 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 67 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 66 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 66 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 66 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 66 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 67 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 67 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 67 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 65 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 67 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 65 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 67 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 65 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 67 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 64 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 67 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 67 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 65 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 64 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 64 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 65 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 65 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 64 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 64 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 64 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 65 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 65 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 64 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 64 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 64 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 65 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 65 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 64 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 65 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 65 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 64 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 67 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 67 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 71 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 71 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 72 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 71 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 71 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 71 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 71 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 71 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 71 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 71 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 71 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 71 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 70 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 71 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 71 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 71 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 71 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 71 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 69 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 71 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 69 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 71 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 69 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 67 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 65 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 67 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 65 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 67 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 66 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 66 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 66 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 67 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 67 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 67 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 67 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 67 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 67 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 67 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 67 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 67 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 67 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 67 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 67 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 67 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 67 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 67 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 67 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 67 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 67 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 67 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 66 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 67 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 67 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 68 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 67 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 66 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 66 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 66 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 66 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 67 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 65 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 65 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 65 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 65 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 67 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 65 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 66 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 64 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 64 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 65 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 64 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 64 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 64 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 64 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 65 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 64 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 64 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 69 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 65 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 64 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 64 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 65 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 65 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 65 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 67 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 67 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 67 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 66 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 67 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 66 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 67 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 67 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 67 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 67 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 67 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 67 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 67 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 67 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 67 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 67 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 67 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 68 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 68 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 67 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 67 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 67 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 67 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 66 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 67 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 65 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 67 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 67 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 66 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 71 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 67 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 72 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 71 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 71 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 71 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 72 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 71 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 71 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 71 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 70 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 71 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 71 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 71 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 71 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 72 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 71 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 71 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 71 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 71 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 72 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 71 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 72 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 72 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 71 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 71 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 71 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 69 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 66 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 67 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 65 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 64 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 64 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 69 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 65 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 65 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 65 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 65 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 65 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 67 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 65 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 65 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 65 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 65 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 67 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 67 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 67 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 66 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 67 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 67 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 65 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 67 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 67 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 67 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 66 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 66 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 67 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 67 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 67 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 67 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 67 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 65 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 67 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 67 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 66 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 67 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 67 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 66 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 66 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 66 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 67 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 67 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 67 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 67 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 67 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 67 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 67 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 65 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 65 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 65 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 65 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 65 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 65 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 65 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 65 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 65 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 65 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 65 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 64 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 60 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 60 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 66 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 66 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 69 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 69 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 69 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 70 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 70 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 69 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 69 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 69 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 69 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 69 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 67 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 69 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 69 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 72 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 72 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 71 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 71 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 72 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 70 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 67 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 67 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 68 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 67 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 67 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 67 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 65 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 67 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 67 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 67 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 67 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 67 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 65 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 60 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 65 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 65 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 65 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 67 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 67 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 68 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 67 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 67 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 67 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 67 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 67 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 67 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 67 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 67 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 66 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 66 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 69 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 65 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 69 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 69 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 67 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 67 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 65 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 67 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 67 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 67 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 67 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 67 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 67 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 69 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 67 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 67 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 69 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 67 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 67 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 69 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 70 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 68 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 68 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 68 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 68 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 66 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 68 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 66 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 66 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 68 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 68 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 65 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 68 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 67 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 61 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 65 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 65 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 67 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 65 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 68 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Database: Assets Sync Started
+Database: Assets Sync Finished
+********************
+ERROR: Vypršel èas pøipojení k serveru.
+********************
+Error: DROPPING 74 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 47 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
+Error: DROPPING 47 byte packet because we're still connecting to the remote address (addrHandle=0, socketRouter=1)
+Error: Sys_SendPacket: NO ERROR
 PROFILES: setting server info to 0.0.0.0:0
 Couldn't get profiles instance, are we logged on?
+Database: Assets Sync Started
+Database: Assets Sync Finished
 Calling Party_StopParty() on lobby
 Clearing party member 0's party info for gameSession
 Clearing party member 1's party info for gameSession
 Clearing migration data
-Database: Assets Sync Started
-Database: Assets Sync Finished
-********************
-Disconnecting: Odpojen/a od serveru
-********************
-PROFILES: setting server info to 0.0.0.0:0
-Couldn't get profiles instance, are we logged on?
-Database: Assets Sync Started
-Database: Assets Sync Finished
-Calling Party_StopParty() on lobby
-Clearing migration data
-Calling Party_StopParty() on party
-Clearing migration data
 ----- R_Init -----
-DirectX reports 128 MB of video memory and 3858 MB of available texture memory.
+DirectX reports 128 MB of video memory and 3859 MB of available texture memory.
 Using video memory size to cap used texture memory at 112 MB.
 Texture detail is set automatically.
 Using picmip 1 on most textures, 1 on normal maps, and 1 on specular maps
@@ -328,15 +2467,18 @@ PMem_Free( nazi_zombie_prototype, 0 )
 Loading fastfile ui
 Loading fastfile 'ui'
 used 39.48 MB memory in DB alloc
-Waited 354 msec for asset 'loadscreen_mak' of type 'material'.
-Waited 3 msec for asset 'loadscreen_pel1' of type 'material'.
+Waited 324 msec for asset 'loadscreen_mak' of type 'material'.
+Waited 2 msec for asset 'loadscreen_pel1' of type 'material'.
 Waited 5 msec for asset 'loadscreen_pel2' of type 'material'.
 Waited 1 msec for asset 'loadscreen_see1' of type 'material'.
 Waited 1 msec for asset 'loadscreen_see2' of type 'material'.
 Waited 4 msec for asset 'loadscreen_nazi_zombie_prototype' of type 'material'.
-Waited 258 msec for asset 'menu_xboxlive_lobby' of type 'menu'.
+Waited 181 msec for asset 'menu_xboxlive_lobby' of type 'menu'.
 Scanning for servers on the local network...
-Save Message First Frame Shown: 34530
+openMenuOnDvar: cannot find dvar player_unlock_page
+openMenuOnDvar: cannot find dvar player_unlock_page
+openMenuOnDvar: cannot find dvar player_unlock_page
+Save Message First Frame Shown: 82447
 0 servers listed in browser with 0 players.
 CL_Live_StopPrivateParty was called, calling Party_StopParty
 Calling Party_StopParty() on party

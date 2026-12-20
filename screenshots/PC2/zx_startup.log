@@ -1,16 +1,24 @@
 ZombiesX: capacity 16 players
-group clients        5821184 bytes at 06DE0000
-group snapshots      25219264 bytes at 07370000
-group animcmds       11534400 bytes at 08B80000
-group deaths_score   128 bytes at 09690000
-group hdr_snap       256 bytes at 096A0000
-group hdr_anim       64 bytes at 096B0000
-group pm_ctx         32896 bytes at 096C0000
-group g_clients      144512 bytes at 096D0000
-anchored bgs_clientInfo     instance 0: 018DD258 -> 09700000
-anchored bgs_clientInfo     instance 1: 035B7E48 -> 0B3DABF0
-anchored snap_parseClients  instance 0: 034C77B0 -> 0B3F0000
-anchored snap_parseClients  instance 1: 0351CDD0 -> 0B445620
-anchored cg_scores          instance 0: 0352B408 -> 0B450000
-skipped groups: '', applied 480 of 480 relocation sites
+group clients        5821184 bytes at 06E30000
+group snapshots      25219264 bytes at 073C0000
+group animcmds       11534400 bytes at 08BD0000
+group deaths_score   128 bytes at 06CD0000
+group hdr_snap       256 bytes at 06CE0000
+group hdr_anim       64 bytes at 06CF0000
+group pm_ctx         32896 bytes at 06D00000
+group weapon_bits    256 bytes at 06D10000
+group sentients      6528 bytes at 096E0000
+group g_clients      144512 bytes at 096F0000
+group ovh_time       64 bytes at 09720000
+group ovh_fade       256 bytes at 09730000
+group ovh_names      1664 bytes at 09740000
+anchored bgs_clientInfo     instance 0: 018DD258 -> 09750000 (16 slots)
+anchored bgs_clientInfo     instance 1: 035B7E48 -> 0B42ABF0 (16 slots)
+anchored snap_parseClients  instance 0: 034C77B0 -> 0B440000 (16 slots)
+anchored snap_parseClients  instance 1: 0351CDD0 -> 0B495620 (16 slots)
+anchored cg_scores          instance 0: 0352B408 -> 0B4A0000 (16 slots)
+anchored actor_sentientInfo instance 0: 046E9880 -> 0B4B0000 (48 slots)
+anchored actor_sentientInfo instance 1: 046ECA38 -> 0B4B31B8 (48 slots)
+skipped groups: '', applied 637 of 637 relocation sites
+score list: clientInfo 0B42ABF0, scores 0B4A0004
 ZombiesX player patch applied

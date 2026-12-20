@@ -1,0 +1,24 @@
+ZombiesX: capacity 16 players
+group clients        5821184 bytes at 07560000
+group snapshots      25219264 bytes at 07AF0000
+group animcmds       11534400 bytes at 09300000
+group deaths_score   128 bytes at 074E0000
+group hdr_snap       256 bytes at 074F0000
+group hdr_anim       64 bytes at 07500000
+group pm_ctx         32896 bytes at 07510000
+group weapon_bits    256 bytes at 07520000
+group sentients      6528 bytes at 07530000
+group g_clients      144512 bytes at 09E10000
+group ovh_time       64 bytes at 07540000
+group ovh_fade       256 bytes at 09E40000
+group ovh_names      1664 bytes at 09E50000
+anchored bgs_clientInfo     instance 0: 018DD258 -> 09E60000 (16 slots)
+anchored bgs_clientInfo     instance 1: 035B7E48 -> 0BB3ABF0 (16 slots)
+anchored snap_parseClients  instance 0: 034C77B0 -> 0BB50000 (16 slots)
+anchored snap_parseClients  instance 1: 0351CDD0 -> 0BBA5620 (16 slots)
+anchored cg_scores          instance 0: 0352B408 -> 0BBB0000 (16 slots)
+anchored actor_sentientInfo instance 0: 046E9880 -> 0BBC0000 (48 slots)
+anchored actor_sentientInfo instance 1: 046ECA38 -> 0BBC31B8 (48 slots)
+skipped groups: '', applied 637 of 637 relocation sites
+score list: clientInfo 0BB3ABF0, scores 0BBB0004
+ZombiesX player patch applied

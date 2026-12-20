@@ -1,0 +1,920 @@
+T4-SP (r17)
+Current language: english
+Current search path:
+E:\Smazenky\CoD WaW ZombiesX\testgame\main\iw_27.iwd (60 files)
+E:\Smazenky\CoD WaW ZombiesX\testgame\main\iw_26.iwd (522 files)
+E:\Smazenky\CoD WaW ZombiesX\testgame\main\iw_25.iwd (139 files)
+E:\Smazenky\CoD WaW ZombiesX\testgame\main\iw_24.iwd (502 files)
+E:\Smazenky\CoD WaW ZombiesX\testgame\main\iw_23.iwd (3 files)
+E:\Smazenky\CoD WaW ZombiesX\testgame\main\iw_22.iwd (529 files)
+E:\Smazenky\CoD WaW ZombiesX\testgame\main\iw_21.iwd (13 files)
+E:\Smazenky\CoD WaW ZombiesX\testgame\main\iw_20.iwd (69 files)
+E:\Smazenky\CoD WaW ZombiesX\testgame\main\iw_19.iwd (52 files)
+E:\Smazenky\CoD WaW ZombiesX\testgame\main\iw_18.iwd (51 files)
+E:\Smazenky\CoD WaW ZombiesX\testgame\main\iw_17.iwd (42 files)
+E:\Smazenky\CoD WaW ZombiesX\testgame\main\iw_16.iwd (44 files)
+E:\Smazenky\CoD WaW ZombiesX\testgame\main\iw_15.iwd (145 files)
+E:\Smazenky\CoD WaW ZombiesX\testgame\main\iw_14.iwd (655 files)
+E:\Smazenky\CoD WaW ZombiesX\testgame\main\iw_13.iwd (400 files)
+E:\Smazenky\CoD WaW ZombiesX\testgame\main\iw_12.iwd (453 files)
+E:\Smazenky\CoD WaW ZombiesX\testgame\main\iw_11.iwd (366 files)
+E:\Smazenky\CoD WaW ZombiesX\testgame\main\iw_10.iwd (549 files)
+E:\Smazenky\CoD WaW ZombiesX\testgame\main\iw_09.iwd (413 files)
+E:\Smazenky\CoD WaW ZombiesX\testgame\main\iw_08.iwd (484 files)
+E:\Smazenky\CoD WaW ZombiesX\testgame\main\iw_07.iwd (755 files)
+E:\Smazenky\CoD WaW ZombiesX\testgame\main\iw_06.iwd (537 files)
+E:\Smazenky\CoD WaW ZombiesX\testgame\main\iw_05.iwd (569 files)
+E:\Smazenky\CoD WaW ZombiesX\testgame\main\iw_04.iwd (711 files)
+E:\Smazenky\CoD WaW ZombiesX\testgame\main\iw_03.iwd (743 files)
+E:\Smazenky\CoD WaW ZombiesX\testgame\main\iw_02.iwd (694 files)
+E:\Smazenky\CoD WaW ZombiesX\testgame\main\iw_01.iwd (350 files)
+E:\Smazenky\CoD WaW ZombiesX\testgame\main\iw_00.iwd (808 files)
+E:\Smazenky\CoD WaW ZombiesX\testgame/main
+E:\Smazenky\CoD WaW ZombiesX\testgame/main_shared
+C:\Users\petrk\AppData\Local\Activision\CoDWaW/players
+
+File Handles:
+handle 1: console.log
+----------------------
+27052 files in iwd files
+Adding channel: error
+Adding channel: gamenotify
+Adding channel: boldgame
+Adding channel: subtitle
+Adding channel: obituary
+Adding channel: logfile_only
+Adding channel: console_only
+Adding channel: gfx
+Adding channel: sound
+Adding channel: files
+Adding channel: devgui
+Adding channel: profile
+Adding channel: ui
+Adding channel: client
+Adding channel: server
+Adding channel: system
+Adding channel: playerweap
+Adding channel: ai
+Adding channel: anim
+Adding channel: physics
+Adding channel: fx
+Adding channel: leaderboards
+Adding channel: parserscript
+Adding channel: script
+Adding channel: coopinfo
+No channels added or hidden
+Adding channel: error
+Adding channel: error
+No channels added or hidden
+Adding channel: gamenotify
+Adding channel: obituary
+No channels added or hidden
+Adding channel: boldgame
+No channels added or hidden
+Adding channel: subtitle
+No channels added or hidden
+Adding channel: coopinfo
+execing default.cfg from disk
+execing default_controls.cfg from disk
+execing coop_arcademode.cfg from disk
+No channels added or hidden
+execing language.cfg from disk
+execing profiles/$$$/config.cfg from disk
+Hiding channel: error
+Hiding channel: gamenotify
+Hiding channel: boldgame
+Hiding channel: subtitle
+Hiding channel: obituary
+Hiding channel: logfile_only
+Hiding channel: console_only
+Hiding channel: gfx
+Hiding channel: sound
+Hiding channel: files
+Hiding channel: devgui
+Hiding channel: profile
+Hiding channel: ui
+Hiding channel: client
+Hiding channel: server
+Hiding channel: system
+Hiding channel: playerweap
+Hiding channel: ai
+Hiding channel: anim
+Hiding channel: physics
+Hiding channel: fx
+Hiding channel: leaderboards
+Hiding channel: parserscript
+Hiding channel: script
+Hiding channel: coopinfo
+No channels added or hidden
+Adding channel: error
+Adding channel: gamenotify
+Adding channel: boldgame
+Adding channel: subtitle
+Adding channel: obituary
+Adding channel: logfile_only
+Adding channel: console_only
+Adding channel: gfx
+Adding channel: sound
+Adding channel: files
+Adding channel: devgui
+Adding channel: profile
+Adding channel: ui
+Adding channel: client
+Adding channel: server
+Adding channel: system
+Adding channel: playerweap
+Adding channel: ai
+Adding channel: anim
+Adding channel: physics
+Adding channel: fx
+Adding channel: leaderboards
+Adding channel: parserscript
+Adding channel: script
+Adding channel: coopinfo
+Unknown command "updategamerprofile"
+Unknown command "updategamerprofile"
+Unknown command "updategamerprofile"
+CPU vendor is "AuthenticAMD"
+CPU name is "AMD Ryzen 9 5900X 12-Core Processor            "
+8 logical CPUs reported
+8 physical CPUs detected
+Measured CPU speed is 0.01 GHz
+Total CPU performance is estimated as 0.03 GHz
+System memory is 1024 MB (capped at 1 GB)
+Video card is "NVIDIA GeForce RTX 3070 Ti"
+Streaming SIMD Extensions (SSE) supported
+
+Winsock Initialized
+Opening IP socket: localhost:28960
+Hostname: Pet-PC
+IP: 192.168.1.119
+----- Initializing Renderer ----
+execing ragdoll.cfg from disk
+----- Client Initialization -----
+----- Client Initialization Complete -----
+Trying SMP acceleration...
+...succeeded.
+----- R_Init -----
+Getting Direct3D 9 interface...
+Pixel shader version is 3.0
+Vertex shader version is 3.0
+Shader model 2.0 code path is available.
+Shader model 3.0 code path is available.
+Using Shader model 3.0 code path because it is the best available path on this hardware.
+Attempting 1280 x 720 window at (364, 201)
+Com_TouchMemory: 0 msec. Using sum: 0
+Game window successfully created.
+Using 4x anti-aliasing
+Creating Direct3D device...
+Database: Assets Sync Started
+Database: Assets Sync Finished
+Loading fastfile code_post_gfx
+Loading fastfile ui
+Loading fastfile localized_common
+Loading fastfile common
+Loading fastfile patch
+Initializing render targets...
+Requested frame buffer to be 24-bit color with 8-bit alpha
+DirectX returned a frame buffer that is 24-bit color with 8-bit alpha
+Initializing static model cache...
+Initializing dynamic buffers...
+Initializing particle cloud buffer...
+Creating Direct3D queries...
+Loading fastfile 'code_post_gfx'
+used 1.14 MB memory in DB alloc
+Loading fastfile 'ui'
+used 39.48 MB memory in DB alloc
+Setting initial state...
+DirectX reports 2048 MB of video memory and 4012 MB of available texture memory.
+Using video memory size to cap used texture memory at 2032 MB.
+Texture detail is set automatically.
+Using picmip 0 on most textures, 0 on normal maps, and 0 on specular maps
+Error: Could not load material "zombie_electric_shock_overlay".
+Error: Could not load material "zombie_transporter_overlay".
+Error: Could not load material "water_droplet".
+HLSL shader compiled successfully! Size: 1032 bytes
+Injected cached shader into pass 0
+Error: Could not load material "water_dynamic_spray".
+
+------- sound system initialization -------
+WARNING: Could not find zone 'E:\Smazenky\CoD WaW ZombiesX\testgame\zone\czech\localized_common.ff'
+Waiting for $init to finish.  There may be assets missing from code_post_gfx.
+------- sound system successfully initialized -------
+Hostname: Pet-PC
+PC IP: 192.168.1.119
+end $init 1219 ms
+--- Common Initialization Complete ---
+Waited 187 ms for $init to finish.
+Loading fastfile 'common'
+used 41.52 MB memory in DB alloc
+Loading fastfile 'patch'
+used 1.82 MB memory in DB alloc
+Waited 526 msec for asset 'ui/patch_menus.txt' of type 'menufile'.
+Waited 28 msec for asset 'popup_party_privacy' of type 'menu'.
+Working directory: E:\Smazenky\CoD WaW ZombiesX\testgame
+Huffman Took 1 Milliseconds
+NODRIVER 
+error: Failed to allocate Capture Buffer 
+Connecting to Demonware...
+Controller #0 signed in locally
+DW_DNS_RESOLVING
+DW_GETUSERNAMES(152 msecs)
+Retrieving usernamesno accounts found :(
+Save Message First Frame Shown: 16951
+openMenuOnDvar: cannot find dvar ui_lobbypopup
+Error: Could not load stringtable "mp/mapsTable.csv".
+closeMenuOnDvar: cannot find dvar ui_lobbypopup
+execing default_systemlink.cfg from fastfile
+cg_drawCrosshairNames is cheat protected.
+ragdoll_explode_force is cheat protected.
+ragdoll_explode_upbias is cheat protected.
+jump_height is cheat protected.
+jump_slowdownEnable is cheat protected.
+bg_fallDamageMinHeight is cheat protected.
+bg_fallDamageMaxHeight is cheat protected.
+ui_allow_teamchange is cheat protected.
+cg_hudGrenadeIconMaxRangeFrag is cheat protected.
+ui_hud_hardcore is cheat protected.
+'18' is not a valid value for dvar 'sv_maxclients'
+  Domain is any integer from 16 to 16
+CL_Live_StartPrivateParty() was called, calling Party_StopParty
+Calling Party_StopParty() on lobby
+Clearing migration data
+Calling Party_StopParty() on party
+Clearing migration data
+Calling PartyHost_StartParty()
+PartyHost_StartParty was called, calling Party_StopParty
+Calling Party_StopParty() on party
+Clearing migration data
+Setting map packs to 2
+'0' is not a valid value for dvar 'party_playerCount'
+  Domain is any integer from 1 to 4
+Calling Party_StopParty() on lobby
+Clearing migration data
+Calling PartyHost_StartParty()
+PartyHost_StartParty was called, calling Party_StopParty
+Calling Party_StopParty() on lobby
+Clearing migration data
+'0' is not a valid value for dvar 'party_playerCount'
+  Domain is any integer from 1 to 4
+Host created sessionId 8f84241b 758b1329 for partySession.
+calling XNetQosListen( ENABLE ) for session 'partySession'
+Got our host key for our new party - xnkid (143.132.36.27...)
+Adding xuid 365a3d41 in a private slot to 'partySession' session
+Host created sessionId de837b7d 940c18bd for gameSession.
+calling XNetQosListen( ENABLE ) for session 'gameSession'
+Got our host key for our new party - xnkid (222.131.123.125...)
+Adding xuid 365a3d41 in a private slot to 'gameSession' session
+Registered new address handle (192.168.1.140:3074) in slot 0 of 104, 103 remain
+Request for 1 players to join the gameSession
+Adding 1 players to the party
+Reserving slot 1 for challenge xKRYA
+Accepting incoming party member
+PARTYHOST: Connecting client has ping 12
+Testing challenge 'xKRYA' against 'xKRYA'
+Claiming slot 1 for challenge xKRYA
+Clearing out slot 1 for this connecting player in AddPlayerAtSlot
+Adding player 3aa41f52 at slot 1 at address 192.168.1.140:524
+Adding xuid 3aa41f52 in a public slot to 'gameSession' session
+Added player to party
+partystate pt 1 for Unknown Soldier: msg.cursize = 258
+Got duplicate memberJoin message from client
+partystate pt 1 for Unknown Soldier: msg.cursize = 258
+partystate pt 1 for Unknown Soldier: msg.cursize = 196
+'4' is not a valid value for dvar 'sv_maxclients'
+  Domain is any integer from 16 to 16
+Database: Assets Sync Started
+Database: Assets Sync Finished
+Loading fastfile nazi_zombie_prototype_load
+Database: Assets Sync Started
+Loading fastfile 'nazi_zombie_prototype_load'
+used 0.00 MB memory in DB alloc
+Database: Assets Sync Finished
+PROFILES: setting server info to 0.0.0.0:0
+Couldn't get profiles instance, are we logged on?
+Database: Assets Sync Started
+Database: Assets Sync Finished
+----- R_Init -----
+DirectX reports 2048 MB of video memory and 3925 MB of available texture memory.
+Using video memory size to cap used texture memory at 2032 MB.
+Texture detail is set automatically.
+Using picmip 0 on most textures, 0 on normal maps, and 0 on specular maps
+Reusing already compiled shader
+Injected cached shader into pass 0
+Database: Assets Sync Started
+Database: Assets Sync Finished
+Save Message First Frame Shown: 29818
+Unloaded fastfile ui
+PMem_Free( ui, 0 )
+Loading fastfile localized_nazi_zombie_prototype
+Database: Assets Sync Started
+WARNING: Could not find zone 'E:\Smazenky\CoD WaW ZombiesX\testgame\zone\czech\localized_nazi_zombie_prototype.ff'
+Database: Assets Sync Finished
+Loading fastfile nazi_zombie_prototype_patch
+Database: Assets Sync Started
+WARNING: Could not find zone 'E:\Smazenky\CoD WaW ZombiesX\testgame\zone\czech\nazi_zombie_prototype_patch.ff'
+Loading fastfile 'default'
+used 0.72 MB memory in DB alloc
+Database: Assets Sync Finished
+Loading fastfile nazi_zombie_prototype
+Failed to retreive session update status
+EXE_ERROR_MODIFYING_SESSIONEXE_ERROR_MODIFYING_SESSIONLoading fastfile 'nazi_zombie_prototype'
+used 76.85 MB memory in DB alloc
+------ Server Initialization ------
+Server: nazi_zombie_prototype
+----------------------
+Game: G_SetupWeaponDef
+----------------------
+zx: patched script maps/_callbackglobal.gsc (1 replaced, 0 added, 0 substituted)
+zx: patched script maps/_zombiemode_prototype.gsc (1 replaced, 4 added, 0 substituted)
+zx: patched script maps/_zombiemode_blockers.gsc (0 replaced, 0 added, 1 substituted)
+zx: patched script maps/_zombiemode_powerups.gsc (0 replaced, 0 added, 1 substituted)
+animscripts/traverse/wall_hopError: Could not load xanim "ai_flamethrower_crouch_pain".
+Error: Could not load xanim "ai_flamethrower_stand_pain".
+Error: Could not load xanim "ai_flamethrower_wounded_stand_leg".
+Error: Could not load xanim "ai_flamethrower_wounded_stand_head".
+Error: Could not load xanim "ai_flamethrower_wounded_stand_chest".
+Error: Could not load xanim "ai_flamethrower_wounded_stand_arm".
+Error: Could not load xanim "ai_bonzai_buddy_fail_rear".
+Error: Could not load xanim "ai_bonzai_buddy_fail_front".
+Error: Could not load xanim "ai_bonzai_enemy_fail_rear".
+Error: Could not load xanim "ai_bonzai_enemy_fail_right".
+Error: Could not load xanim "ai_bonzai_enemy_fail_left".
+Error: Could not load xanim "ai_bonzai_enemy_fail_front".
+Error: Could not load xanim "ai_flamethrower_crouch_death".
+Error: Could not load xanim "ai_flamethrower_stand_death".
+Error: Could not load xanim "ai_flamethrower_death_b".
+Error: Could not load xanim "ai_bonzai_enemy_attack_player_success".
+Error: Could not load xanim "ai_bonzai_enemy_attack_player_fail".
+Error: Could not load xanim "ai_bonzai_enemy_attack_player_intro".
+Error: Could not load xanim "ai_bonzai_enemy_attack_player".
+Error: Could not load xanim "ai_bonzai_enemy_attack_player_impact".
+Error: Could not load xanim "ai_bonzai_enemy_success_rear".
+Error: Could not load xanim "ai_bonzai_enemy_success_front".
+Error: Could not load xanim "ai_bonzai_buddy_success_rear".
+Error: Could not load xanim "ai_bonzai_buddy_success_right".
+Error: Could not load xanim "ai_bonzai_buddy_success_left".
+Error: Could not load xanim "ai_bonzai_buddy_success_front".
+Error: Could not load xanim "ai_flamethrower_stand_2_crouch".
+Error: Could not load xanim "ai_flamethrower_crouch_2_stand".
+Error: Could not load xanim "ai_flamethrower_crouch_turn90r".
+Error: Could not load xanim "ai_flamethrower_crouch_turn90l".
+Error: Could not load xanim "ai_flamethrower_turn180".
+Error: Could not load xanim "ai_flamethrower_turn135r".
+Error: Could not load xanim "ai_flamethrower_turn135l".
+Error: Could not load xanim "ai_flamethrower_turn90r".
+Error: Could not load xanim "ai_flamethrower_turn90l".
+Error: Could not load xanim "ai_flamethrower_turn45r".
+Error: Could not load xanim "ai_flamethrower_turn45l".
+Error: Could not load xanim "ai_flamethrower_crouch_aim_5".
+Error: Could not load xanim "ai_flamethrower_aim_5".
+Error: Could not load xanim "ai_flamethrower_crouch_idle_a_alert_v1".
+Error: Could not load xanim "ai_flamethrower_stand_idle_alert_v1".
+Error: Could not load xanim "ai_flamethrower_crouch_aim_8".
+Error: Could not load xanim "ai_flamethrower_aim_8".
+Error: Could not load xanim "ai_flamethrower_crouch_aim_2".
+Error: Could not load xanim "ai_flamethrower_aim_2".
+Error: Could not load xanim "ai_flamethrower_crouch_aim_6".
+Error: Could not load xanim "ai_flamethrower_aim_6".
+Error: Could not load xanim "ai_flamethrower_crouch_aim_4".
+Error: Could not load xanim "ai_flamethrower_aim_4".
+Error: Could not load xanim "ai_mg_shoulder_run".
+Error: Could not load xanim "ai_bonzai_sprint_d".
+Error: Could not load xanim "ai_bonzai_sprint_c".
+Error: Could not load xanim "ai_bonzai_sprint_b".
+Error: Could not load xanim "ai_bonzai_sprint_a".
+Error: Could not load xanim "ai_flamethrower_combatrun_c".
+Error: Could not load xanim "ai_flamethrower_crouch_twitch".
+Error: Could not load xanim "ai_flamethrower_crouch_idle_b".
+Error: Could not load xanim "ai_flamethrower_crouch_idle_a".
+Error: Could not load xanim "ai_flamethrower_stand_twitch".
+Error: Could not load xanim "ai_flamethrower_stand_idle_casual_v1".
+Error: Could not load xanim "ai_mg_shoulder_run2crouch".
+Error: Could not load xanim "ai_mg_shoulder_crouch_idle".
+Error: Could not load xanim "ai_mg_shoulder_run2stand".
+Error: Could not load xanim "ai_mg_shoulder_stand_idle".
+Error: Could not load xanim "ai_flame_crouch_fire_center".
+Error: Could not load xanim "ai_flame_fire_center".
+Error: Could not load xanim "void_loop".
+Error: Could not load xanim "int_bonzai_attack_player_success".
+Error: Could not load xanim "int_bonzai_attack_player_fail".
+Error: Could not load xanim "int_bonzai_attack_player_intro".
+Error: Could not load xanim "int_bonzai_attack_player".
+Error: Could not load xanim "int_bonzai_attack_player_impact".
+Error: Could not load xanim "v_opelblitz_flattire_rf".
+Error: Could not load xanim "v_opelblitz_flattire_rb".
+Error: Could not load xanim "v_opelblitz_flattire_lf".
+Error: Could not load xanim "v_opelblitz_flattire_lb".
+Error: Could not load xanim "v_opelblitz_explode".
+Error: Could not load xanim "p_makinraid_hatch".
+Error: Could not load xanim "crew_sherman_passenger9_combatidle_player".
+Error: Could not load xanim "crew_sherman_passenger8_combatidle_player".
+Error: Could not load xanim "crew_lvt4_peleliu1_character9_player".
+Error: Could not load xanim "crew_lvt4_peleliu1_character5_player".
+Error: Could not load xanim "crew_lvt4_peleliu1_character4_player".
+Error: Could not load xanim "p_flak1_tag2_idle".
+Error: Could not load xanim "pb_prone_crawl_right_hold_satchel".
+Error: Could not load xanim "pb_prone_crawl_left_hold_satchel".
+Error: Could not load xanim "pb_prone_crawl_back_hold_satchel".
+Error: Could not load xanim "pb_prone_crawl_hold_satchel".
+Error: Could not load xanim "pb_crouch_hold_run_right_satchel".
+Error: Could not load xanim "pb_crouch_hold_run_left_satchel".
+Error: Could not load xanim "pb_crouch_hold_run_back_satchel".
+Error: Could not load xanim "pb_crouch_hold_run_satchel".
+Error: Could not load xanim "pb_hold_run_left_satchel".
+Error: Could not load xanim "pb_hold_run_right_satchel".
+Error: Could not load xanim "pb_hold_run_back_satchel".
+Error: Could not load xanim "pb_hold_run_satchel".
+Error: Could not load xanim "pb_sprint_hold_satchel".
+Error: Could not load xanim "pb_crouch_hold_idle_satchel".
+Error: Could not load xanim "pb_hold_idle_satchel".
+Error: Could not load xanim "pb_prone_hold_satchel".
+Error: Could not load xanim "pt_hold_prone_throw_satchel".
+Error: Could not load xanim "pt_hold_throw_satchel".
+Spawner at (2086.7 176.6 18.2) is in solid
+Spawner at (2081.1 130.9 18.2) is in solid
+Spawner at (2086.1 76.2 18.2) is in solid
+-----------------------------------
+stielhandgranate: WEAPON_FRAGGRENADE
+fraggrenade: WEAPON_FRAGGRENADE
+Error: Could not load rawfile "shock/zombie_death.shock".
+Error: couldn't open 'shock/zombie_death.shock'.
+'0' is not a valid value for dvar 'bg_shock_viewKickPeriod'
+  Domain is any number from 0.001 to 1000
+'0' is not a valid value for dvar 'bg_shock_soundFadeInTime'
+  Domain is any number from 0.001 to 1000
+'0' is not a valid value for dvar 'bg_shock_soundFadeOutTime'
+  Domain is any number from 0.001 to 1000
+napalmblob: WEAPON_SMOKE
+napalmbloblight: WEAPON_SMOKE
+syrette: WEAPON_SYRETTE
+molotov: WEAPON_SMOKE
+-----------------------------------
+Unknown command "fade"
+license key is 32e7b82eb3da5082
+Setting licenseID to glDasy645zI=
+SV_DirectConnect()
+Client 0 connecting with 650 challenge ping from 192.168.1.140:524
+Connecting player #1 has a zero GUID
+Going from CS_FREE to CS_CONNECTED for  (num 1 guid 0)
+Received packet 0 of stats data
+Received packet 1 of stats data
+Received packet 2 of stats data
+Received packet 3 of stats data
+Received packet 4 of stats data
+Received packet 5 of stats data
+Received packet 6 of stats data
+Unknown Soldier : dropped gamestate, resending
+SV_SendClientGameState() for Unknown Soldier
+Going from CS_CONNECTED to CS_CLIENTLOADING for Unknown Soldier
+--
+DynEnt_WriteGameState wrote 2 bytes
+--
+Sending 21486 bytes in gamestate to client: 1
+SV_DirectConnect()
+Connecting player #0 has a zero GUID
+Going from CS_FREE to CS_CONNECTED for  (num 0 guid 0)
+Received packet 0 of stats data
+Received packet 1 of stats data
+Received packet 2 of stats data
+Received packet 3 of stats data
+Received packet 4 of stats data
+Received packet 5 of stats data
+Received packet 6 of stats data
+Petsox : dropped gamestate, resending
+SV_SendClientGameState() for Petsox
+Going from CS_CONNECTED to CS_CLIENTLOADING for Petsox
+--
+DynEnt_WriteGameState wrote 2 bytes
+--
+Sending 21486 bytes in gamestate to client: 0
+Database: Assets Sync Started
+Database: Assets Sync Finished
+Setting state to CA_LOADING in CL_DownloadsComplete
+nazi_zombie_prototype matches, incrementing leaderboard num 3, entry 0 to 1!
+Setting state to CA_LOADING in CL_InitCGame
+Player 0 no longer burning at time: 0
+Player 0 no longer electrified at time: 0
+Player 0 no longer transporter sick at time: 0
+Error: Could not load xmodel "viewmodel_knife_bowie".
+Error: Could not load material "nightvision_overlay_goggles".
+Error: Could not load material "ammo_counter_tesla".
+Error: Could not load material "decode_characters".
+Error: Could not load material "decode_characters_glow".
+Error: Could not load material "killicondied".
+Error: Could not load material "killiconcrush".
+Error: Could not load material "killiconfalling".
+Error: Could not load material "killiconsuicide".
+Error: Could not load material "killiconheadshot".
+Error: Could not load material "killiconmelee".
+zx: patched script clientscripts/_callbacks.csc (1 replaced, 0 added, 0 substituted)
+Could not find label 'sound_notify' in script 'clientscripts/_callbacks'
+Error: Could not load rawfile "clientscripts/_zombie_mode.csc".
+Could not find script 'clientscripts/_zombie_mode'
+LOADING... collision map
+LOADING... graphics
+LOADING... maps/nazi_zombie_prototype.d3dbsp
+
+Foliage: --------------------------
+Foliage: smodelCount = 1506
+Foliage: foliage model count = 1506 (max=16384)
+Foliage: sizeof(g_modelInfos) = 16384, element size = 1
+Foliage: --------------------------
+
+vertex stream 2: --------------------------
+vertex stream 2: needs 327944 bytes
+vertex stream 2: vertex buffer allocate ok
+vertex stream 2: --------------------------
+LOADING... game media
+LOADING...  - textures
+Error: Could not load material "headicondisconnected".
+Error: Could not load material "headiconyouinkillcam".
+Error: Could not load material "objective_up".
+Error: Could not load material "objective_down".
+Error: Could not load material "compassping_friendly".
+Error: Could not load material "objective_friendly_chat".
+Error: Could not load material "compassping_enemy".
+Error: Could not load material "compass_radarline".
+Error: Could not load material "compass_objpoint_airstrike_busy".
+Error: Could not load material "compass_objpoint_airstrike_friendly".
+Error: Could not load material "hud_flashbangicon".
+Error: Could not load material "hud_banzai".
+Error: Could not load material "hud_banzaigrenade".
+LOADING...  - models
+LOADING...  - items
+LOADING...  - inline models
+LOADING...  - server models
+Error: Could not load fx "bio/player/fx_footstep_snow".
+Error: Could not load fx "weapon/grenade/fx_american_smoke_grenade".
+Error: Could not load fx "misc/fx_flare_sky_white_10sec".
+Error: Could not load fx "weapon/grenade/fx_gas_grenade_22sec".
+Error: Could not load fx "weapon/rocket/fx_trail_bazooka_geotrail".
+Error: Could not load fx "env/fire/fx_fire_player_sm_smk_2sec".
+Error: Could not load rawfile "shock/zombie_death.shock".
+Error: couldn't open 'shock/zombie_death.shock'.
+'0' is not a valid value for dvar 'bg_shock_viewKickPeriod'
+  Domain is any number from 0.001 to 1000
+'0' is not a valid value for dvar 'bg_shock_soundFadeInTime'
+  Domain is any number from 0.001 to 1000
+'0' is not a valid value for dvar 'bg_shock_soundFadeOutTime'
+  Domain is any number from 0.001 to 1000
+Error: Could not load fx "treadfx/heli_dust_default".
+Error: Could not load fx "treadfx/heli_water".
+Error: Could not load fx "smoke/smoke_trail_white_heli".
+Error: Could not load fx "smoke/smoke_trail_black_heli".
+Error: Could not load fx "fire/fire_smoke_trail_L".
+Error: Could not load fx "fire/jet_afterburner".
+Error: Could not load fx "vehicle/water/fx_wake_lvt_churn".
+LOADING...  - game media done
+LOADING... clients
+Error: Could not load menufile "ui/scriptmenus/briefing.menu".
+Error: Could not load menufile "ui/scriptmenus/loadout_splitscreen.menu".
+*** CLIENT SPAWN 0 script_brushmodels 0 script_models.
+Error: attempted to play spatialized alias 'light' while there is no active listener. Most likely this means you tried to play a spatialized sound while not in a level.
+Error: attempted to play spatialized alias 'light' while there is no active listener. Most likely this means you tried to play a spatialized sound while not in a level.
+Error: attempted to play spatialized alias 'light' while there is no active listener. Most likely this means you tried to play a spatialized sound while not in a level.
+Error: attempted to play spatialized alias 'light' while there is no active listener. Most likely this means you tried to play a spatialized sound while not in a level.
+Error: attempted to play spatialized alias 'light' while there is no active listener. Most likely this means you tried to play a spatialized sound while not in a level.
+Error: attempted to play spatialized alias 'light' while there is no active listener. Most likely this means you tried to play a spatialized sound while not in a level.
+Error: attempted to play spatialized alias 'light' while there is no active listener. Most likely this means you tried to play a spatialized sound while not in a level.
+Error: Could not load material "terrain_scorch_bark".
+Error: Could not load material "terrain_scorch_brick".
+Error: Could not load material "terrain_scorch_carpet".
+Error: Could not load material "terrain_scorch_cloth".
+Error: Could not load material "terrain_scorch_concrete".
+Error: Could not load material "terrain_scorch_dirt".
+Error: Could not load material "terrain_scorch_flesh".
+Error: Could not load material "terrain_scorch_foliage".
+Error: Could not load material "terrain_scorch_glass".
+Error: Could not load material "terrain_scorch_gravel".
+Error: Could not load material "terrain_scorch_ice".
+Error: Could not load material "terrain_scorch_metal".
+Error: Could not load material "terrain_scorch_paper".
+Error: Could not load material "terrain_scorch_plaster".
+Error: Could not load material "terrain_scorch_rock".
+Error: Could not load material "terrain_scorch_snow".
+Error: Could not load material "terrain_scorch_water".
+Error: Could not load material "terrain_scorch_wood".
+Error: Could not load material "terrain_scorch_asphalt".
+Error: Could not load material "terrain_scorch_ceramic".
+Error: Could not load material "terrain_scorch_plastic".
+Error: Could not load material "terrain_scorch_rubber".
+Error: Could not load material "terrain_scorch_cushion".
+Error: Could not load material "terrain_scorch_fruit".
+Error: Could not load material "terrain_scorch_paintedmetal".
+Error: Could not load material "terrain_scorch_player".
+Error: Could not load material "terrain_scorch_tallgrass".
+CL_InitCGame:  0.46 seconds
+Com_TouchMemory: 0 msec. Using sum: -1038270143
+Hiding channel: gamenotify
+Hiding channel: obituary
+Adding channel: gamenotify
+Adding channel: obituary
+Hiding channel: boldgame
+Adding channel: boldgame
+Hiding channel: subtitle
+Adding channel: subtitle
+Hiding channel: coopinfo
+Adding channel: coopinfo
+Database: Assets Sync Started
+Database: Assets Sync Finished
+Going from CS_CLIENTLOADING to CS_ACTIVE for Petsox
+WARNING: no alias prefix defined, using default
+Fade in 36497 1250
+Going from CS_CLIENTLOADING to CS_ACTIVE for Unknown Soldier
+G_WriteGame 'nazi_zombie_prototype-zombie_start' 'AUTOSAVE_LEVELSTART'
+AI (entity 268, origin -1217.5 968.5 0.8) couldn't find path to goal.
+Com_TouchMemory: 0 msec. Using sum: -1038270143
+]zx_addtestclient 14
+SV_DirectConnect()
+Connecting player #2 has a zero GUID
+Going from CS_FREE to CS_CONNECTED for  (num 2 guid 0)
+SV_SendClientGameState() for bot1
+Going from CS_CONNECTED to CS_CLIENTLOADING for bot1
+--
+DynEnt_WriteGameState wrote 2 bytes
+--
+Sending 21563 bytes in gamestate to client: 2
+Going from CS_CLIENTLOADING to CS_ACTIVE for bot1
+zx: test client 'bot1' entered as client 2
+SV_DirectConnect()
+Connecting player #3 has a zero GUID
+Going from CS_FREE to CS_CONNECTED for  (num 3 guid 0)
+SV_SendClientGameState() for bot2
+Going from CS_CONNECTED to CS_CLIENTLOADING for bot2
+--
+DynEnt_WriteGameState wrote 2 bytes
+--
+Sending 21570 bytes in gamestate to client: 3
+Going from CS_CLIENTLOADING to CS_ACTIVE for bot2
+zx: test client 'bot2' entered as client 3
+SV_DirectConnect()
+Connecting player #4 has a zero GUID
+Going from CS_FREE to CS_CONNECTED for  (num 4 guid 0)
+SV_SendClientGameState() for bot3
+Going from CS_CONNECTED to CS_CLIENTLOADING for bot3
+--
+DynEnt_WriteGameState wrote 2 bytes
+--
+Sending 21577 bytes in gamestate to client: 4
+Going from CS_CLIENTLOADING to CS_ACTIVE for bot3
+zx: test client 'bot3' entered as client 4
+SV_DirectConnect()
+Connecting player #5 has a zero GUID
+Going from CS_FREE to CS_CONNECTED for  (num 5 guid 0)
+SV_SendClientGameState() for bot4
+Going from CS_CONNECTED to CS_CLIENTLOADING for bot4
+--
+DynEnt_WriteGameState wrote 2 bytes
+--
+Sending 21583 bytes in gamestate to client: 5
+Going from CS_CLIENTLOADING to CS_ACTIVE for bot4
+zx: test client 'bot4' entered as client 5
+SV_DirectConnect()
+Connecting player #6 has a zero GUID
+Going from CS_FREE to CS_CONNECTED for  (num 6 guid 0)
+SV_SendClientGameState() for bot5
+Going from CS_CONNECTED to CS_CLIENTLOADING for bot5
+--
+DynEnt_WriteGameState wrote 2 bytes
+--
+Sending 21590 bytes in gamestate to client: 6
+Going from CS_CLIENTLOADING to CS_ACTIVE for bot5
+zx: test client 'bot5' entered as client 6
+SV_DirectConnect()
+Connecting player #7 has a zero GUID
+Going from CS_FREE to CS_CONNECTED for  (num 7 guid 0)
+SV_SendClientGameState() for bot6
+Going from CS_CONNECTED to CS_CLIENTLOADING for bot6
+--
+DynEnt_WriteGameState wrote 2 bytes
+--
+Sending 21596 bytes in gamestate to client: 7
+Going from CS_CLIENTLOADING to CS_ACTIVE for bot6
+zx: test client 'bot6' entered as client 7
+SV_DirectConnect()
+Connecting player #8 has a zero GUID
+Going from CS_FREE to CS_CONNECTED for  (num 8 guid 0)
+SV_SendClientGameState() for bot7
+Going from CS_CONNECTED to CS_CLIENTLOADING for bot7
+--
+DynEnt_WriteGameState wrote 2 bytes
+--
+Sending 21603 bytes in gamestate to client: 8
+Going from CS_CLIENTLOADING to CS_ACTIVE for bot7
+zx: test client 'bot7' entered as client 8
+SV_DirectConnect()
+Connecting player #9 has a zero GUID
+Going from CS_FREE to CS_CONNECTED for  (num 9 guid 0)
+SV_SendClientGameState() for bot8
+Going from CS_CONNECTED to CS_CLIENTLOADING for bot8
+--
+DynEnt_WriteGameState wrote 2 bytes
+--
+Sending 21610 bytes in gamestate to client: 9
+Going from CS_CLIENTLOADING to CS_ACTIVE for bot8
+zx: test client 'bot8' entered as client 9
+SV_DirectConnect()
+Connecting player #10 has a zero GUID
+Going from CS_FREE to CS_CONNECTED for  (num 10 guid 0)
+SV_SendClientGameState() for bot9
+Going from CS_CONNECTED to CS_CLIENTLOADING for bot9
+--
+DynEnt_WriteGameState wrote 2 bytes
+--
+Sending 21616 bytes in gamestate to client: 10
+Going from CS_CLIENTLOADING to CS_ACTIVE for bot9
+zx: test client 'bot9' entered as client 10
+SV_DirectConnect()
+Connecting player #11 has a zero GUID
+Going from CS_FREE to CS_CONNECTED for  (num 11 guid 0)
+SV_SendClientGameState() for bot10
+Going from CS_CONNECTED to CS_CLIENTLOADING for bot10
+--
+DynEnt_WriteGameState wrote 2 bytes
+--
+Sending 21623 bytes in gamestate to client: 11
+Going from CS_CLIENTLOADING to CS_ACTIVE for bot10
+zx: test client 'bot10' entered as client 11
+SV_DirectConnect()
+Connecting player #12 has a zero GUID
+Going from CS_FREE to CS_CONNECTED for  (num 12 guid 0)
+SV_SendClientGameState() for bot11
+Going from CS_CONNECTED to CS_CLIENTLOADING for bot11
+--
+DynEnt_WriteGameState wrote 2 bytes
+--
+Sending 21630 bytes in gamestate to client: 12
+Going from CS_CLIENTLOADING to CS_ACTIVE for bot11
+zx: test client 'bot11' entered as client 12
+SV_DirectConnect()
+Connecting player #13 has a zero GUID
+Going from CS_FREE to CS_CONNECTED for  (num 13 guid 0)
+SV_SendClientGameState() for bot12
+Going from CS_CONNECTED to CS_CLIENTLOADING for bot12
+--
+DynEnt_WriteGameState wrote 2 bytes
+--
+Sending 21636 bytes in gamestate to client: 13
+Going from CS_CLIENTLOADING to CS_ACTIVE for bot12
+zx: test client 'bot12' entered as client 13
+SV_DirectConnect()
+Connecting player #14 has a zero GUID
+Going from CS_FREE to CS_CONNECTED for  (num 14 guid 0)
+SV_SendClientGameState() for bot13
+Going from CS_CONNECTED to CS_CLIENTLOADING for bot13
+--
+DynEnt_WriteGameState wrote 2 bytes
+--
+Sending 21643 bytes in gamestate to client: 14
+Going from CS_CLIENTLOADING to CS_ACTIVE for bot13
+zx: test client 'bot13' entered as client 14
+SV_DirectConnect()
+Connecting player #15 has a zero GUID
+Going from CS_FREE to CS_CONNECTED for  (num 15 guid 0)
+SV_SendClientGameState() for bot14
+Going from CS_CONNECTED to CS_CLIENTLOADING for bot14
+--
+DynEnt_WriteGameState wrote 2 bytes
+--
+Sending 21649 bytes in gamestate to client: 15
+Going from CS_CLIENTLOADING to CS_ACTIVE for bot14
+zx: test client 'bot14' entered as client 15
+Error: Unable to set last round results for client num: 2
+Error: Unable to set last round results for client num: 3
+Error: Unable to set last round results for client num: 4
+Error: Unable to set last round results for client num: 5
+Error: Unable to set last round results for client num: 6
+Error: Unable to set last round results for client num: 7
+Error: Unable to set last round results for client num: 8
+Error: Unable to set last round results for client num: 9
+Error: Unable to set last round results for client num: 10
+Error: Unable to set last round results for client num: 11
+Error: Unable to set last round results for client num: 12
+Error: Unable to set last round results for client num: 13
+Error: Unable to set last round results for client num: 14
+Error: Unable to set last round results for client num: 15
+map_rotate...
+
+"sv_mapRotation" is:""
+
+"sv_mapRotationCurrent" is:""
+
+No map specified in sv_mapRotation - forcing map_restart.
+PROFILES: setting server info to 0.0.0.0:0
+Couldn't get profiles instance, are we logged on?
+----- Server Shutdown -----
+ShutdownGame:
+------------------------------------------------------------
+Going to CS_ZOMBIE from 4 for Petsox
+0:Petsox EXE_DISCONNECTED
+Going to CS_ZOMBIE from 4 for Unknown Soldier
+1:Unknown Soldier EXE_DISCONNECTED
+Going to CS_ZOMBIE from 4 for bot1
+2:bot1 EXE_DISCONNECTED
+Going to CS_ZOMBIE from 4 for bot2
+3:bot2 EXE_DISCONNECTED
+Going to CS_ZOMBIE from 4 for bot3
+4:bot3 EXE_DISCONNECTED
+Going to CS_ZOMBIE from 4 for bot4
+5:bot4 EXE_DISCONNECTED
+Going to CS_ZOMBIE from 4 for bot5
+6:bot5 EXE_DISCONNECTED
+Going to CS_ZOMBIE from 4 for bot6
+7:bot6 EXE_DISCONNECTED
+Going to CS_ZOMBIE from 4 for bot7
+8:bot7 EXE_DISCONNECTED
+Going to CS_ZOMBIE from 4 for bot8
+9:bot8 EXE_DISCONNECTED
+Going to CS_ZOMBIE from 4 for bot9
+10:bot9 EXE_DISCONNECTED
+Going to CS_ZOMBIE from 4 for bot10
+11:bot10 EXE_DISCONNECTED
+Going to CS_ZOMBIE from 4 for bot11
+12:bot11 EXE_DISCONNECTED
+Going to CS_ZOMBIE from 4 for bot12
+13:bot12 EXE_DISCONNECTED
+Going to CS_ZOMBIE from 4 for bot13
+14:bot13 EXE_DISCONNECTED
+Going to CS_ZOMBIE from 4 for bot14
+15:bot14 EXE_DISCONNECTED
+---------------------------
+Database: Assets Sync Started
+Database: Assets Sync Finished
+----- R_Init -----
+DirectX reports 2048 MB of video memory and 3765 MB of available texture memory.
+Using video memory size to cap used texture memory at 2032 MB.
+Texture detail is set automatically.
+Using picmip 0 on most textures, 0 on normal maps, and 0 on specular maps
+Reusing already compiled shader
+Injected cached shader into pass 0
+Database: Assets Sync Started
+Database: Assets Sync Finished
+Unloaded fastfile default
+PMem_Free( default, 1 )
+Unloaded fastfile nazi_zombie_prototype_load
+PMem_Free( nazi_zombie_prototype_load, 1 )
+Unloaded fastfile nazi_zombie_prototype
+PMem_Free( nazi_zombie_prototype, 0 )
+Loading fastfile ui
+Loading fastfile 'ui'
+used 39.48 MB memory in DB alloc
+Waited 248 msec for asset 'loadscreen_mak' of type 'material'.
+Waited 3 msec for asset 'loadscreen_pel1' of type 'material'.
+Waited 3 msec for asset 'loadscreen_pel2' of type 'material'.
+Waited 1 msec for asset 'loadscreen_see1' of type 'material'.
+Waited 1 msec for asset 'loadscreen_see2' of type 'material'.
+Waited 3 msec for asset 'loadscreen_nazi_zombie_prototype' of type 'material'.
+Waited 141 msec for asset 'menu_xboxlive_lobby' of type 'menu'.
+loopback: Got msg sequence 1273 from 0 but connstate (0) is < CA_CONNECTED
+loopback: Got msg sequence 1274 from 0 but connstate (0) is < CA_CONNECTED
+Error: Could not load stringtable "mp/mapsTable.csv".
+openMenuOnDvar: cannot find dvar player_unlock_page
+openMenuOnDvar: cannot find dvar player_unlock_page
+openMenuOnDvar: cannot find dvar player_unlock_page
+Failed to retreive session update status
+EXE_ERROR_MODIFYING_SESSIONEXE_ERROR_MODIFYING_SESSIONpartystate pt 1 for Unknown Soldier: msg.cursize = 240
+Save Message First Frame Shown: 100336
+partystate pt 1 for Unknown Soldier: msg.cursize = 240
+partystate pt 1 for Unknown Soldier: msg.cursize = 240
+partystate pt 1 for Unknown Soldier: msg.cursize = 240
+partystate pt 1 for Unknown Soldier: msg.cursize = 240
+partystate pt 1 for Unknown Soldier: msg.cursize = 240
+CL_Live_StopPrivateParty was called, calling Party_StopParty
+Calling Party_StopParty() on party
+calling XNetQosListen( DISABLE ) for session 'partySession'
+Clearing party member 0's party info for partySession
+Clearing migration data
+PROFILES: setting server info to 0.0.0.0:0
+Couldn't get profiles instance, are we logged on?
+CL_Live_StopParty was called, calling Party_StopParty
+Calling Party_StopParty() on lobby
+calling XNetQosListen( DISABLE ) for session 'gameSession'
+Clearing party member 0's party info for gameSession
+Clearing party member 1's party info for gameSession
+Clearing migration data
+CL_Live_StopPrivateParty was called, calling Party_StopParty
+Calling Party_StopParty() on party
+Clearing migration data
+PROFILES: setting server info to 0.0.0.0:0
+Couldn't get profiles instance, are we logged on?
+CL_Live_StopParty was called, calling Party_StopParty
+Calling Party_StopParty() on lobby
+Clearing migration data
+quitting...
+----- CL_Shutdown -----
+PROFILES: setting server info to 0.0.0.0:0
+Couldn't get profiles instance, are we logged on?
+-----------------------
+Database: Assets Sync Started
+Database: Assets Sync Finished
+Unloaded fastfile ui
+PMem_Free( ui, 0 )
+Unloaded fastfile patch
+PMem_Free( patch, 1 )
+Unloaded fastfile common
+PMem_Free( common, 1 )
+Unloaded fastfile code_post_gfx
+PMem_Free( code_post_gfx, 0 )
+Database: Assets Sync Started
+Database: Assets Sync Finished
