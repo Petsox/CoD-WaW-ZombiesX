@@ -19,8 +19,23 @@
 
 int ZX_MaxPlayers();
 
+// PatchT4Script.cpp
+void Scr_DeclareFunction(const char* name, scr_function_t func, bool developerOnly);
+int __cdecl Scr_GetNumParam(scriptInstance_t inst);
+const char* Scr_GetString(uint32_t index, scriptInstance_t instance);
+
 namespace zx
 {
+	// GSC: zx_log( text ) prints to the console without developer_script (println needs it, and
+	// developer_script 1 starts the stock debug scripts, which fail in this exe)
+	void GScr_ZxLog(scr_entref_t)
+	{
+		if (Scr_GetNumParam(SCRIPTINSTANCE_SERVER) < 1)
+			return;
+		if (const char* text = Scr_GetString(0, SCRIPTINSTANCE_SERVER))
+			Com_Printf(0, "%s\n", text);
+	}
+
 	struct RawFile
 	{
 		const char* name;
@@ -311,5 +326,6 @@ void ZX_PatchScripts()
 	dir = dir.substr(0, dir.find_last_of("\\/") + 1);
 	zx::patchDir = dir + "zombiesx\\scripts\\";
 	zx::LoadSubstitutions();
+	Scr_DeclareFunction("zx_log", zx::GScr_ZxLog, false);
 	zx::Scr_ReadFile_FastFile_hook = safetyhook::create_inline(0x68AE30, zx::Scr_ReadFile_FastFile);
 }

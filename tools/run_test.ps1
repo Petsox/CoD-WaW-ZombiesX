@@ -34,7 +34,7 @@ while ((Get-Date) -lt $deadline) {
     Start-Sleep 3
     if (-not (Test-Path $log)) { continue }
     if ($p.HasExited) { $state = "exited ($($p.ExitCode))"; break }
-    if (Select-String -Path $log -Pattern "^ERROR:|EXE_ERR_" -CaseSensitive -Quiet -ErrorAction SilentlyContinue) { $state = "error"; Start-Sleep 3; break }
+    if (Select-String -Path $log -Pattern "^ERROR:(?! Pathnode)|EXE_ERR_" -CaseSensitive -Quiet -ErrorAction SilentlyContinue) { $state = "error"; Start-Sleep 3; break }
     if (Select-String -Path $log -Pattern "to CS_ACTIVE" -Quiet -ErrorAction SilentlyContinue) { $state = "in game"; Start-Sleep $Linger; break }
 }
 

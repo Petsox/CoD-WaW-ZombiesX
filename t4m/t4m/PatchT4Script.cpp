@@ -235,7 +235,8 @@ uintptr_t __declspec(naked) Scr_GetString_asm(uint32_t index, scriptInstance_t i
 		sub esp, __LOCAL_SIZE
 
 
-		push eax
+		// eax = index, esi = instance; returns the string in eax (ZombiesX: the wrapper used to
+		// push/pop eax around the call, which threw the result away)
 		push esi
 
 		mov eax, index
@@ -244,7 +245,6 @@ uintptr_t __declspec(naked) Scr_GetString_asm(uint32_t index, scriptInstance_t i
 		call Scr_GetString_addr
 
 		pop esi
-		pop eax
 
 		mov esp, ebp
 		pop ebp

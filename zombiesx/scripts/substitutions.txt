@@ -13,4 +13,33 @@ return\s+player\.entity_num\s*; => return player.entity_num % 4;
 (\w+)\.rebuild_barrier_reward\s*\+=\s*(\w+)\s*; => if( !isDefined( $1.rebuild_barrier_reward ) ) $1.rebuild_barrier_reward = 0; $1.rebuild_barrier_reward += $2;
 
 # score_total is set in onPlayerConnect; guard players that missed it (logged to the console)
-curr_total_score\s*\+=\s*players\[i\]\.score_total\s*; => if( !isDefined( players[i].score_total ) ) { println( "zx: player " + players[i] GetEntityNumber() + " has no score_total" ); players[i].score_total = 0; } curr_total_score += players[i].score_total;
+curr_total_score\s*\+=\s*players\[i\]\.score_total\s*; => if( !isDefined( players[i].score_total ) ) { zx_log( "zx: player " + players[i] GetEntityNumber() + " has no score_total" ); players[i].score_total = 0; } curr_total_score += players[i].score_total;
+
+# ---- game settings (zx_* dvars, see maps/_zombiemode_utility.gsc) ----
+
+# zombie and dog health at spawn: self.health / self.maxhealth = <expression with level.zombie_health or level.dog_health>
+(self\.(?:max)?health\s*=\s*)([^;\n]*level\.(?:zombie|dog)_health[^;\n]*); => $1maps\_zombiemode_utility::zx_zombie_health( $2 );
+# fire damage is a share of the zombie health: keep it proportional
+level\.zombie_health(\s*\*\s*RandomFloatRange) => maps\_zombiemode_utility::zx_zombie_health( level.zombie_health )$1
+
+# zombies per round: zombie_max_ai (first player) + zombie_ai_per_player for each further player
+(set_zombie_var\(\s*"zombie_max_ai"\s*,\s*)(\d+) => $1maps\_zombiemode_utility::zx_setting( "zx_zombies_base", $2, 0, 1000 )
+(set_zombie_var\(\s*"zombie_ai_per_player"\s*,\s*)(\d+) => $1maps\_zombiemode_utility::zx_setting( "zx_zombies_per_player", $2, 0, 128 )
+(set_zombie_var\(\s*"zombie_score_start"\s*,\s*)(\d+) => $1maps\_zombiemode_utility::zx_setting( "zx_start_points", $2, 0, 10000000 )
+
+# zombies alive at the same time (stock: wait while more than 31)
+get_enemy_count\(\s*\)\s*>\s*31 => get_enemy_count() >= maps\_zombiemode_utility::zx_zombies_alive_max()
+
+# delay between spawns
+wait\(\s*level\.zombie_vars\["zombie_spawn_delay"\]\s*\) => wait( maps\_zombiemode_utility::zx_spawn_delay( level.zombie_vars["zombie_spawn_delay"] ) )
+
+# walk / run / sprint choice in set_run_speed(), and settings applied after it
+randomintrange\(\s*level\.zombie_move_speed\s*,\s*level\.zombie_move_speed\s*\+\s*35\s*\) => maps\_zombiemode_utility::zx_run_speed_roll()
+(self\s+set_run_speed\(\s*\)\s*;) => $1 self maps\_zombiemode_utility::zx_apply_zombie_settings();
+
+# start round and player health (round_start), and a console line per round (round_spawning)
+(level\.first_round\s*=\s*true\s*;) => $1 maps\_zombiemode_utility::zx_on_game_start();
+(level\.zombie_total\s*=\s*max\s*;) => $1 maps\_zombiemode_utility::zx_round_info( max );
+
+# points earned
+points\s*=\s*round_up_to_ten\(\s*points\s*\)\s*\*\s*level\.zombie_vars\["zombie_point_scalar"\]\s*; => points = int( round_up_to_ten( points ) * level.zombie_vars["zombie_point_scalar"] * maps\_zombiemode_utility::zx_points_scale() );

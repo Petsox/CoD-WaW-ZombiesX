@@ -131,6 +131,14 @@ Host + 15 bots on nazi_zombie_prototype for 180 s: no crash, 0 script errors.
 - **pack(1) leak (fixed):** `xasset.h` lacked a `#pragma pack(pop)` after `struct XAsset`, so every file including T4.h compiled with pack(1). safetyhook.cpp (default packing) wrote past the end of hook objects declared there (MidHook 0x75 vs 0x78 bytes). That corrupted `AutoStart_Frame`'s `done` flag (autostart never ran with VS 17.14). Asserts in structs.hpp/clientscript (enabled for a test build) report no new size mismatch with the fix.
 - Test launches with `zx_autostart` delete `%LOCALAPPDATA%\Activision\CoDWaW\__CoDWaW` (the "safe mode?" prompt after a killed run). The autostart flag is read at DLL init, because the game splits the command line buffer in place later.
 
+## Status 2026-12-22: game settings (roadmap step 1)
+- Host settings as `zx_*` dvars (list in README). The helpers are appended to `maps/_zombiemode_utility.gsc`. Substitutions call them as `maps\_zombiemode_utility::zx_...` and hook these stock points:
+  - spawn health assignment, fire damage share, `set_zombie_var` of zombie_max_ai / zombie_ai_per_player / zombie_score_start
+  - `get_enemy_count() > 31`, the spawn delay `wait`, `set_run_speed()`'s roll, `level.first_round = true` (start round + player health thread), `level.zombie_total = max`, `player_add_points`
+- Checked on prototype and asylum, and against the generic `_zombiemode.gsc` from SyndiShanX/COD-GSC-Source (sumpf/factory and most custom maps).
+- GSC `println` needs `developer_script 1`, which starts stock `_debug.gsc` loops that fail in this exe (no debug hudelems). Use the `zx_log( text )` builtin (ZX_Scripts.cpp) instead.
+- T4M's `Scr_GetString` wrapper threw the result away (push/pop eax around the call). Fixed: eax = index, esi = instance, result in eax.
+
 ## Remaining work
 1. Lobby/party UI for >4 (party menu, `xstartprivateparty` flow, join over LAN). For now party_maxplayers stays 4 and players 5+ join a running game (`ZombiesX Join.bat`).
 2. AI per-player arrays:

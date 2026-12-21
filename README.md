@@ -11,6 +11,26 @@ Status: 16 players (host + LAN/online clients + test bots) on Nacht der Untoten.
 ## Use
 Every player needs the same `d3d9.dll`, because client-side tables change too. Copy `d3d9.dll`, `d3d9.ini` and the `zombiesx` folder into the game folder. The capacity is set by `[ZombiesX] MaxPlayers` in `d3d9.ini` (default 16) or `+set zx_maxplayers N`.
 
+## Game settings (host)
+Set on the host's command line, e.g. `+set zx_zombie_health 300`. Only the host needs them, and an unset value keeps the stock game.
+
+| dvar | effect | range (default) |
+|---|---|---|
+| `zx_zombie_health` | zombie and dog health, % | 0–500 (100) |
+| `zx_player_health` | player health, %, Juggernog included | 10–1000 (100) |
+| `zx_zombies_base` | zombies per round for the first player | 0–1000 (24) |
+| `zx_zombies_per_player` | zombies per round for each further player | 0–128 (6) |
+| `zx_zombies_alive` | zombies alive at once (engine limit 32 for now) | 1–32 (32) |
+| `zx_zombie_speed` | 0 stock (faster each round), 1 walk, 2 run, 3 sprint | 0–3 (0) |
+| `zx_zombie_speed_scale` | how fast the stock speed rises, % | 0–500 (100) |
+| `zx_zombie_animrate` | movement animation speed, % | 25–300 (100) |
+| `zx_spawn_delay` | delay between spawns, % | 0–500 (100) |
+| `zx_start_round` | starting round (health, speed and spawn delay as if the earlier rounds were played) | 1–255 (1) |
+| `zx_start_points` | starting points | (500) |
+| `zx_points_scale` | points earned, % | 0–1000 (100) |
+
+`zx_debug_zombies 1` logs each zombie's health/speed and player health changes to the console. The settings are applied by `zombiesx/scripts/maps/_zombiemode_utility.gsc` and regex substitutions in `zombiesx/scripts/substitutions.txt`, so they also work in custom maps that use the stock zombie mode scripts.
+
 ## Build
 VS 2022 Build Tools (v143, Win32) and a Windows 10/11 SDK. Run `tools\build.ps1`. It builds `t4m\t4m\Release\d3d9.dll` and copies it with `zombiesx\` into `testgame\` (a local game copy, not in the repo).
 
