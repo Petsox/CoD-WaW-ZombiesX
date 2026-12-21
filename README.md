@@ -6,7 +6,7 @@ ZombiesX raises the co-op player limit of WaW Nazi Zombies from 4 to 16 (configu
 - patches hard-coded `MAX_CLIENTS` constants, code unrolled for 4 clients, and network field widths
 - patches zombie mode scripts at load time for players 5+ (spawn points, late joiners, characters/voices, HUD colors)
 
-Status: 16 players (host + LAN/online clients + test bots) on Nacht der Untoten. The lobby still takes 4 players; more players join a running game (`ZombiesX Join.bat`). See [RESEARCH.md](RESEARCH.md) for the notes and remaining work.
+Status: 16 players (host + LAN clients + test bots) on Nacht der Untoten and Verrückt. The in-game lobby still takes 4 players. Without it, the host starts with console command `zx_host <map>` and any number of players join by IP with `zx_connect <ip> <map>`, also while the game is running. A launcher with its own LAN lobby is in progress. See [RESEARCH.md](RESEARCH.md) for the notes and remaining work.
 
 ## Use
 Every player needs the same `d3d9.dll`, because client-side tables change too. Copy `d3d9.dll`, `d3d9.ini` and the `zombiesx` folder into the game folder. The capacity is set by `[ZombiesX] MaxPlayers` in `d3d9.ini` (default 16) or `+set zx_maxplayers N`.

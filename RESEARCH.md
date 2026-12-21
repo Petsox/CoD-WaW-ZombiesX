@@ -139,8 +139,17 @@ Host + 15 bots on nazi_zombie_prototype for 180 s: no crash, 0 script errors.
 - GSC `println` needs `developer_script 1`, which starts stock `_debug.gsc` loops that fail in this exe (no debug hudelems). Use the `zx_log( text )` builtin (ZX_Scripts.cpp) instead.
 - T4M's `Scr_GetString` wrapper threw the result away (push/pop eax around the call). Fixed: eax = index, esi = instance, result in eax.
 
+## Joining by IP without the party (2026-12-22)
+- The SP exe has **no `connect` command** ("Unknown command"), so the old `ZombiesX Join.bat` never worked. Clients normally reach a co-op server only through the party: the host's "Go" message calls 0x6485F0 `(localClientNum, hostInfo*, const char* map, netadr_t)`. That function sets clc.serverAddress (0x300FFF8, 0x18 bytes) and state 4 (connecting), and loads the map's fastfiles itself (map = 3rd argument) before connecting.
+- `zx_connect <ip[:port]> <map>` calls it directly. netadr: type 4 = NA_IP, port in network byte order.
+- Packets: NET_SendPacket (0x6790E0) has a "via Demonware socket router" flag (2nd argument; CL_CheckForResend passes 1). The router only passes addresses that the party registered (XNADDR + key), otherwise "DROPPING n byte packet because we're still connecting to the remote address". `ZX_EnableDirectNet` patches the flag to 0 (plain UDP). Host and client both need it.
+- Auth: SV_DirectConnect (0x62ED3D) skips the Demonware auth ticket if dvar `systemlink` is true or the address is loopback/bot. Otherwise "Not a lan address!" -> "Decryption of auth ticket failed" and the client gets an error. `default_systemlink.cfg` does not set `systemlink`; the LAN menu does.
+- `zx_host <map>` = direct net + `exec default_systemlink.cfg; set systemlink 1; set party_joinInProgressAllowed 1; devmap <map>`. `zx_connect` enables direct net and `systemlink 1`.
+- Two instances run on one PC: the second binds 28961. `tools\two_instance_test.ps1` gives the client its own `fs_homepath` (copy of `%LOCALAPPDATA%\Activision\CoDWaW\players`) so it writes its own console.log. Verified: host + client in game (client = num 1).
+- Late joining needs nothing extra: the engine spawns the player at once and the scripts give the start points.
+
 ## Remaining work
-1. Lobby/party UI for >4 (party menu, `xstartprivateparty` flow, join over LAN). For now party_maxplayers stays 4 and players 5+ join a running game (`ZombiesX Join.bat`).
+1. Lobby: replaced by the launcher (roadmap step 2/3). Its host starts `zx_host <map>` and its clients `zx_connect <ip> <map>`; the in-game party stays at 4.
 2. AI per-player arrays:
    - actor.Suppressant[4] is safe: FUN_004e0fd0 finds a slot by suppressor, else takes the oldest.
    - sentient.meleeAttackerSpot[4] and gentity.flame_timed_damage[4] still need checking. The T4M offset 0x1D8 for flame_timed_damage looks wrong (FUN_00533f70 initializes other fields there).

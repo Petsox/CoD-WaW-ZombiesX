@@ -10,6 +10,7 @@ int ZX_MaxPlayers();
 void ZX_PatchScripts();
 DWORD ZX_SvsClients();
 DWORD ZX_ClientInfoBase(int instance);
+void ZX_EnableDirectNet();
 
 namespace zx
 {
@@ -161,6 +162,62 @@ namespace zx
 		float x = origin[0] + 150.0f, y = origin[1], z = origin[2] + 10.0f;
 		Com_Printf(0, "zx: client %d at %.0f %.0f %.0f\n", n, origin[0], origin[1], origin[2]);
 		Cbuf_AddText(va("setviewpos %.0f %.0f %.0f 180\n", x, y, z), 0);
+	}
+
+	// The SP exe has no "connect" command: clients reach a co-op server only through the party
+	// ("Go" message -> 0x6485F0, which sets clc.serverAddress and the connecting state).
+	// zx_connect <ip[:port]> <map> calls that function directly with the host's address. The client
+	// loads the map's fastfiles itself before it connects (the party sends the map name with "Go").
+	const DWORD CL_ConnectToHost_a = 0x6485F0; // (localClientNum, hostInfo*, const char* map, netadr_t)
+
+	void Connect_f()
+	{
+		if (Cmd_Argc() < 3)
+		{
+			Com_Printf(0, "usage: zx_connect <ip[:port]> <map>\n");
+			return;
+		}
+		unsigned a, b, c, d, port = 28960;
+		if (sscanf_s(Cmd_Argv(1), "%u.%u.%u.%u:%u", &a, &b, &c, &d, &port) < 4 || a > 255 || b > 255 || c > 255
+			|| d > 255 || port == 0 || port > 65535)
+		{
+			Com_Printf(0, "zx_connect: bad address '%s'\n", Cmd_Argv(1));
+			return;
+		}
+		netadr_t adr = {};
+		adr.type = 4; // NA_IP
+		adr.ip[0] = (unsigned char)a;
+		adr.ip[1] = (unsigned char)b;
+		adr.ip[2] = (unsigned char)c;
+		adr.ip[3] = (unsigned char)d;
+		adr.port = (unsigned short)(((port & 0xFF) << 8) | (port >> 8)); // network byte order
+
+		// host info (XNADDR etc.) as the party would provide it; zeroed = "not this machine"
+		static BYTE hostInfo[0x80];
+		memset(hostInfo, 0, sizeof(hostInfo));
+		memcpy(hostInfo + 8, adr.ip, 4);
+
+		static char map[64];
+		strncpy_s(map, Cmd_Argv(2), _TRUNCATE);
+		Com_Printf(0, "zx: connecting to %u.%u.%u.%u:%u, map %s\n", a, b, c, d, port, map);
+		ZX_EnableDirectNet();
+		Cbuf_AddText("set systemlink 1\n", 0);
+		((void(__cdecl*)(int, void*, const char*, netadr_t))CL_ConnectToHost_a)(0, hostInfo, map, adr);
+	}
+
+	// zx_host <map>: starts a co-op server that zx_connect clients can join: plain UDP, and
+	// systemlink 1 (SV_DirectConnect then skips the Demonware auth ticket of non-LAN addresses,
+	// "Not a lan address!" -> "Decryption of auth ticket failed").
+	void Host_f()
+	{
+		if (Cmd_Argc() < 2)
+		{
+			Com_Printf(0, "usage: zx_host <map>\n");
+			return;
+		}
+		ZX_EnableDirectNet();
+		Cbuf_AddText(va("exec default_systemlink.cfg; set systemlink 1; set party_joinInProgressAllowed 1; devmap %s\n",
+			Cmd_Argv(1)), 0);
 	}
 
 	void Status_f()
@@ -374,11 +431,39 @@ void ZX_RegisterCommands()
 	Cmd_AddCommand("zx_addtestclient", zx::AddTestClient_f);
 	Cmd_AddCommand("zx_status", zx::Status_f);
 	Cmd_AddCommand("zx_lookat", zx::LookAt_f);
+	Cmd_AddCommand("zx_connect", zx::Connect_f);
+	Cmd_AddCommand("zx_host", zx::Host_f);
 	Com_Printf(0, "zx: ZombiesX loaded (build " __DATE__ " " __TIME__ ", capacity %d)\n", ZX_MaxPlayers());
+}
+
+// "zx_direct" on the command line (host and clients started by the launcher): packets go out as
+// plain UDP instead of through the Demonware socket router. The router only passes addresses
+// that the party registered (XNADDR + session key); zx_connect has no party, so its packets were
+// dropped ("still connecting to the remote address"). NET_SendPacket (0x6790E0) takes the
+// router flag as its 2nd argument: "mov ebx, [esp+0xc]" -> "xor ebx, ebx".
+// Also enabled by zx_host / zx_connect.
+void ZX_EnableDirectNet()
+{
+	BYTE* p = (BYTE*)0x6790E1;
+	if (p[0] == 0x31)
+		return; // already on
+	if (p[0] != 0x8B || p[1] != 0x5C || p[2] != 0x24 || p[3] != 0x0C)
+		return;
+	p[0] = 0x31; // xor ebx, ebx
+	p[1] = 0xDB;
+	p[2] = 0x90;
+	p[3] = 0x90;
+}
+
+static void PatchDirectNet()
+{
+	if (strstr(GetCommandLineA(), "zx_direct"))
+		ZX_EnableDirectNet();
 }
 
 void PatchZX()
 {
+	PatchDirectNet();
 	zx::autoStartRequested = strstr(GetCommandLineA(), "zx_autostart") != nullptr;
 	zx::RemoveSafeModeMarker();
 	ZX_ApplyPlayerLimit();

@@ -1,4 +1,4 @@
-﻿# Builds release\ZombiesX-test\ (+ .zip): the files a player copies into their WaW folder.
+# Builds release\ZombiesX-test\ (+ .zip): the files a player copies into their WaW folder.
 $root = Split-Path -Parent $PSScriptRoot
 $out = Join-Path $root "release\ZombiesX-test"
 Remove-Item $out -Recurse -Force -ErrorAction SilentlyContinue
@@ -18,9 +18,10 @@ start "" "%EXE%" +set logfile 2 +set developer 1 +set party_joinInProgressAllowe
 
 @'
 @echo off
-rem ZombiesX: join a running game by IP (for players 5 and up, no console needed).
+rem ZombiesX: join a game started with "ZombiesX Host.bat", by IP (any number of players).
 rem Usage: double-click and type the host's IP (Enter reuses the last one),
-rem        or pass it as an argument:  "ZombiesX Join.bat" 192.168.1.119
+rem        or pass it (and the map, default Nacht der Untoten) as arguments:
+rem        "ZombiesX Join.bat" 192.168.1.119 nazi_zombie_prototype
 setlocal
 cd /d "%~dp0"
 set EXE=CoDWaW LanFixed.exe
@@ -28,6 +29,8 @@ if not exist "%EXE%" set EXE=CoDWaW.exe
 set IPFILE=zombiesx\join_ip.txt
 set LASTIP=
 set IP=%~1
+set MAP=%~2
+if not defined MAP set MAP=nazi_zombie_prototype
 if exist "%IPFILE%" set /p LASTIP=<"%IPFILE%"
 if not defined IP if defined LASTIP set /p IP=Host IP address [%LASTIP%]:
 if not defined IP if not defined LASTIP set /p IP=Host IP address:
@@ -35,8 +38,29 @@ if not defined IP set IP=%LASTIP%
 if not defined IP exit /b
 >"%IPFILE%" echo %IP%
 echo Joining %IP% ...
-start "" "%EXE%" +set logfile 2 +set developer 1 +set zx_autostart "connect %IP%"
+start "" "%EXE%" +set logfile 2 +set developer 1 +set zx_autostart "zx_connect %IP% %MAP%"
 '@ | Set-Content -Encoding ascii (Join-Path $out "ZombiesX Join.bat")
+
+@'
+@echo off
+rem ZombiesX: host a game that others join with "ZombiesX Join.bat" (no lobby, up to 16 players).
+rem Usage: double-click (Nacht der Untoten), or pass a map:  "ZombiesX Host.bat" nazi_zombie_asylum
+rem Game settings can follow the map:  "ZombiesX Host.bat" nazi_zombie_prototype +set zx_zombie_health 200
+setlocal
+cd /d "%~dp0"
+set EXE=CoDWaW LanFixed.exe
+if not exist "%EXE%" set EXE=CoDWaW.exe
+set MAP=%~1
+if not defined MAP set MAP=nazi_zombie_prototype
+set EXTRA=
+:args
+shift
+if "%~1"=="" goto run
+set EXTRA=%EXTRA% %1
+goto args
+:run
+start "" "%EXE%" +set logfile 2 +set developer 1 +set sv_maxclients 16 %EXTRA% +set zx_autostart "zx_host %MAP%"
+'@ | Set-Content -Encoding ascii (Join-Path $out "ZombiesX Host.bat")
 
 @'
 ZombiesX test build  (more than 4 players in WaW Zombies, LAN)
@@ -48,35 +72,24 @@ INSTALL
 1. Go to your Call of Duty - World at War folder (where "CoDWaW LanFixed.exe" is).
 2. If there is already a d3d9.dll there, rename it to d3d9.dll.bak (it is probably T4M; this
    build already contains T4M).
-3. Copy d3d9.dll, the zombiesx folder, ZombiesX.bat and "ZombiesX Join.bat" into that folder.
+3. Copy d3d9.dll, the zombiesx folder and the three .bat files into that folder.
 
-STARTING
-- Host (and up to 3 friends in the lobby): start the game with ZombiesX.bat and use the lobby
-  as usual.
-- Everyone else (players 5-16): when the host is in game, double-click "ZombiesX Join.bat" and
-  type the host's IP address (the host finds it with "ipconfig", e.g. 192.168.1.119). The game
-  starts and joins by itself. Next time just press Enter to reuse the last address.
+STARTING (no lobby needed, up to 16 players)
+- Host: double-click "ZombiesX Host.bat". The game starts Nacht der Untoten by itself.
+  Another map:  "ZombiesX Host.bat" nazi_zombie_asylum   (from a command prompt or a shortcut)
+  Game settings, e.g. zombie health 200%:  "ZombiesX Host.bat" nazi_zombie_prototype +set zx_zombie_health 200
+- Everyone else: double-click "ZombiesX Join.bat" and type the host's IP address (the host finds
+  it with "ipconfig", e.g. 192.168.1.119). The game starts and joins by itself, also when the
+  game is already running. Next time just press Enter to reuse the last address.
+  For another map pass it after the IP:  "ZombiesX Join.bat" 192.168.1.119 nazi_zombie_asylum
+- ZombiesX.bat starts the game normally (menu and lobby, max 4 players).
 
 FIRST START
-- Start the game with ZombiesX.bat.
 - T4M may show a message that it patched the .exe for 4GB memory and made a backup
   (CoDWaW LanFixed.exe.bak). Click OK; the game restarts by itself. This happens only once.
 
-TEST 1: does joining work?
-- Host a LAN co-op Zombies game on Nacht der Untoten the way you normally do.
-- The second PC joins it the normal way.
-- Host starts the match.
-
-TEST 2: 16 players (host + you + bots)
-- When both are in game, the HOST opens the console (~ key) and types:
-      zx_addtestclient 14
-- That adds 14 bots (they stand still). Walk around for a few minutes on the second PC.
-
-TEST 3: joining a game that is already running (the way players 5-16 will join)
-- Host: start a LAN co-op Zombies game ALONE (nobody else in the lobby) and get in game.
-- Second PC: double-click "ZombiesX Join.bat" and type the host's IP (for example 192.168.1.119).
-  (Same as typing  connect 192.168.1.119  in the console.)
-- Tell me what happens (joins / error message / nothing).
+TEST: host with "ZombiesX Host.bat", the second PC joins with "ZombiesX Join.bat".
+- For 16 players the HOST opens the console (~ key) and types:  zx_addtestclient 14
 
 AFTER TESTING, send back from BOTH PCs:
 - main\console.log
@@ -84,7 +97,7 @@ AFTER TESTING, send back from BOTH PCs:
 - anything shown in error windows (a photo or screenshot is fine)
 
 UNINSTALL
-- Delete d3d9.dll, zombiesx, ZombiesX.bat and "ZombiesX Join.bat" (rename d3d9.dll.bak back if
+- Delete d3d9.dll, zombiesx and the three ZombiesX .bat files (rename d3d9.dll.bak back if
   you had one).
 '@ | Set-Content -Encoding ascii (Join-Path $out "README.txt")
 
