@@ -6,10 +6,19 @@ ZombiesX raises the co-op player limit of WaW Nazi Zombies from 4 to 16 (configu
 - patches hard-coded `MAX_CLIENTS` constants, code unrolled for 4 clients, and network field widths
 - patches zombie mode scripts at load time for players 5+ (spawn points, late joiners, characters/voices, HUD colors)
 
-Status: 16 players (host + LAN clients + test bots) on Nacht der Untoten and Verrückt. The in-game lobby still takes 4 players. Without it, the host starts with console command `zx_host <map>` and any number of players join by IP with `zx_connect <ip> <map>`, also while the game is running. A launcher with its own LAN lobby is in progress. See [RESEARCH.md](RESEARCH.md) for the notes and remaining work.
+Status: 16 players (host + LAN clients + test bots) on Nacht der Untoten and Verrückt. The in-game lobby still takes 4 players, so ZombiesX comes with its own launcher and lobby. See [RESEARCH.md](RESEARCH.md) for the notes and remaining work.
 
 ## Use
-Every player needs the same `d3d9.dll`, because client-side tables change too. Copy `d3d9.dll`, `d3d9.ini` and the `zombiesx` folder into the game folder. The capacity is set by `[ZombiesX] MaxPlayers` in `d3d9.ini` (default 16) or `+set zx_maxplayers N`.
+Every player needs the same `d3d9.dll`, because client-side tables change too. `tools\package.ps1` builds `release\ZombiesX.zip`: copy `d3d9.dll`, `ZombiesX Launcher.exe` (+ `.config`) and the `zombiesx` folder into the game folder. The capacity is set by `[ZombiesX] MaxPlayers` in `d3d9.ini` (default 16) or `+set zx_maxplayers N`.
+
+## Launcher
+Starting the game opens **ZombiesX Launcher** (the DLL starts it and closes the game, unless the game was started with `zx_launched`, `zx_autostart` or `zx_nolauncher`). It is WPF on .NET Framework 4.8, which Windows 10/11 already have, and comes in English or Czech (asked on the first start).
+- **Host:** lobby with map choice (stock maps and the zombie maps in `mods\*\mod.arena`), the game settings below, players, chat. "Start game" runs `zx_host <map>` with the settings and tells the lobby once the server answers `getstatus`.
+- **Join:** LAN discovery by UDP broadcast on every IPv4 adapter (VPNs included), or an IP. Clients see the settings read-only. "I'm ready" starts `zx_connect <host> <map>` when the host's game runs; late players join the running game.
+- **Custom maps:** the host shares its mod folder's file list (size + SHA-1). Players with missing or different files download them from the host into `%LOCALAPPDATA%\Activision\CoDWaW\mods\<mod>`.
+- Ports: 28970 TCP (lobby), 28971 UDP (discovery), 28972 TCP (map files), plus the game's 28960 UDP. Settings and logs: `%APPDATA%\ZombiesX`.
+
+Without the launcher, the host can run console command `zx_host <map>` and players `zx_connect <ip> <map>`.
 
 ## Game settings (host)
 Set on the host's command line, e.g. `+set zx_zombie_health 300`. Only the host needs them, and an unset value keeps the stock game.
@@ -32,12 +41,13 @@ Set on the host's command line, e.g. `+set zx_zombie_health 300`. Only the host 
 `zx_debug_zombies 1` logs each zombie's health/speed and player health changes to the console. The settings are applied by `zombiesx/scripts/maps/_zombiemode_utility.gsc` and regex substitutions in `zombiesx/scripts/substitutions.txt`, so they also work in custom maps that use the stock zombie mode scripts.
 
 ## Build
-VS 2022 Build Tools (v143, Win32) and a Windows 10/11 SDK. Run `tools\build.ps1`. It builds `t4m\t4m\Release\d3d9.dll` and copies it with `zombiesx\` into `testgame\` (a local game copy, not in the repo).
+VS 2022 Build Tools (v143, Win32), a Windows 10/11 SDK and the .NET SDK (for the launcher). Run `tools\build.ps1`. It builds `t4m\t4m\Release\d3d9.dll` and the launcher and copies them with `zombiesx\` into `testgame\` (a local game copy, not in the repo).
 
 Test helpers:
 - `tools\run_test.ps1` starts the test game straight into a map.
 - `tools\debug_run.py` runs it under a small debugger that reports access violations.
 - `zx_addtestclient` / `+set zx_autobots N` add bots.
+- `tools\two_instance_test.ps1` and `tools\launcher_test.ps1` run a host and a client on one PC (the client gets its own `fs_homepath`). The launcher has test options for this (`--page`, `--join`, `--ready`, `--test-start`, `--map`, `--home`, `--shot`).
 
 ## Credits
 T4M / T4M-Enhanced (JBShady, Clippy95 and contributors), vendored in `t4m/` from upstream commit `t4m_UPSTREAM_COMMIT.txt`. Struct and symbol info from JezuzLizard/T4SP-Server-Plugin. Call of Duty: World at War is © Activision; no game files are included.

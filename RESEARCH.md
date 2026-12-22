@@ -148,8 +148,26 @@ Host + 15 bots on nazi_zombie_prototype for 180 s: no crash, 0 script errors.
 - Two instances run on one PC: the second binds 28961. `tools\two_instance_test.ps1` gives the client its own `fs_homepath` (copy of `%LOCALAPPDATA%\Activision\CoDWaW\players`) so it writes its own console.log. Verified: host + client in game (client = num 1).
 - Late joining needs nothing extra: the engine spawns the player at once and the scripts give the start points.
 
+## Launcher (2026-12-22, roadmap steps 2/3)
+- `launcher\ZombiesX.Launcher`: WPF on .NET Framework 4.8 (part of Windows 10 1903+ / 11), single exe, no dependencies. English/Czech (`Loc.cs`; `{local:L key}` in XAML).
+- The DLL opens it when the game starts without `zx_launched` / `zx_autostart` / `zx_nolauncher` (and exits the game).
+- Lobby protocol: JSON lines over TCP 28970. Discovery: UDP 28971 broadcast on every adapter's subnet broadcast + 255.255.255.255 + loopback. Map files: TCP 28972 ("GET <path>" -> int64 length + bytes, only files in the shared list, paths checked against the mod folder).
+- The host's server is up when it answers `getstatus` on 28960 (`getinfo` gets no answer in this exe); then the lobby gets "start".
+- Verified on one PC (tools\launcher_test.ps1): discovery, lobby state/settings on the client, ready -> host start -> client joins.
+- Pitfall: the client must subscribe to lobby events before it starts reading (the first state came before the window listened).
+
+## Custom maps (2026-12-22)
+- **Shadow mod folder:** with `fs_game` set and `logfile` on, the game writes console.log into `<game folder>\mods\<mod>\`. If the real mod is in `%LOCALAPPDATA%\Activision\CoDWaW\mods\<mod>`, that log-only folder breaks mod loading. UGX maps then fail at load:
+  - Battlestar Galactica: `level.flag` undefined in `flag_wait`
+  - Yote's Lair: `level.hudelem_count++` on undefined
+  - minecraft: "getent used with more than one entity"
+  - Also happens with stock WaW and the old T4M. After removing the folder all three run. The launcher removes such a folder (no .ff/.iwd inside) before starting a custom map (`GameEnv.RemoveShadowModDir`), and only counts folders with mod.ff as mod folders. Map downloads go to %LOCALAPPDATA%.
+- Testing custom maps: run without logfile and check the server with `getstatus` (`tools\map_test.ps1`). Test window settings get archived into the shared profile (`players\profiles\<name>\config.cfg`), so the test scripts put the profile back afterwards.
+- Scripts inside a mod (.iwd / loose files) are read by Scr_ReadFile_LoadObj (0x68AED0), not Scr_ReadFile_FastFile. Scr_ReadFile (0x68AFA0) prefers the file system when fs_game or developer is set. Both are patched now. Before, our substitutions called `maps\_zombiemode_utility::zx_*` in scripts whose utility file came from the mod and wasn't patched ("unknown function" in the_small_one).
+- The UGX mod menu starts maps with `systemlink 0; onlinegame 0; arcademode 0; set ui_gametype zom; set ui_mapname <map>; set zombiemode 1; map <map>`; its game-mode screen (GunGame, Arcade...) is shown inside the map after loading.
+
 ## Remaining work
-1. Lobby: replaced by the launcher (roadmap step 2/3). Its host starts `zx_host <map>` and its clients `zx_connect <ip> <map>`; the in-game party stays at 4.
+1. Lobby: done by the launcher. Its host starts `zx_host <map>` and its clients `zx_connect <ip> <map>`; the in-game party stays at 4. Still to try on two real PCs (firewall prompts, VPN discovery).
 2. AI per-player arrays:
    - actor.Suppressant[4] is safe: FUN_004e0fd0 finds a slot by suppressor, else takes the oldest.
    - sentient.meleeAttackerSpot[4] and gentity.flame_timed_damage[4] still need checking. The T4M offset 0x1D8 for flame_timed_damage looks wrong (FUN_00533f70 initializes other fields there).
