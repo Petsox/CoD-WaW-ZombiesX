@@ -11,11 +11,11 @@
 #include <safetyhook.hpp>
 #include "IniReader.h"
 #include "ZX_RelocTable.h"
+#include "ZX_Internal.h"
 #include <share.h>
 
 namespace zx
 {
-	const int OLD_MAX = 4;
 	int maxPlayers = 16;
 
 	// debugging aid: "zx_skip a,b,c" on the command line disables parts of the patch
@@ -129,7 +129,16 @@ namespace zx
 	// arrays like the sentient pool (4 players + 32 AI) grow by the same number of slots.
 	DWORD NewCount(int t)
 	{
-		return relocTargets[t].oldCount + (maxPlayers - OLD_MAX);
+		const RelocTargetDef& d = relocTargets[t];
+		switch (d.growth)
+		{
+		case GROW_ACTORS:
+			return ACTOR_SLOTS;
+		case GROW_SENTIENTS:
+			return d.oldCount + (maxPlayers - OLD_MAX) + (maxActors - OLD_ACTORS);
+		default:
+			return d.oldCount + (maxPlayers - OLD_MAX);
+		}
 	}
 
 	// array start in every parent instance of a T3 target
@@ -213,8 +222,14 @@ namespace zx
 
 		// T3 anchored arrays
 		for (int i = 0; i < RT_COUNT; i++)
-			if (relocTargets[i].type == T3_ANCHORED)
+		{
+			if (relocTargets[i].type != T3_ANCHORED)
+				continue;
+			if (i == RT_actor_sentientInfo || i == RT_actor_sentientShorts)
+				AllocateActorSentientInfo(i);  // its parents are the actors of the new array
+			else
 				AllocateAnchored(i);
+		}
 	}
 
 	DWORD NewValue(const RelocSite& s)
@@ -470,6 +485,10 @@ namespace zx
 			hdrAct[i] = newBase[RT_svs_snapshotActors] + i * relocTargets[RT_svs_snapshotActors].stride;
 			hdrAnim[i] = newBase[RT_svs_snapshotAnimCmds] + i * relocTargets[RT_svs_snapshotAnimCmds].stride;
 		}
+		// actor states: the ring moved out of svs (ZX_Actors.cpp), every client
+		if (ActorRing())
+			for (int i = 0; i < maxPlayers; i++)
+				hdrAct[i] = ActorRing() + i * ActorRingSize() * 0x78;
 	}
 
 	// ---------------------------------------------------------------------------------------------
@@ -536,8 +555,11 @@ namespace zx
 	void* __cdecl ActorMemset(void* dst, int value, size_t size)
 	{
 		memset(dst, value, size);
-		DWORD info = (DWORD)dst + relocTargets[RT_actor_sentientInfo].arrayOff + anchorDelta[RT_actor_sentientInfo];
-		memset((void*)info, 0, relocTargets[RT_actor_sentientInfo].stride * NewCount(RT_actor_sentientInfo));
+		for (int t : { (int)RT_actor_sentientInfo, (int)RT_actor_sentientShorts })
+		{
+			DWORD p = (DWORD)dst + relocTargets[t].arrayOff + anchorDelta[t];
+			memset((void*)p, 0, relocTargets[t].stride * NewCount(t));
+		}
 		return dst;
 	}
 
@@ -561,9 +583,10 @@ namespace zx
 			0x5120BD, 0x5136FF, // loops over all sentients
 			0x56604F, // Sentient_Alloc
 			0x56682C, 0x56686F, 0x56689C, // sentient helpers
+			0x4E06C3, // SpawnActor: every other actor's info about each sentient
 		};
 		for (DWORD a : countSites)
-			PatchImm8(a + 2, count);
+			WidenCmp(a, count);  // past 127: a jump to a 32-bit compare
 
 		PatchImm32(0x4BB5AC, bytes);  // cmp esi, 0x1320
 		PatchImm32(0x4E2953, bytes);  // lea ecx, [eax + 0x1320]
@@ -907,7 +930,29 @@ namespace zx
 			for (const char* g : svsGroups)
 				if (!strcmp(groups[i].name, g))
 					memset((void*)groups[i].base, value, groups[i].size);
+		if (ActorRing())
+			memset((void*)ActorRing(), value, maxPlayers * ActorRingSize() * 0x78);
 		return dst;
+	}
+
+	// ---------------------------------------------------------------------------------------------
+	// G_LoadGame (0x513110) rebuilds the free entity list from entity MAX_CLIENTS (4) on; the
+	// client slots 4..N-1 went to the free list and the next spawned entities (zombies) got them
+	// (crash in the client end-frame loop after a restart, which loads the level-start save).
+	// 0x513583: mov eax, edi (4); xor esi, esi; xor edx, edx
+
+	int freeListStart = 4;
+	const DWORD loadFreeListCont = 0x513589;
+
+	__declspec(naked) void LoadFreeListStart_stub()
+	{
+		__asm
+		{
+			mov eax, freeListStart
+			xor esi, esi
+			xor edx, edx
+			jmp loadFreeListCont
+		}
 	}
 
 	// ---------------------------------------------------------------------------------------------
@@ -974,6 +1019,11 @@ namespace zx
 		// may be alone (e.g. waiting for others to join), so only an empty server ends.
 		PatchImm8(0x636708, 0);                           // cmp eax, 1 -> cmp eax, 0
 
+		// G_LoadGame: the free entity list starts after the client slots
+		freeListStart = maxPlayers;
+		WriteJmp(0x513583, (DWORD)LoadFreeListStart_stub);
+		*(BYTE*)(0x513583 + 5) = 0x90;
+
 		// CG_ParseScores: cg.numScores is clamped to MAX_CLIENTS
 		PatchImm8(0x458161, maxPlayers);                  // cmp eax, 4
 		PatchImm32(0x458165, maxPlayers);                 // mov eax, 4
@@ -1036,6 +1086,7 @@ namespace zx
 			{ 0x56682C, "\x83\xF8\x24", 3 },
 			{ 0x56686F, "\x83\xF8\x24", 3 },
 			{ 0x56689C, "\x83\xF8\x24", 3 },
+			{ 0x4E06C3, "\x83\xFB\x24\x72", 4 },
 			{ 0x4BB5AA, "\x81\xFE\x20\x13\x00\x00", 6 },
 			{ 0x4E2951, "\x8D\x88\x20\x13\x00\x00", 6 },
 			{ 0x4E29C6, "\x81\xC1\x20\x13\x00\x00", 6 },
@@ -1073,6 +1124,7 @@ namespace zx
 			{ 0x67AEFC, "\x6A\x02\x6A\x24", 4 },
 			{ 0x64B7EF, "\x6A\x02\x8B\xD6\xE8", 5 },
 			{ 0x638140, "\x83\xF8\x0D\x7C\x4E", 5 },
+			{ 0x513583, "\x8B\xC7\x33\xF6\x33\xD2\x39\x05\x94\x5D\x8F\x01", 12 },
 		};
 		bool ok = true;
 		for (auto& e : expect)
@@ -1087,7 +1139,8 @@ bool ZX_ApplyPlayerLimit()
 	using namespace zx;
 	maxPlayers = ReadCapacity();
 	ReadSkipList();
-	Log("ZombiesX: capacity %d players\n", maxPlayers);
+	maxActors = Skipped("actors") ? OLD_ACTORS : ReadActorCapacity();
+	Log("ZombiesX: capacity %d players, %d actors\n", maxPlayers, maxActors);
 	if (Skipped("all"))
 	{
 		maxPlayers = 4;
@@ -1097,7 +1150,7 @@ bool ZX_ApplyPlayerLimit()
 
 	// the constant/unrolled patch points are checked against the original bytes before the
 	// relocation pass rewrites some of them (0x54F1F1 holds a client-table address)
-	if (!VerifyConstants())
+	if (!VerifyConstants() || !VerifyActorSites())
 	{
 		Log("exe does not match; ZombiesX player patch NOT applied\n");
 		return false;
@@ -1107,6 +1160,7 @@ bool ZX_ApplyPlayerLimit()
 
 	if (!Skipped("constants"))
 		PatchConstants();
+	PatchActors();
 	if (!Skipped("unrolled"))
 		PatchUnrolled();
 	if (!Skipped("mutelist"))

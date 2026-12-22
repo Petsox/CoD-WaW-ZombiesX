@@ -46,6 +46,9 @@ SVS = 0x23D5C80
 #   only_in:    restrict to instructions inside these [start, end) ranges
 #   endfield:   accept `cmp reg, end + fieldOffset` loop bounds
 #   count:      old element count (default 4); the new count is count + (capacity - 4)
+#   growth:     "players" (default): count + (players - 4); "actors": per-actor arrays (32 in the stock
+#               exe) get the fixed maximum of actor slots; "sentients": count + (players - 4) + (actors - 32)
+#   end "none": the value just past the array is something else (never a loop bound)
 T1_GROUPS = {
     "clients": dict(arrays=[("svs_clients", SVS + 0x171410, 0x58D30)], end="imm", endfield=True),
     "snapshots": dict(arrays=[
@@ -86,7 +89,20 @@ T1_GROUPS = {
     # Sentients are referenced by 1-based handles; the compiler folds that into the biased base
     # sentients - 0x88 (0x18E7338), used with a register (handles1). Plain absolute addresses just
     # below the table are other globals.
-    "sentients": dict(arrays=[("g_sentients", 0x18E73C0, 0x88)], end="loop", count=36, handles1=True),
+    "sentients": dict(arrays=[("g_sentients", 0x18E73C0, 0x88)], end="loop", count=36, handles1=True,
+                      growth="sentients"),
+    # per-sentient entity handle list heads (u16), right before the handle pool (0x1734240): a sentient
+    # past 36 wrote its list head into the pool. Cleared by G_InitGame (memset 0x48 at 0x502073,
+    # redirected in ZX_Actors.cpp).
+    "sentient_heads": dict(arrays=[("g_sentientHandleHeads", 0x1734200, 2)], end="none", count=36,
+                           growth="sentients"),
+    # per-actor XAnim tree pointers (level.actors index); allocated / freed by G_InitGame helpers
+    # 0x501990 / 0x501A90 with loops to 0x80 (patched in ZX_Actors.cpp). The corpse table follows.
+    "actor_trees": dict(arrays=[("g_actorAnimTrees", 0x190B5C4, 4)], end="none", count=32, growth="actors"),
+    # per-actor { entnum (0x3FF = none), value } pairs; the end is the start of a float table, and the
+    # stride-0x2C table before it ends here (its loop bounds are in SKIP)
+    "actor_pairs": dict(arrays=[("g_actorPairs", 0x1732100, 8)], end="none", endfield=True, count=32,
+                        growth="actors"),
     # g_clients sits right before `level`, so only G_InitGame's own references are touched.
     "g_clients": dict(arrays=[("g_clients", 0x18ED068, 0x2348)], end="loop",
                       only_in=[(0x502020, 0x502900)]),
@@ -112,6 +128,7 @@ CG = 0x34732B8   # cgArray (cg_s, a single local client)
 #   rel_extra:   additional pointer-relative sites (e.g. a loop's base pointer `lea edi, [ebx + off]`
 #                or an immediate `add edi, off`)
 ACTORS = 0x46E7DF8   # level.actors: 32 x actor_s (0x31B8)
+#   growth:      as for T1 groups
 T3_ARRAYS = {
     "bgs_clientInfo": dict(stride=0x594, rel_off=0x87A28,
                            instances=[0x1855830 + 0x87A28, CG + 0xBD168 + 0x87A28],
@@ -126,7 +143,28 @@ T3_ARRAYS = {
                               instances=[CG + 0x2C + 0x544CC, CG + 0x2C + 0x55620 + 0x544CC]),
     "cg_scores": dict(stride=0x34, rel_off=0xB8150, instances=[CG + 0xB8150]),
     # every actor keeps per-sentient data (36 x 0x28 at +0x1A88), indexed by sentient number
-    "actor_sentientInfo": dict(stride=0x28, rel_off=0x1A88, count=36, rel_indexed=True,
+    # bgs.actorInfo[32] follows clientInfo[4] in both bgs instances (game, cgame); indexed by the
+    # actor number (entityState lerp.u.actor.index.actorNum)
+    "bgs_actorInfo": dict(stride=0x458, rel_off=0x89078, count=32, growth="actors", rel_indexed=True,
+                          instances=[0x1855830 + 0x89078, CG + 0xBD168 + 0x89078],
+                          rel_alt=0xBD168 + 0x89078, rel_alt_sites={0x403B77, 0x42A492},
+                          # sentient handle base 0x18E7338 lies in the game instance's last entry
+                          abs_skip_range=(0x18E7338, 0x18E73A8),
+                          rel_exclude={0x73D520}),  # renderer, other structure
+    # cgame snapshot actors[32], the last member of snapshot_t (two snapshots in cg)
+    "snap_actors": dict(stride=0x78, rel_off=0x5471C, count=32, growth="actors",
+                        instances=[CG + 0x2C + 0x5471C, CG + 0x2C + 0x55620 + 0x5471C],
+                        skip={0x665864},
+                        # other structures share the displacement range (client_s fields on the server)
+                        rel_only_funcs={0x63A490, 0x673030, 0x673380},
+                        rel_extra={0x673903}),  # add ecx, 0x54724 (CG_SetNextSnap actor loop pointer)  # mov ecx, 0x351de9c; sub ecx, esi: pointer-difference trick for cg fields
+    # every actor also keeps a short per sentient at its end (+0x3170, 36 x 2 = up to 0x31B8); a
+    # sentient past 36 wrote into the next actor. Instances set at run time like actor_sentientInfo.
+    "actor_sentientShorts": dict(stride=2, rel_off=0x3170, count=36, rel_indexed=True, growth="sentients",
+                                 rel_only_funcs={0x4DEF20},
+                                 instances=[ACTORS + k * 0x31B8 + 0x3170 for k in range(32)]),
+    # instances are the actors of the new level.actors array (set at run time by ZX_Actors.cpp)
+    "actor_sentientInfo": dict(stride=0x28, rel_off=0x1A88, count=36, rel_indexed=True, growth="sentients",
                                rel_extra={0x4DEC98},
                                # same displacement range, other structures (stack buffer, renderer)
                                rel_exclude={0x594CA0, 0x5E9BC0, 0x716CC0, 0x7580B0, 0x758280},
@@ -135,6 +173,9 @@ T3_ARRAYS = {
 
 SKIP = {
     0x0062E656: "challenge table loop bound in SV_DirectConnect (0x2CECDFC), not animCmds",
+    # loop bounds of the stride-0x2C table that ends at 0x1732100 (g_actorPairs)
+    0x004C156C: "0x2C table end", 0x004C1660: "0x2C table end", 0x004C16AD: "0x2C table end",
+    0x004C1746: "0x2C table end", 0x004C18E5: "0x2C table end",
 }
 
 
@@ -161,8 +202,10 @@ def operands(ins):
 
 
 def steps_by(insns, idx, stride, back=10):
-    tok = "0x%x" % stride
-    return any(p.mnemonic in ("add", "lea", "sub", "imul") and tok in p.op_str for p in insns[max(0, idx - back):idx + 3])
+    # capstone prints immediates below 10 in decimal
+    toks = ("0x%x" % stride,) if stride >= 10 else (", %d" % stride, "+ %d]" % stride)
+    return any(p.mnemonic in ("add", "lea", "sub", "imul") and any(t in p.op_str for t in toks)
+               for p in insns[max(0, idx - back):idx + 3])
 
 
 FUNCS = []
@@ -222,7 +265,7 @@ def main():
                         continue
                     sites.append((ins.address, pos, v, name, "ELEM", v - base, text))
                     report[g].append((ins.address, "elem", name, text))
-                elif v == end and src == "imm":
+                elif v == end and src == "imm" and spec["end"] != "none":
                     if spec["end"] == "imm" or steps_by(insns, idx, last[2]):
                         sites.append((ins.address, pos, v, last[0], "END", 0, text))
                         report[g].append((ins.address, "end", last[0], text))
@@ -242,11 +285,14 @@ def main():
         size = stride * spec.get("count", OLD_COUNT)
         roff = spec["rel_off"]
         for idx, ins in enumerate(insns):
-            if ins.address in SKIP:
+            if ins.address in SKIP or ins.address in spec.get("skip", ()):
                 continue
             text = "%s %s" % (ins.mnemonic, ins.op_str)
             for v, src in operands(ins):
                 pos = bytes(ins.bytes).find(struct.pack("<I", v))
+                lo_hi = spec.get("abs_skip_range")
+                if lo_hi and lo_hi[0] <= v < lo_hi[1]:
+                    continue
                 if src == "imm" and ins.address in spec.get("rel_extra", ()) and roff <= v < roff + size:
                     src = "rel"  # e.g. `add edi, off` turning a parent pointer into an element pointer
                 if src in ("imm", "abs") or (src == "rel" and v > 0x1000000):
@@ -266,6 +312,8 @@ def main():
                         report[aname].append((ins.address, "relalt+%X" % (v - alt), aname, text))
                 elif src == "rel":
                     if func_of(ins.address) in spec.get("rel_exclude", ()):
+                        continue
+                    if "rel_only_funcs" in spec and func_of(ins.address) not in spec["rel_only_funcs"]:
                         continue
                     if spec.get("rel_indexed") and ins.address not in spec.get("rel_extra", ()):
                         if not any(op.type == x86.X86_OP_MEM and op.mem.index and (op.mem.disp & 0xFFFFFFFF) == v
@@ -295,6 +343,14 @@ def main():
         sites.append((ins.address, pos, v, sized[v], "SIZE", 0, "%s %s" % (ins.mnemonic, ins.op_str)))
         report[sized[v]].append((ins.address, "size", sized[v], "%s %s" % (ins.mnemonic, ins.op_str)))
 
+    # Adjacent arrays: the end of one (a loop bound, ABSEND) is the start of the next (ABS). The
+    # bound belongs to the earlier array.
+    strong = {(s[0], s[1]) for s in sites if s[4] == "ABSEND"}
+    dropped = [s for s in sites if s[4] == "ABS" and (s[0], s[1]) in strong]
+    sites = [s for s in sites if not (s[4] == "ABS" and (s[0], s[1]) in strong)]
+    for s_ in dropped:
+        report[s_[3]] = [r for r in report[s_[3]] if r[0] != s_[0]]
+
     lines = []
     for g in list(T1_GROUPS) + list(T3_ARRAYS):
         c = collections.Counter(k.split("+")[0] for _, k, _, _ in report[g])
@@ -317,11 +373,12 @@ def emit(sites):
     targets = []
     for g, spec in T1_GROUPS.items():
         for name, base, stride in spec["arrays"]:
-            targets.append((name, "T1", g, base, stride, 0, 0, spec.get("count", OLD_COUNT)))
+            targets.append((name, "T1", g, base, stride, 0, 0, spec.get("count", OLD_COUNT),
+                            spec.get("growth", "players")))
     t3_instances = {}
     for aname, spec in T3_ARRAYS.items():
         targets.append((aname, "T3", aname, spec["instances"][0], spec["stride"], spec["rel_off"],
-                        len(spec["instances"]), spec.get("count", OLD_COUNT)))
+                        len(spec["instances"]), spec.get("count", OLD_COUNT), spec.get("growth", "players")))
         t3_instances[aname] = spec["instances"]
     hdr = os.path.join(ROOT, "t4m", "t4m", "ZX_RelocTable.h")
     with open(hdr, "w") as f:
@@ -330,16 +387,18 @@ def emit(sites):
         f.write("\tenum RelocTarget\n\t{\n" + "".join("\t\tRT_%s,\n" % t[0] for t in targets) + "\t\tRT_COUNT\n\t};\n\n")
         f.write("\tenum RelocTargetType { T1_ARRAY, T3_ANCHORED };\n")
         f.write("\t// T3: base = first instance's array start, arrayOff = offset in parent, size = number of instances\n")
-        f.write("\t// oldCount: element count in the stock exe; new count = oldCount + (capacity - 4)\n")
-        f.write("\tstruct RelocTargetDef { const char* name; RelocTargetType type; const char* group; unsigned int base; unsigned int stride; unsigned int arrayOff; unsigned int size; unsigned int oldCount; };\n")
+        f.write("\t// oldCount: element count in the stock exe; the new count depends on growth (ZX_Reloc.cpp NewCount)\n")
+        f.write("\tenum RelocGrowth { GROW_PLAYERS, GROW_ACTORS, GROW_SENTIENTS };\n")
+        f.write("\tstruct RelocTargetDef { const char* name; RelocTargetType type; const char* group; unsigned int base; unsigned int stride; unsigned int arrayOff; unsigned int size; unsigned int oldCount; RelocGrowth growth; };\n")
         f.write("\tstatic const RelocTargetDef relocTargets[RT_COUNT] =\n\t{\n")
         tt = {"T1": "T1_ARRAY", "T3": "T3_ANCHORED"}
-        for name, typ, g, base, stride, aoff, size, cnt in targets:
-            f.write('\t\t{ "%s", %s, "%s", 0x%08X, 0x%X, 0x%X, 0x%X, %d },\n' % (name, tt[typ], g, base, stride, aoff, size, cnt))
+        gr = {"players": "GROW_PLAYERS", "actors": "GROW_ACTORS", "sentients": "GROW_SENTIENTS"}
+        for name, typ, g, base, stride, aoff, size, cnt, grow in targets:
+            f.write('\t\t{ "%s", %s, "%s", 0x%08X, 0x%X, 0x%X, 0x%X, %d, %s },\n' % (name, tt[typ], g, base, stride, aoff, size, cnt, gr[grow]))
         f.write("\t};\n\n")
         f.write("\t// instance array starts of each T3 target, in RelocTarget order\n")
         f.write("\tstatic const unsigned int relocT3Instances[][32] =\n\t{\n")
-        for name, typ, g, base, stride, aoff, size, cnt in targets:
+        for name, typ, g, base, stride, aoff, size, cnt, grow in targets:
             if typ == "T3":
                 inst = t3_instances[name] + [0] * (32 - len(t3_instances[name]))
                 f.write("\t\t{ %s }, // %s\n" % (", ".join("0x%08X" % x for x in inst), name))

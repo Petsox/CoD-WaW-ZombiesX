@@ -9,7 +9,7 @@ ZombiesX raises the co-op player limit of WaW Nazi Zombies from 4 to 16 (configu
 Status: 16 players (host + LAN clients + test bots) on Nacht der Untoten and Verrückt. The in-game lobby still takes 4 players, so ZombiesX comes with its own launcher and lobby. See [RESEARCH.md](RESEARCH.md) for the notes and remaining work.
 
 ## Use
-Every player needs the same `d3d9.dll`, because client-side tables change too. `tools\package.ps1` builds `release\ZombiesX.zip`: copy `d3d9.dll`, `ZombiesX Launcher.exe` (+ `.config`) and the `zombiesx` folder into the game folder. The capacity is set by `[ZombiesX] MaxPlayers` in `d3d9.ini` (default 16) or `+set zx_maxplayers N`.
+Every player needs the same `d3d9.dll`, because client-side tables change too. `tools\package.ps1` builds `release\ZombiesX.zip`: copy `d3d9.dll`, `ZombiesX Launcher.exe` (+ `.config`) and the `zombiesx` folder into the game folder. The capacity is set by `[ZombiesX] MaxPlayers` in `d3d9.ini` (default 16) or `+set zx_maxplayers N`. The actor (AI) capacity: `[ZombiesX] MaxActors` (default 64, up to 256) or `+set zx_maxactors N`.
 
 ## Launcher
 Starting the game opens **ZombiesX Launcher** (the DLL starts it and closes the game, unless the game was started with `zx_launched`, `zx_autostart` or `zx_nolauncher`). It is WPF on .NET Framework 4.8, which Windows 10/11 already have, and comes in English or Czech (asked on the first start).
@@ -29,7 +29,7 @@ Set on the host's command line, e.g. `+set zx_zombie_health 300`. Only the host 
 | `zx_player_health` | player health, %, Juggernog included | 10–1000 (100) |
 | `zx_zombies_base` | zombies per round for the first player | 0–1000 (24) |
 | `zx_zombies_per_player` | zombies per round for each further player | 0–128 (6) |
-| `zx_zombies_alive` | zombies alive at once (engine limit 32 for now) | 1–32 (32) |
+| `zx_zombies_alive` | zombies alive at once (unset: the stock 24; the game's script memory runs out at ~90) | 1–64 in the launcher, up to the engine's actor capacity |
 | `zx_zombie_speed` | 0 stock (faster each round), 1 walk, 2 run, 3 sprint | 0–3 (0) |
 | `zx_zombie_speed_scale` | how fast the stock speed rises, % | 0–500 (100) |
 | `zx_zombie_animrate` | movement animation speed, % | 25–300 (100) |

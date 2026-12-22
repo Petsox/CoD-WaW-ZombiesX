@@ -49,7 +49,26 @@ zx_zombie_health( health )
 // the engine has 32 actor slots
 zx_zombies_alive_max()
 {
-	return zx_setting( "zx_zombies_alive", 32, 1, 32 );
+	// the engine holds zx_actorcap actors (ZombiesX DLL; 32 in the stock game), dogs included
+	cap = getdvarint( "zx_actorcap" );
+	if ( cap < 32 )
+		cap = 32;
+	return zx_setting( "zx_zombies_alive", 32, 1, cap );
+}
+
+// SetAILimit( n ) allows a spawn while at most n actors exist (n + 1 after it). Unset
+// zx_zombies_alive keeps the map's own limit.
+zx_ai_limit( stock )
+{
+	if ( GetDvar( "zx_zombies_alive" ) == "" )
+		return stock;
+	cap = getdvarint( "zx_actorcap" );
+	if ( cap < 32 )
+		cap = 32;
+	n = zx_zombies_alive_max();
+	if ( n > cap - 1 )
+		n = cap - 1;
+	return n;
 }
 
 zx_spawn_delay( delay )
@@ -111,6 +130,26 @@ zx_on_game_start()
 {
 	zx_apply_start_round();
 	level thread zx_player_health_watch();
+	if ( GetDvarInt( "zx_debug_zombies" ) )
+		level thread zx_debug_alive();
+}
+
+// test aid: logs how many AI are alive (the engine's actor limit)
+zx_debug_alive()
+{
+	most = 0;
+	for ( ;; )
+	{
+		// zx_debug_zombies 2: spawn even where a player sees the spawner or it's blocked (tests)
+		if ( GetDvarInt( "zx_debug_zombies" ) == 2 && IsDefined( level.enemy_spawns ) )
+			for ( i = 0; i < level.enemy_spawns.size; i++ )
+				level.enemy_spawns[i].script_forcespawn = true;
+		wait 1;
+		n = get_enemy_count();
+		if ( n > most )
+			most = n;
+		zx_log( "zx: alive " + n + " (most " + most + ", limit " + zx_zombies_alive_max() + ", engine " + GetDvarInt( "zx_actorcap" ) + "), to spawn " + level.zombie_total );
+	}
 }
 
 // Starting at round N sets up what

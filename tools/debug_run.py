@@ -3,7 +3,7 @@ violations (first chance) with registers, the faulting function and a heuristic 
 
 usage: python debug_run.py [--seconds 150] [--all] -- <game args>
   --all   report every access violation (default: stop after the first one in game code)
-  --watchptr ptr+off      watch [ptr]+off once the pointer at ptr is set (hex), e.g. a dvar's value
+  --watchptr ptr+off[,off..]  watch [ptr]+off (up to 4) once the pointer at ptr is set (hex), e.g. a dvar's value
   --watch addr[,addr..]   hardware write watchpoints (up to 4, hex, 4 bytes each); every write
                           is logged with eip and stack, execution continues
 """
@@ -83,6 +83,8 @@ class WOW64_CONTEXT(ctypes.Structure):
 
 DUMPS = []  # (lo, hi) memory ranges printed on an access violation (--dump lo-hi, hex)
 WATCH = []  # hardware write watchpoints (--watch)
+import collections
+RECENT = collections.deque(maxlen=60)  # last watch hits, printed with an access violation
 DUMPBIN = []  # (lo, hi, file) raw memory saved on an access violation (--dumpbin lo-hi file)
 
 
@@ -122,7 +124,7 @@ def main():
     if "--watchptr" in args:
         i = args.index("--watchptr")
         p, o = args[i + 1].split("+")
-        watchptr = (int(p, 16), int(o, 16))
+        watchptr = (int(p, 16), [int(x, 16) for x in o.split(",")][:4])
         del args[i:i + 2]
     if "--watch" in args:
         i = args.index("--watch")
@@ -209,8 +211,8 @@ def main():
             ptr = int.from_bytes(raw, "little") if len(raw) == 4 else 0
             if ptr and ptr != watched_ptr:
                 watched_ptr = ptr
-                WATCH[:] = [ptr + watchptr[1]]
-                print("watching %08X (pointer %08X)" % (WATCH[0], ptr))
+                WATCH[:] = [ptr + off for off in watchptr[1]]
+                print("watching %s (pointer %08X)" % (", ".join("%08X" % w for w in WATCH), ptr))
                 arm_all()
         if not k32.WaitForDebugEvent(ctypes.byref(ev), 200):
             continue
@@ -241,6 +243,10 @@ def main():
                         print("  dump %08X..%08X:" % (lo, hi))
                         for i in range(0, len(words), 8):
                             print("    %08X: %s" % (lo + i * 4, " ".join("%08X" % w for w in words[i:i + 8])))
+                    if RECENT:
+                        print("  last %d watch hits (oldest first):" % len(RECENT))
+                        for eip, esp, vals in RECENT:
+                            print("    %s by %08X %s; esp=%08X" % (vals, eip, name(eip), esp))
                     for lo, hi, path in DUMPBIN:
                         with open(path, "wb") as f:
                             f.write(read(lo, hi - lo))
@@ -259,7 +265,9 @@ def main():
                 k32.Wow64SetThreadContext(h, ctypes.byref(ctx))
                 k32.CloseHandle(h)
                 watch_hits += 1
-                if watch_hits <= 400:
+                which = [WATCH[n] for n in range(len(WATCH)) if dr6 & (1 << n)]
+                RECENT.append((ctx.Eip, ctx.Esp, " ".join("%08X=%s" % (a, read(a, 4)[::-1].hex()) for a in which)))
+                if watch_hits <= 20:
                     which = [WATCH[n] for n in range(len(WATCH)) if dr6 & (1 << n)]
                     vals = " ".join("%08X=%s" % (a, read(a, 4)[::-1].hex()) for a in which)
                     print("WATCH %s by %08X %s; esp=%08X stack: %s" % (vals, ctx.Eip, name(ctx.Eip), ctx.Esp,

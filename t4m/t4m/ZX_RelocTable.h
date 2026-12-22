@@ -24,6 +24,9 @@ namespace zx
 		RT_g_pmCtx,
 		RT_g_weaponsUsedBits,
 		RT_g_sentients,
+		RT_g_sentientHandleHeads,
+		RT_g_actorAnimTrees,
+		RT_g_actorPairs,
 		RT_g_clients,
 		RT_cg_overheadTime,
 		RT_cg_overheadFade,
@@ -31,43 +34,53 @@ namespace zx
 		RT_bgs_clientInfo,
 		RT_snap_parseClients,
 		RT_cg_scores,
+		RT_bgs_actorInfo,
+		RT_snap_actors,
+		RT_actor_sentientShorts,
 		RT_actor_sentientInfo,
 		RT_COUNT
 	};
 
 	enum RelocTargetType { T1_ARRAY, T3_ANCHORED };
 	// T3: base = first instance's array start, arrayOff = offset in parent, size = number of instances
-	// oldCount: element count in the stock exe; new count = oldCount + (capacity - 4)
-	struct RelocTargetDef { const char* name; RelocTargetType type; const char* group; unsigned int base; unsigned int stride; unsigned int arrayOff; unsigned int size; unsigned int oldCount; };
+	// oldCount: element count in the stock exe; the new count depends on growth (ZX_Reloc.cpp NewCount)
+	enum RelocGrowth { GROW_PLAYERS, GROW_ACTORS, GROW_SENTIENTS };
+	struct RelocTargetDef { const char* name; RelocTargetType type; const char* group; unsigned int base; unsigned int stride; unsigned int arrayOff; unsigned int size; unsigned int oldCount; RelocGrowth growth; };
 	static const RelocTargetDef relocTargets[RT_COUNT] =
 	{
-		{ "svs_clients", T1_ARRAY, "clients", 0x02547090, 0x58D30, 0x0, 0x0, 4 },
-		{ "svs_nextSnapshotEntities", T1_ARRAY, "snapshots", 0x026AA55C, 0x4, 0x0, 0x0, 4 },
-		{ "svs_nextSnapshotClients", T1_ARRAY, "snapshots", 0x026AA56C, 0x4, 0x0, 0x0, 4 },
-		{ "svs_nextSnapshotActors", T1_ARRAY, "snapshots", 0x026AA57C, 0x4, 0x0, 0x0, 4 },
-		{ "svs_snapshotEntities", T1_ARRAY, "snapshots", 0x026AA58C, 0x16F800, 0x0, 0x0, 4 },
-		{ "svs_snapshotClients", T1_ARRAY, "snapshots", 0x02C6858C, 0x2500, 0x0, 0x0, 4 },
-		{ "svs_snapshotActors", T1_ARRAY, "snapshots", 0x02C7198C, 0xF000, 0x0, 0x0, 4 },
-		{ "svs_nextSnapshotAnimCmds", T1_ARRAY, "animcmds", 0x02CECDE8, 0x4, 0x0, 0x0, 4 },
-		{ "svs_snapshotAnimCmds", T1_ARRAY, "animcmds", 0x02CECDF8, 0xB0000, 0x0, 0x0, 4 },
-		{ "svs_playerDeaths", T1_ARRAY, "deaths_score", 0x02FAD48C, 0x4, 0x0, 0x0, 4 },
-		{ "svs_playerScore", T1_ARRAY, "deaths_score", 0x02FAD49C, 0x4, 0x0, 0x0, 4 },
-		{ "hdr_nextSnapshotEntities", T1_ARRAY, "hdr_snap", 0x0300DC20, 0x4, 0x0, 0x0, 4 },
-		{ "hdr_snapshotEntities", T1_ARRAY, "hdr_snap", 0x0300DC30, 0x4, 0x0, 0x0, 4 },
-		{ "hdr_snapshotClients", T1_ARRAY, "hdr_snap", 0x0300DC40, 0x4, 0x0, 0x0, 4 },
-		{ "hdr_snapshotActors", T1_ARRAY, "hdr_snap", 0x0300DC50, 0x4, 0x0, 0x0, 4 },
-		{ "hdr_snapshotAnimCmds", T1_ARRAY, "hdr_anim", 0x0300DC88, 0x4, 0x0, 0x0, 4 },
-		{ "g_pmCtx", T1_ARRAY, "pm_ctx", 0x046E5DD0, 0x808, 0x0, 0x0, 4 },
-		{ "g_weaponsUsedBits", T1_ARRAY, "weapon_bits", 0x008F6D78, 0x10, 0x0, 0x0, 4 },
-		{ "g_sentients", T1_ARRAY, "sentients", 0x018E73C0, 0x88, 0x0, 0x0, 36 },
-		{ "g_clients", T1_ARRAY, "g_clients", 0x018ED068, 0x2348, 0x0, 0x0, 4 },
-		{ "cg_overheadTime", T1_ARRAY, "ovh_time", 0x00928610, 0x4, 0x0, 0x0, 4 },
-		{ "cg_overheadFade", T1_ARRAY, "ovh_fade", 0x00928620, 0x10, 0x0, 0x0, 4 },
-		{ "cg_overheadNames", T1_ARRAY, "ovh_names", 0x00928660, 0x68, 0x0, 0x0, 4 },
-		{ "bgs_clientInfo", T3_ANCHORED, "bgs_clientInfo", 0x018DD258, 0x594, 0x87A28, 0x2, 4 },
-		{ "snap_parseClients", T3_ANCHORED, "snap_parseClients", 0x034C77B0, 0x94, 0x544CC, 0x2, 4 },
-		{ "cg_scores", T3_ANCHORED, "cg_scores", 0x0352B408, 0x34, 0xB8150, 0x1, 4 },
-		{ "actor_sentientInfo", T3_ANCHORED, "actor_sentientInfo", 0x046E9880, 0x28, 0x1A88, 0x20, 36 },
+		{ "svs_clients", T1_ARRAY, "clients", 0x02547090, 0x58D30, 0x0, 0x0, 4, GROW_PLAYERS },
+		{ "svs_nextSnapshotEntities", T1_ARRAY, "snapshots", 0x026AA55C, 0x4, 0x0, 0x0, 4, GROW_PLAYERS },
+		{ "svs_nextSnapshotClients", T1_ARRAY, "snapshots", 0x026AA56C, 0x4, 0x0, 0x0, 4, GROW_PLAYERS },
+		{ "svs_nextSnapshotActors", T1_ARRAY, "snapshots", 0x026AA57C, 0x4, 0x0, 0x0, 4, GROW_PLAYERS },
+		{ "svs_snapshotEntities", T1_ARRAY, "snapshots", 0x026AA58C, 0x16F800, 0x0, 0x0, 4, GROW_PLAYERS },
+		{ "svs_snapshotClients", T1_ARRAY, "snapshots", 0x02C6858C, 0x2500, 0x0, 0x0, 4, GROW_PLAYERS },
+		{ "svs_snapshotActors", T1_ARRAY, "snapshots", 0x02C7198C, 0xF000, 0x0, 0x0, 4, GROW_PLAYERS },
+		{ "svs_nextSnapshotAnimCmds", T1_ARRAY, "animcmds", 0x02CECDE8, 0x4, 0x0, 0x0, 4, GROW_PLAYERS },
+		{ "svs_snapshotAnimCmds", T1_ARRAY, "animcmds", 0x02CECDF8, 0xB0000, 0x0, 0x0, 4, GROW_PLAYERS },
+		{ "svs_playerDeaths", T1_ARRAY, "deaths_score", 0x02FAD48C, 0x4, 0x0, 0x0, 4, GROW_PLAYERS },
+		{ "svs_playerScore", T1_ARRAY, "deaths_score", 0x02FAD49C, 0x4, 0x0, 0x0, 4, GROW_PLAYERS },
+		{ "hdr_nextSnapshotEntities", T1_ARRAY, "hdr_snap", 0x0300DC20, 0x4, 0x0, 0x0, 4, GROW_PLAYERS },
+		{ "hdr_snapshotEntities", T1_ARRAY, "hdr_snap", 0x0300DC30, 0x4, 0x0, 0x0, 4, GROW_PLAYERS },
+		{ "hdr_snapshotClients", T1_ARRAY, "hdr_snap", 0x0300DC40, 0x4, 0x0, 0x0, 4, GROW_PLAYERS },
+		{ "hdr_snapshotActors", T1_ARRAY, "hdr_snap", 0x0300DC50, 0x4, 0x0, 0x0, 4, GROW_PLAYERS },
+		{ "hdr_snapshotAnimCmds", T1_ARRAY, "hdr_anim", 0x0300DC88, 0x4, 0x0, 0x0, 4, GROW_PLAYERS },
+		{ "g_pmCtx", T1_ARRAY, "pm_ctx", 0x046E5DD0, 0x808, 0x0, 0x0, 4, GROW_PLAYERS },
+		{ "g_weaponsUsedBits", T1_ARRAY, "weapon_bits", 0x008F6D78, 0x10, 0x0, 0x0, 4, GROW_PLAYERS },
+		{ "g_sentients", T1_ARRAY, "sentients", 0x018E73C0, 0x88, 0x0, 0x0, 36, GROW_SENTIENTS },
+		{ "g_sentientHandleHeads", T1_ARRAY, "sentient_heads", 0x01734200, 0x2, 0x0, 0x0, 36, GROW_SENTIENTS },
+		{ "g_actorAnimTrees", T1_ARRAY, "actor_trees", 0x0190B5C4, 0x4, 0x0, 0x0, 32, GROW_ACTORS },
+		{ "g_actorPairs", T1_ARRAY, "actor_pairs", 0x01732100, 0x8, 0x0, 0x0, 32, GROW_ACTORS },
+		{ "g_clients", T1_ARRAY, "g_clients", 0x018ED068, 0x2348, 0x0, 0x0, 4, GROW_PLAYERS },
+		{ "cg_overheadTime", T1_ARRAY, "ovh_time", 0x00928610, 0x4, 0x0, 0x0, 4, GROW_PLAYERS },
+		{ "cg_overheadFade", T1_ARRAY, "ovh_fade", 0x00928620, 0x10, 0x0, 0x0, 4, GROW_PLAYERS },
+		{ "cg_overheadNames", T1_ARRAY, "ovh_names", 0x00928660, 0x68, 0x0, 0x0, 4, GROW_PLAYERS },
+		{ "bgs_clientInfo", T3_ANCHORED, "bgs_clientInfo", 0x018DD258, 0x594, 0x87A28, 0x2, 4, GROW_PLAYERS },
+		{ "snap_parseClients", T3_ANCHORED, "snap_parseClients", 0x034C77B0, 0x94, 0x544CC, 0x2, 4, GROW_PLAYERS },
+		{ "cg_scores", T3_ANCHORED, "cg_scores", 0x0352B408, 0x34, 0xB8150, 0x1, 4, GROW_PLAYERS },
+		{ "bgs_actorInfo", T3_ANCHORED, "bgs_actorInfo", 0x018DE8A8, 0x458, 0x89078, 0x2, 32, GROW_ACTORS },
+		{ "snap_actors", T3_ANCHORED, "snap_actors", 0x034C7A00, 0x78, 0x5471C, 0x2, 32, GROW_ACTORS },
+		{ "actor_sentientShorts", T3_ANCHORED, "actor_sentientShorts", 0x046EAF68, 0x2, 0x3170, 0x20, 36, GROW_SENTIENTS },
+		{ "actor_sentientInfo", T3_ANCHORED, "actor_sentientInfo", 0x046E9880, 0x28, 0x1A88, 0x20, 36, GROW_SENTIENTS },
 	};
 
 	// instance array starts of each T3 target, in RelocTarget order
@@ -76,6 +89,9 @@ namespace zx
 		{ 0x018DD258, 0x035B7E48, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000 }, // bgs_clientInfo
 		{ 0x034C77B0, 0x0351CDD0, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000 }, // snap_parseClients
 		{ 0x0352B408, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000 }, // cg_scores
+		{ 0x018DE8A8, 0x035B9498, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000 }, // bgs_actorInfo
+		{ 0x034C7A00, 0x0351D020, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000 }, // snap_actors
+		{ 0x046EAF68, 0x046EE120, 0x046F12D8, 0x046F4490, 0x046F7648, 0x046FA800, 0x046FD9B8, 0x04700B70, 0x04703D28, 0x04706EE0, 0x0470A098, 0x0470D250, 0x04710408, 0x047135C0, 0x04716778, 0x04719930, 0x0471CAE8, 0x0471FCA0, 0x04722E58, 0x04726010, 0x047291C8, 0x0472C380, 0x0472F538, 0x047326F0, 0x047358A8, 0x04738A60, 0x0473BC18, 0x0473EDD0, 0x04741F88, 0x04745140, 0x047482F8, 0x0474B4B0 }, // actor_sentientShorts
 		{ 0x046E9880, 0x046ECA38, 0x046EFBF0, 0x046F2DA8, 0x046F5F60, 0x046F9118, 0x046FC2D0, 0x046FF488, 0x04702640, 0x047057F8, 0x047089B0, 0x0470BB68, 0x0470ED20, 0x04711ED8, 0x04715090, 0x04718248, 0x0471B400, 0x0471E5B8, 0x04721770, 0x04724928, 0x04727AE0, 0x0472AC98, 0x0472DE50, 0x04731008, 0x047341C0, 0x04737378, 0x0473A530, 0x0473D6E8, 0x047408A0, 0x04743A58, 0x04746C10, 0x04749DC8 }, // actor_sentientInfo
 	};
 
@@ -87,6 +103,7 @@ namespace zx
 		{ 0x00403B36, 3, RT_bgs_clientInfo, RK_REL, 0x00144B90, 0xBD168 }, // cmp dword ptr [ecx + edi + 0x144b90], 0
 		{ 0x00403B3E, 3, RT_bgs_clientInfo, RK_REL, 0x00144B90, 0xBD168 }, // lea ecx, [ecx + edi + 0x144b90]
 		{ 0x00403B45, 3, RT_bgs_clientInfo, RK_REL, 0x00144B90, 0xBD168 }, // lea edx, [edx + edi + 0x144b90]
+		{ 0x00403B77, 3, RT_bgs_actorInfo, RK_REL, 0x00146210, 0xBD198 }, // cmp dword ptr [ecx + edi + 0x146210], 1
 		{ 0x00406D1A, 3, RT_bgs_clientInfo, RK_REL, 0x00087A28, 0x0 }, // lea ebp, [ecx + eax + 0x87a28]
 		{ 0x00407116, 3, RT_bgs_clientInfo, RK_REL, 0x00087EA8, 0x480 }, // lea edx, [eax + esi*8 + 0x87ea8]
 		{ 0x00407127, 3, RT_bgs_clientInfo, RK_REL, 0x00087EAC, 0x484 }, // mov dword ptr [eax + edi + 0x87eac], 0
@@ -149,8 +166,20 @@ namespace zx
 		{ 0x0041F3D4, 2, RT_bgs_clientInfo, RK_REL, 0x00087EB0, 0x488 }, // mov dword ptr [eax + 0x87eb0], edx
 		{ 0x0041F3DA, 2, RT_bgs_clientInfo, RK_REL, 0x00087EB4, 0x48C }, // mov dword ptr [eax + 0x87eb4], edx
 		{ 0x0041F3E5, 3, RT_bgs_clientInfo, RK_REL, 0x00087EB0, 0x488 }, // lea eax, [eax + edx*4 + 0x87eb0]
+		{ 0x0042A318, 3, RT_bgs_actorInfo, RK_REL, 0x00089078, 0x0 }, // lea eax, [eax + ecx + 0x89078]
+		{ 0x0042A320, 1, RT_bgs_actorInfo, RK_ABS, 0x035B9498, 0x1000000 }, // add eax, 0x35b9498
+		{ 0x0042A397, 2, RT_bgs_actorInfo, RK_ABS, 0x035B9874, 0x10003DC }, // mov eax, dword ptr [edx + 0x35b9874]
+		{ 0x0042A3BF, 2, RT_bgs_actorInfo, RK_ABS, 0x035B9874, 0x10003DC }, // mov dword ptr [edx + 0x35b9874], esi
+		{ 0x0042A428, 2, RT_bgs_actorInfo, RK_ABS, 0x035B9874, 0x10003DC }, // mov eax, dword ptr [eax + 0x35b9874]
+		{ 0x0042A492, 3, RT_bgs_actorInfo, RK_REL, 0x001465BC, 0xBD544 }, // mov esi, dword ptr [eax + ecx + 0x1465bc]
+		{ 0x0042A5BC, 2, RT_bgs_actorInfo, RK_ABS, 0x035B9874, 0x10003DC }, // mov dword ptr [edx + 0x35b9874], ebp
+		{ 0x0042A60A, 2, RT_bgs_actorInfo, RK_ABS, 0x035B9498, 0x1000000 }, // add ebx, 0x35b9498
+		{ 0x0042A81D, 2, RT_bgs_actorInfo, RK_ABS, 0x035B9498, 0x1000000 }, // add ebp, 0x35b9498
+		{ 0x0042B0EC, 2, RT_bgs_actorInfo, RK_ABS, 0x035B94C8, 0x1000030 }, // cmp dword ptr [eax + 0x35b94c8], 1
+		{ 0x00434AA5, 2, RT_bgs_actorInfo, RK_ABS, 0x035B94C8, 0x1000030 }, // mov ecx, dword ptr [eax + 0x35b94c8]
 		{ 0x00434AD2, 1, RT_bgs_clientInfo, RK_ABS, 0x035B7E48, 0x1000000 }, // add eax, 0x35b7e48
 		{ 0x00434AD7, 2, RT_bgs_clientInfo, RK_ABS, 0x035B7E48, 0x1000000 }, // add ecx, 0x35b7e48
+		{ 0x00434B79, 2, RT_bgs_actorInfo, RK_ABS, 0x035B94C8, 0x1000030 }, // mov esi, dword ptr [ecx + 0x35b94c8]
 		{ 0x00434BA8, 2, RT_bgs_clientInfo, RK_ABS, 0x035B7E48, 0x1000000 }, // add ecx, 0x35b7e48
 		{ 0x00434BAE, 2, RT_bgs_clientInfo, RK_ABS, 0x035B7E48, 0x1000000 }, // add esi, 0x35b7e48
 		{ 0x0043A56D, 1, RT_bgs_clientInfo, RK_ABS, 0x035B82BC, 0x1000474 }, // mov ebx, 0x35b82bc
@@ -161,6 +190,8 @@ namespace zx
 		{ 0x0043B342, 3, RT_snap_parseClients, RK_REL, 0x000544D0, 0x4 }, // mov edx, dword ptr [edx + ecx + 0x544d0]
 		{ 0x0043B351, 3, RT_snap_parseClients, RK_REL, 0x000544D0, 0x4 }, // cmp edx, dword ptr [eax + ecx + 0x544d0]
 		{ 0x0043B35A, 3, RT_snap_parseClients, RK_REL, 0x000544D0, 0x4 }, // cmp dword ptr [ecx + eax + 0x544d0], 0
+		{ 0x0043B993, 2, RT_bgs_actorInfo, RK_ABS, 0x035B94C8, 0x1000030 }, // cmp dword ptr [ecx + 0x35b94c8], 1
+		{ 0x0043B99A, 2, RT_bgs_actorInfo, RK_ABS, 0x035B98D8, 0x1000440 }, // mov edx, dword ptr [ecx + 0x35b98d8]
 		{ 0x0043BB80, 2, RT_cg_overheadNames, RK_ELEM, 0x00928660, 0x0 }, // add esi, 0x928660
 		{ 0x0043BD99, 2, RT_cg_overheadNames, RK_ELEM, 0x00928660, 0x0 }, // add esi, 0x928660
 		{ 0x0043C1DD, 2, RT_bgs_clientInfo, RK_ABS, 0x035B7E7C, 0x1000034 }, // mov esi, dword ptr [ebx + 0x35b7e7c]
@@ -254,16 +285,48 @@ namespace zx
 		{ 0x004B46BE, 3, RT_actor_sentientInfo, RK_REL, 0x00001AA8, 0x20 }, // fstp dword ptr [eax + edx + 0x1aa8]
 		{ 0x004B46C5, 3, RT_actor_sentientInfo, RK_REL, 0x00001AAC, 0x24 }, // mov ecx, dword ptr [eax + esi + 0x1aac]
 		{ 0x004B46CC, 3, RT_actor_sentientInfo, RK_REL, 0x00001AAC, 0x24 }, // mov dword ptr [eax + edx + 0x1aac], ecx
+		{ 0x004B52EF, 1, RT_g_actorPairs, RK_ELEM, 0x01732104, 0x4 }, // mov eax, 0x1732104
+		{ 0x004B5308, 1, RT_g_actorPairs, RK_END, 0x01732204, 0x4 }, // cmp eax, 0x1732204
+		{ 0x004B5329, 3, RT_g_actorAnimTrees, RK_ELEM, 0x0190B5C4, 0x0 }, // mov eax, dword ptr [eax*4 + 0x190b5c4]
+		{ 0x004B54B4, 2, RT_bgs_actorInfo, RK_ABS, 0x018DE8A8, 0x0 }, // add esi, 0x18de8a8
 		{ 0x004B5719, 3, RT_actor_sentientInfo, RK_REL, 0x00001A88, 0x0 }, // lea eax, [esi + eax*8 + 0x1a88]
 		{ 0x004B5B72, 2, RT_g_sentients, RK_ELEM, 0x018E7338, 0xFFFFFF78 }, // lea esi, [esi + 0x18e7338]
+		{ 0x004B6162, 2, RT_bgs_actorInfo, RK_ABS, 0x018DE8A8, 0x0 }, // add esi, 0x18de8a8
 		{ 0x004B6A69, 3, RT_actor_sentientInfo, RK_REL, 0x00001A94, 0xC }, // mov dword ptr [ebx + eax*8 + 0x1a94], ecx
 		{ 0x004B70F4, 3, RT_actor_sentientInfo, RK_REL, 0x00001A88, 0x0 }, // cmp byte ptr [ebx + eax*8 + 0x1a88], 0
 		{ 0x004B70FC, 3, RT_actor_sentientInfo, RK_REL, 0x00001A88, 0x0 }, // lea eax, [ebx + eax*8 + 0x1a88]
+		{ 0x004BA087, 3, RT_g_actorAnimTrees, RK_ELEM, 0x0190B5C4, 0x0 }, // mov ebp, dword ptr [eax*4 + 0x190b5c4]
 		{ 0x004BB74F, 2, RT_g_sentients, RK_ELEM, 0x018E7338, 0xFFFFFF78 }, // mov eax, dword ptr [eax + 0x18e7338]
 		{ 0x004BB83D, 3, RT_actor_sentientInfo, RK_REL, 0x00001A98, 0x10 }, // sub eax, dword ptr [ecx + edx*8 + 0x1a98]
 		{ 0x004BE64F, 3, RT_actor_sentientInfo, RK_REL, 0x00001AA0, 0x18 }, // lea eax, [ecx + eax*8 + 0x1aa0]
+		{ 0x004C3C64, 3, RT_g_actorAnimTrees, RK_ELEM, 0x0190B5C4, 0x0 }, // mov eax, dword ptr [ebp*4 + 0x190b5c4]
+		{ 0x004C3C78, 3, RT_g_actorAnimTrees, RK_ELEM, 0x0190B5C4, 0x0 }, // mov dword ptr [ebp*4 + 0x190b5c4], ecx
 		{ 0x004C426F, 3, RT_actor_sentientInfo, RK_REL, 0x00001A98, 0x10 }, // cmp dword ptr [edi + ecx*8 + 0x1a98], 0
 		{ 0x004C4277, 3, RT_actor_sentientInfo, RK_REL, 0x00001A88, 0x0 }, // lea ebp, [edi + ecx*8 + 0x1a88]
+		{ 0x004C6CB0, 3, RT_g_actorPairs, RK_ELEM, 0x01732100, 0x0 }, // cmp dword ptr [edx*8 + 0x1732100], esi
+		{ 0x004C6CE2, 3, RT_g_actorPairs, RK_ELEM, 0x01732104, 0x4 }, // lea eax, [edx*8 + 0x1732104]
+		{ 0x004C6D06, 2, RT_g_actorPairs, RK_ELEM, 0x01732100, 0x0 }, // mov dword ptr [edx + 0x1732100], esi
+		{ 0x004C6D11, 3, RT_g_actorPairs, RK_ELEM, 0x01732104, 0x4 }, // lea edx, [edx + esi*4 + 0x1732104]
+		{ 0x004C6D45, 3, RT_g_actorPairs, RK_ELEM, 0x01732100, 0x0 }, // cmp dword ptr [edx*8 + 0x1732100], edi
+		{ 0x004C6D5D, 3, RT_g_actorPairs, RK_ELEM, 0x01732104, 0x4 }, // lea edi, [edx*8 + 0x1732104]
+		{ 0x004C6D8D, 3, RT_g_actorPairs, RK_ELEM, 0x01732100, 0x0 }, // mov ecx, dword ptr [esi*8 + 0x1732100]
+		{ 0x004C6D94, 3, RT_g_actorPairs, RK_ELEM, 0x01732100, 0x0 }, // mov dword ptr [edx*8 + 0x1732100], ecx
+		{ 0x004C6D9B, 3, RT_g_actorPairs, RK_ELEM, 0x01732104, 0x4 }, // mov edx, dword ptr [esi*8 + 0x1732104]
+		{ 0x004C6DA6, 3, RT_g_actorPairs, RK_ELEM, 0x01732100, 0x0 }, // mov dword ptr [eax*8 + 0x1732100], 0x3ff
+		{ 0x004C6DB1, 3, RT_g_actorPairs, RK_ELEM, 0x01732104, 0x4 }, // mov dword ptr [eax*8 + 0x1732104], 0
+		{ 0x004C6DD0, 3, RT_g_actorPairs, RK_ELEM, 0x01732100, 0x0 }, // cmp dword ptr [eax*8 + 0x1732100], edx
+		{ 0x004C6DEE, 3, RT_g_actorPairs, RK_ELEM, 0x01732100, 0x0 }, // mov edx, dword ptr [ecx*8 + 0x1732100]
+		{ 0x004C6DF5, 3, RT_g_actorPairs, RK_ELEM, 0x01732100, 0x0 }, // mov dword ptr [eax*8 + 0x1732100], edx
+		{ 0x004C6DFC, 3, RT_g_actorPairs, RK_ELEM, 0x01732104, 0x4 }, // mov edx, dword ptr [ecx*8 + 0x1732104]
+		{ 0x004C6E03, 3, RT_g_actorPairs, RK_ELEM, 0x01732104, 0x4 }, // mov dword ptr [eax*8 + 0x1732104], edx
+		{ 0x004C6E0C, 3, RT_g_actorPairs, RK_ELEM, 0x01732100, 0x0 }, // mov dword ptr [eax*8 + 0x1732100], 0x3ff
+		{ 0x004C6E17, 3, RT_g_actorPairs, RK_ELEM, 0x01732104, 0x4 }, // mov dword ptr [eax*8 + 0x1732104], 0
+		{ 0x004C6E57, 3, RT_g_actorPairs, RK_ELEM, 0x01732104, 0x4 }, // lea edx, [edx*4 + 0x1732104]
+		{ 0x004C6E64, 3, RT_g_actorPairs, RK_ELEM, 0x01732100, 0x0 }, // mov ecx, dword ptr [eax*8 + 0x1732100]
+		{ 0x004C7053, 3, RT_g_actorPairs, RK_ELEM, 0x01732100, 0x0 }, // mov edi, dword ptr [esi*8 + 0x1732100]
+		{ 0x004C7350, 3, RT_g_actorPairs, RK_ELEM, 0x01732100, 0x0 }, // mov edi, dword ptr [esi*8 + 0x1732100]
+		{ 0x004C75AA, 3, RT_g_actorPairs, RK_ELEM, 0x01732100, 0x0 }, // mov edi, dword ptr [ebx*8 + 0x1732100]
+		{ 0x004C7796, 3, RT_g_actorPairs, RK_ELEM, 0x01732100, 0x0 }, // mov edi, dword ptr [ebx*8 + 0x1732100]
 		{ 0x004C78B6, 3, RT_actor_sentientInfo, RK_REL, 0x00001A94, 0xC }, // mov dword ptr [edi + eax*8 + 0x1a94], ecx
 		{ 0x004C795D, 3, RT_actor_sentientInfo, RK_REL, 0x00001A94, 0xC }, // mov dword ptr [ebx + eax*8 + 0x1a94], ecx
 		{ 0x004C79D8, 3, RT_actor_sentientInfo, RK_REL, 0x00001A98, 0x10 }, // mov edx, dword ptr [edi + ecx*8 + 0x1a98]
@@ -273,11 +336,22 @@ namespace zx
 		{ 0x004C7C10, 3, RT_actor_sentientInfo, RK_REL, 0x00001A94, 0xC }, // mov dword ptr [esi + eax*8 + 0x1a94], ecx
 		{ 0x004C7E08, 3, RT_actor_sentientInfo, RK_REL, 0x00001A88, 0x0 }, // lea eax, [esi + edx*8 + 0x1a88]
 		{ 0x004C9AB0, 2, RT_g_sentients, RK_ELEM, 0x018E7338, 0xFFFFFF78 }, // mov ecx, dword ptr [eax + 0x18e7338]
+		{ 0x004CDCE8, 3, RT_g_actorAnimTrees, RK_ELEM, 0x0190B5C4, 0x0 }, // mov ebp, dword ptr [eax*4 + 0x190b5c4]
 		{ 0x004D5C6D, 3, RT_actor_sentientInfo, RK_REL, 0x00001A88, 0x0 }, // lea edi, [ebp + eax*8 + 0x1a88]
 		{ 0x004D5DBA, 3, RT_actor_sentientInfo, RK_REL, 0x00001A88, 0x0 }, // cmp byte ptr [esi + eax*8 + 0x1a88], 0
 		{ 0x004D5DC2, 3, RT_actor_sentientInfo, RK_REL, 0x00001A88, 0x0 }, // lea edi, [esi + eax*8 + 0x1a88]
+		{ 0x004D95F6, 3, RT_g_actorAnimTrees, RK_ELEM, 0x0190B5C4, 0x0 }, // mov edi, dword ptr [eax*4 + 0x190b5c4]
+		{ 0x004D97FC, 3, RT_g_actorAnimTrees, RK_ELEM, 0x0190B5C4, 0x0 }, // mov ebp, dword ptr [eax*4 + 0x190b5c4]
+		{ 0x004D9AA5, 3, RT_g_actorAnimTrees, RK_ELEM, 0x0190B5C4, 0x0 }, // mov ebx, dword ptr [ecx*4 + 0x190b5c4]
+		{ 0x004D9BC0, 3, RT_g_actorAnimTrees, RK_ELEM, 0x0190B5C4, 0x0 }, // mov ebx, dword ptr [eax*4 + 0x190b5c4]
+		{ 0x004D9D46, 3, RT_g_actorAnimTrees, RK_ELEM, 0x0190B5C4, 0x0 }, // mov esi, dword ptr [eax*4 + 0x190b5c4]
+		{ 0x004DCAC7, 3, RT_g_actorAnimTrees, RK_ELEM, 0x0190B5C4, 0x0 }, // mov ecx, dword ptr [eax*4 + 0x190b5c4]
+		{ 0x004DCBF8, 3, RT_g_actorAnimTrees, RK_ELEM, 0x0190B5C4, 0x0 }, // mov esi, dword ptr [eax*4 + 0x190b5c4]
+		{ 0x004DCE17, 3, RT_g_actorAnimTrees, RK_ELEM, 0x0190B5C4, 0x0 }, // mov esi, dword ptr [eax*4 + 0x190b5c4]
 		{ 0x004DE35C, 3, RT_actor_sentientInfo, RK_REL, 0x00001A98, 0x10 }, // mov dword ptr [edi + edx*8 + 0x1a98], ebx
 		{ 0x004DEC98, 2, RT_actor_sentientInfo, RK_REL, 0x00001A98, 0x10 }, // lea edi, [ebx + 0x1a98]
+		{ 0x004DEF6E, 4, RT_actor_sentientShorts, RK_REL, 0x00003170, 0x0 }, // movzx ecx, word ptr [ebp + eax*2 + 0x3170]
+		{ 0x004DF129, 4, RT_actor_sentientShorts, RK_REL, 0x00003170, 0x0 }, // mov word ptr [ebp + ecx*2 + 0x3170], dx
 		{ 0x004DF479, 3, RT_actor_sentientInfo, RK_REL, 0x00001A88, 0x0 }, // lea ecx, [ebp + eax*8 + 0x1a88]
 		{ 0x004DF5EA, 2, RT_g_sentients, RK_ELEM, 0x018E73C0, 0x0 }, // add edx, 0x18e73c0
 		{ 0x004DF7E5, 3, RT_actor_sentientInfo, RK_REL, 0x00001A88, 0x0 }, // lea ecx, [edi + ecx*8 + 0x1a88]
@@ -296,11 +370,14 @@ namespace zx
 		{ 0x004E3C41, 2, RT_g_sentients, RK_ELEM, 0x018E73C0, 0x0 }, // add ecx, 0x18e73c0
 		{ 0x004E3C63, 2, RT_g_sentients, RK_ELEM, 0x018E73C0, 0x0 }, // add edx, 0x18e73c0
 		{ 0x004E3D60, 3, RT_actor_sentientInfo, RK_REL, 0x00001A9C, 0x14 }, // mov dword ptr [ebx + edx*8 + 0x1a9c], ebp
+		{ 0x004E42C5, 3, RT_g_actorAnimTrees, RK_ELEM, 0x0190B5C4, 0x0 }, // mov eax, dword ptr [eax*4 + 0x190b5c4]
 		{ 0x004E5133, 3, RT_actor_sentientInfo, RK_REL, 0x00001A88, 0x0 }, // lea eax, [ebp + ecx*8 + 0x1a88]
 		{ 0x004E68F1, 3, RT_g_weaponsUsedBits, RK_ELEM, 0x008F6D78, 0x0 }, // or dword ptr [eax*4 + 0x8f6d78], edx
 		{ 0x004E6E4A, 2, RT_g_sentients, RK_ELEM, 0x018E7338, 0xFFFFFF78 }, // lea eax, [eax + 0x18e7338]
 		{ 0x004E6E58, 1, RT_g_sentients, RK_ELEM, 0x018E73C0, 0x0 }, // sub eax, 0x18e73c0
+		{ 0x004E6E70, 3, RT_g_sentientHandleHeads, RK_ELEM, 0x01734200, 0x0 }, // lea edx, [eax*2 + 0x1734200]
 		{ 0x004E6E93, 2, RT_g_sentients, RK_ELEM, 0x018E73C0, 0x0 }, // sub esi, 0x18e73c0
+		{ 0x004E6EAB, 3, RT_g_sentientHandleHeads, RK_ELEM, 0x01734200, 0x0 }, // lea edi, [esi*2 + 0x1734200]
 		{ 0x004E81BF, 2, RT_g_pmCtx, RK_ELEM, 0x046E5DD0, 0x0 }, // add ebx, 0x46e5dd0
 		{ 0x004E8371, 1, RT_svs_clients, RK_ELEM, 0x02547090, 0x0 }, // add eax, 0x2547090
 		{ 0x004E84CE, 2, RT_svs_clients, RK_ELEM, 0x02547090, 0x0 }, // lea ecx, [eax + 0x2547090]
@@ -317,9 +394,13 @@ namespace zx
 		{ 0x004F58C8, 3, RT_svs_playerDeaths, RK_ELEM, 0x02FAD48C, 0x0 }, // add dword ptr [eax*4 + 0x2fad48c], 1
 		{ 0x004F64DC, 3, RT_svs_playerScore, RK_ELEM, 0x02FAD49C, 0x0 }, // add dword ptr [eax*4 + 0x2fad49c], ecx
 		{ 0x004F6509, 3, RT_svs_playerScore, RK_ELEM, 0x02FAD49C, 0x0 }, // add dword ptr [eax*4 + 0x2fad49c], -1
+		{ 0x005019B6, 2, RT_g_actorAnimTrees, RK_ELEM, 0x0190B5C4, 0x0 }, // mov dword ptr [esi + 0x190b5c4], eax
 		{ 0x00501A46, 2, RT_bgs_clientInfo, RK_ABS, 0x018DD760, 0x508 }, // mov dword ptr [esi + 0x18dd760], eax
+		{ 0x00501AA0, 2, RT_g_actorAnimTrees, RK_ELEM, 0x0190B5C4, 0x0 }, // mov eax, dword ptr [esi + 0x190b5c4]
+		{ 0x00501AC0, 2, RT_g_actorAnimTrees, RK_ELEM, 0x0190B5C4, 0x0 }, // mov dword ptr [esi + 0x190b5c4], edi
 		{ 0x00501B33, 2, RT_bgs_clientInfo, RK_ABS, 0x018DD760, 0x508 }, // mov eax, dword ptr [esi + 0x18dd760]
 		{ 0x00501B53, 2, RT_bgs_clientInfo, RK_ABS, 0x018DD760, 0x508 }, // mov dword ptr [esi + 0x18dd760], edi
+		{ 0x0050206E, 1, RT_g_sentientHandleHeads, RK_ELEM, 0x01734200, 0x0 }, // push 0x1734200
 		{ 0x005024B6, 1, RT_g_clients, RK_ELEM, 0x018ED068, 0x0 }, // push 0x18ed068
 		{ 0x005024D3, 6, RT_g_clients, RK_ELEM, 0x018ED068, 0x0 }, // mov dword ptr [0x18f5d88], 0x18ed068
 		{ 0x005024DD, 6, RT_g_sentients, RK_ELEM, 0x018E73C0, 0x0 }, // mov dword ptr [0x18f5da0], 0x18e73c0
@@ -353,6 +434,7 @@ namespace zx
 		{ 0x00502810, 4, RT_g_pmCtx, RK_ELEM, 0x046E7758, 0x1988 }, // movss dword ptr [0x46e7758], xmm1
 		{ 0x0050E114, 2, RT_g_sentients, RK_ELEM, 0x018E7338, 0xFFFFFF78 }, // lea eax, [eax + 0x18e7338]
 		{ 0x0050E126, 1, RT_g_sentients, RK_ELEM, 0x018E73C0, 0x0 }, // sub eax, 0x18e73c0
+		{ 0x0050E13E, 3, RT_g_sentientHandleHeads, RK_ELEM, 0x01734200, 0x0 }, // lea edx, [eax*2 + 0x1734200]
 		{ 0x0050E68B, 2, RT_g_sentients, RK_ELEM, 0x018E7338, 0xFFFFFF78 }, // lea ecx, [ecx + 0x18e7338]
 		{ 0x0050F0A6, 2, RT_svs_clients, RK_ELEM, 0x025581AC, 0x1111C }, // mov byte ptr [eax + 0x25581ac], cl
 		{ 0x0050F0BE, 2, RT_svs_clients, RK_ELEM, 0x025581AD, 0x1111D }, // mov byte ptr [edx + 0x25581ad], al
@@ -360,11 +442,18 @@ namespace zx
 		{ 0x0050F16B, 2, RT_svs_clients, RK_ELEM, 0x02558198, 0x11108 }, // add esi, 0x2558198
 		{ 0x005110D4, 1, RT_bgs_clientInfo, RK_ABS, 0x018DD260, 0x8 }, // mov edi, 0x18dd260
 		{ 0x0051165D, 2, RT_bgs_clientInfo, RK_ABSEND, 0x018DE8B0, 0x8 }, // cmp edi, 0x18de8b0
+		{ 0x00511669, 1, RT_bgs_actorInfo, RK_ABS, 0x018DE8B0, 0x8 }, // mov edi, 0x18de8b0
+		{ 0x00511A0C, 2, RT_bgs_actorInfo, RK_ABSEND, 0x018E73B0, 0x8 }, // cmp edi, 0x18e73b0
 		{ 0x00511BBC, 1, RT_g_weaponsUsedBits, RK_ELEM, 0x008F6D78, 0x0 }, // push 0x8f6d78
+		{ 0x0051233C, 1, RT_g_actorPairs, RK_ELEM, 0x01732100, 0x0 }, // push 0x1732100
+		{ 0x00512354, 1, RT_g_actorPairs, RK_ELEM, 0x01732100, 0x0 }, // push 0x1732100
 		{ 0x00512E92, 1, RT_bgs_clientInfo, RK_ABS, 0x018DD260, 0x8 }, // mov ebx, 0x18dd260
 		{ 0x00513002, 2, RT_bgs_clientInfo, RK_ABSEND, 0x018DE8B0, 0x8 }, // cmp ebx, 0x18de8b0
+		{ 0x0051300E, 1, RT_bgs_actorInfo, RK_ABS, 0x018DE8B0, 0x8 }, // mov ebx, 0x18de8b0
+		{ 0x005130F8, 2, RT_bgs_actorInfo, RK_ABSEND, 0x018E73B0, 0x8 }, // cmp ebx, 0x18e73b0
 		{ 0x0051326D, 1, RT_svs_clients, RK_ELEM, 0x02558198, 0x11108 }, // mov ecx, 0x2558198
 		{ 0x00513325, 1, RT_g_weaponsUsedBits, RK_ELEM, 0x008F6D78, 0x0 }, // mov ecx, 0x8f6d78
+		{ 0x005138DE, 1, RT_g_actorPairs, RK_ELEM, 0x01732100, 0x0 }, // mov ecx, 0x1732100
 		{ 0x00513DA1, 2, RT_svs_clients, RK_ELEM, 0x02558198, 0x11108 }, // add esi, 0x2558198
 		{ 0x00518B88, 2, RT_svs_clients, RK_ELEM, 0x02547090, 0x0 }, // cmp dword ptr [0x2547090], ecx
 		{ 0x00518B91, 2, RT_svs_clients, RK_ELEM, 0x0259FDC0, 0x58D30 }, // cmp dword ptr [0x259fdc0], ecx
@@ -396,6 +485,7 @@ namespace zx
 		{ 0x00539E06, 3, RT_g_weaponsUsedBits, RK_ELEM, 0x008F6D78, 0x0 }, // or dword ptr [eax*4 + 0x8f6d78], edx
 		{ 0x00544A6B, 3, RT_g_weaponsUsedBits, RK_ELEM, 0x008F6D78, 0x0 }, // or dword ptr [eax*4 + 0x8f6d78], edx
 		{ 0x00546C5F, 2, RT_g_sentients, RK_ELEM, 0x018E7338, 0xFFFFFF78 }, // mov eax, dword ptr [ecx + 0x18e7338]
+		{ 0x0054ABFB, 3, RT_g_actorAnimTrees, RK_ELEM, 0x0190B5C4, 0x0 }, // mov eax, dword ptr [eax*4 + 0x190b5c4]
 		{ 0x0054AC0B, 2, RT_bgs_clientInfo, RK_ABS, 0x018DD760, 0x508 }, // mov eax, dword ptr [ecx + 0x18dd760]
 		{ 0x0054F1F1, 2, RT_svs_clients, RK_ELEM, 0x02547090, 0x0 }, // cmp dword ptr [0x2547090], esi
 		{ 0x0054F1FD, 2, RT_svs_clients, RK_ELEM, 0x025470B4, 0x24 }, // cmp dword ptr [0x25470b4], ecx
@@ -413,6 +503,7 @@ namespace zx
 		{ 0x0055D10A, 1, RT_g_sentients, RK_ELEM, 0x018E73C0, 0x0 }, // add eax, 0x18e73c0
 		{ 0x0055D182, 2, RT_g_sentients, RK_ELEM, 0x018E7338, 0xFFFFFF78 }, // lea eax, [eax + 0x18e7338]
 		{ 0x0055D18C, 1, RT_g_sentients, RK_ELEM, 0x018E73C0, 0x0 }, // sub eax, 0x18e73c0
+		{ 0x0055D1A9, 3, RT_g_sentientHandleHeads, RK_ELEM, 0x01734200, 0x0 }, // lea edx, [eax*2 + 0x1734200]
 		{ 0x0055D262, 2, RT_g_sentients, RK_ELEM, 0x018E7338, 0xFFFFFF78 }, // mov ecx, dword ptr [ecx + 0x18e7338]
 		{ 0x0055D286, 2, RT_g_sentients, RK_ELEM, 0x018E73C0, 0x0 }, // add ecx, 0x18e73c0
 		{ 0x0055D2A1, 2, RT_g_sentients, RK_ELEM, 0x018E7338, 0xFFFFFF78 }, // lea eax, [eax + 0x18e7338]
@@ -421,10 +512,13 @@ namespace zx
 		{ 0x0055D4B6, 2, RT_g_sentients, RK_ELEM, 0x018E7338, 0xFFFFFF78 }, // lea eax, [eax + 0x18e7338]
 		{ 0x0055D4D6, 2, RT_g_sentients, RK_ELEM, 0x018E7338, 0xFFFFFF78 }, // lea eax, [eax + 0x18e7338]
 		{ 0x0055D4E4, 1, RT_g_sentients, RK_ELEM, 0x018E73C0, 0x0 }, // sub eax, 0x18e73c0
+		{ 0x0055D4FC, 3, RT_g_sentientHandleHeads, RK_ELEM, 0x01734200, 0x0 }, // lea edx, [eax*2 + 0x1734200]
 		{ 0x0055D591, 2, RT_g_sentients, RK_ELEM, 0x018E7338, 0xFFFFFF78 }, // lea eax, [eax + 0x18e7338]
 		{ 0x0055D59F, 1, RT_g_sentients, RK_ELEM, 0x018E73C0, 0x0 }, // sub eax, 0x18e73c0
+		{ 0x0055D5BB, 3, RT_g_sentientHandleHeads, RK_ELEM, 0x01734200, 0x0 }, // lea edx, [eax*2 + 0x1734200]
 		{ 0x005629E7, 2, RT_g_sentients, RK_ELEM, 0x018E7338, 0xFFFFFF78 }, // lea ebx, [ebx + 0x18e7338]
 		{ 0x005660DB, 2, RT_g_sentients, RK_ELEM, 0x018E73C0, 0x0 }, // sub ecx, 0x18e73c0
+		{ 0x005660F5, 3, RT_g_sentientHandleHeads, RK_ELEM, 0x01734200, 0x0 }, // lea eax, [ecx*2 + 0x1734200]
 		{ 0x00566F5E, 3, RT_actor_sentientInfo, RK_REL, 0x00001A98, 0x10 }, // cmp dword ptr [ecx + eax*8 + 0x1a98], 0
 		{ 0x00567D33, 2, RT_bgs_clientInfo, RK_ABS, 0x018DD258, 0x0 }, // add ebx, 0x18dd258
 		{ 0x0056A302, 2, RT_g_sentients, RK_ELEM, 0x018E7338, 0xFFFFFF78 }, // lea edi, [edi + 0x18e7338]
@@ -450,6 +544,7 @@ namespace zx
 		{ 0x0056B4D1, 3, RT_actor_sentientInfo, RK_REL, 0x00001A88, 0x0 }, // lea ecx, [ebp + ecx*8 + 0x1a88]
 		{ 0x0056BD5F, 2, RT_g_sentients, RK_ELEM, 0x018E7338, 0xFFFFFF78 }, // lea eax, [eax + 0x18e7338]
 		{ 0x0056BD6D, 1, RT_g_sentients, RK_ELEM, 0x018E73C0, 0x0 }, // sub eax, 0x18e73c0
+		{ 0x0056BD85, 3, RT_g_sentientHandleHeads, RK_ELEM, 0x01734200, 0x0 }, // lea edx, [eax*2 + 0x1734200]
 		{ 0x005A938A, 1, RT_svs_clients, RK_ELEM, 0x02547090, 0x0 }, // add eax, 0x2547090
 		{ 0x005A9F45, 2, RT_svs_clients, RK_ELEM, 0x02599C84, 0x52BF4 }, // mov eax, dword ptr [eax + 0x2599c84]
 		{ 0x005A9F59, 1, RT_svs_clients, RK_ELEM, 0x025470B4, 0x24 }, // add eax, 0x25470b4
@@ -668,13 +763,21 @@ namespace zx
 		{ 0x0063A3E3, 2, RT_svs_clients, RK_END, 0x026FFA24, 0x554D4 }, // cmp edi, 0x26ffa24
 		{ 0x0063A672, 2, RT_snap_parseClients, RK_REL, 0x000544CC, 0x0 }, // lea edx, [esi + 0x544cc]
 		{ 0x0063A694, 3, RT_snap_parseClients, RK_REL, 0x000544CC, 0x0 }, // lea ecx, [edi + esi + 0x544cc]
+		{ 0x0063A70C, 2, RT_snap_actors, RK_REL, 0x0005471C, 0x0 }, // lea edx, [esi + 0x5471c]
+		{ 0x0063A738, 3, RT_snap_actors, RK_REL, 0x0005471C, 0x0 }, // lea eax, [edi + esi + 0x5471c]
 		{ 0x00655BB0, 1, RT_bgs_clientInfo, RK_ABS, 0x035B7E48, 0x1000000 }, // mov esi, 0x35b7e48
 		{ 0x00655C6A, 2, RT_bgs_clientInfo, RK_ABSEND, 0x035B9498, 0x1000000 }, // cmp esi, 0x35b9498
 		{ 0x00661A07, 2, RT_bgs_clientInfo, RK_ABS, 0x035B7E48, 0x1000000 }, // cmp dword ptr [eax + 0x35b7e48], 0
+		{ 0x00663DD8, 1, RT_bgs_actorInfo, RK_ABS, 0x035B9874, 0x10003DC }, // mov esi, 0x35b9874
+		{ 0x00663E01, 2, RT_bgs_actorInfo, RK_ABSEND, 0x035C2374, 0x10003DC }, // cmp esi, 0x35c2374
 		{ 0x00663E49, 1, RT_bgs_clientInfo, RK_ABS, 0x035B8350, 0x1000508 }, // mov esi, 0x35b8350
 		{ 0x00663E71, 2, RT_bgs_clientInfo, RK_ABSEND, 0x035B99A0, 0x1000508 }, // cmp esi, 0x35b99a0
+		{ 0x00663EB1, 1, RT_bgs_actorInfo, RK_ABS, 0x035B9874, 0x10003DC }, // mov esi, 0x35b9874
+		{ 0x00663EDE, 2, RT_bgs_actorInfo, RK_ABSEND, 0x035C2374, 0x10003DC }, // cmp esi, 0x35c2374
 		{ 0x00663F20, 1, RT_bgs_clientInfo, RK_ABS, 0x035B8350, 0x1000508 }, // mov esi, 0x35b8350
 		{ 0x00663F4D, 2, RT_bgs_clientInfo, RK_ABSEND, 0x035B99A0, 0x1000508 }, // cmp esi, 0x35b99a0
+		{ 0x00663FA1, 1, RT_bgs_actorInfo, RK_ABS, 0x035B9874, 0x10003DC }, // mov esi, 0x35b9874
+		{ 0x00663FC8, 2, RT_bgs_actorInfo, RK_ABSEND, 0x035C2374, 0x10003DC }, // cmp esi, 0x35c2374
 		{ 0x00663FFF, 1, RT_bgs_clientInfo, RK_ABS, 0x035B8350, 0x1000508 }, // mov esi, 0x35b8350
 		{ 0x00664026, 2, RT_bgs_clientInfo, RK_ABSEND, 0x035B99A0, 0x1000508 }, // cmp esi, 0x35b99a0
 		{ 0x00664645, 1, RT_cg_overheadFade, RK_ELEM, 0x00928620, 0x0 }, // push 0x928620
@@ -703,11 +806,21 @@ namespace zx
 		{ 0x0067304E, 3, RT_snap_parseClients, RK_REL, 0x000544CC, 0x0 }, // mov esi, dword ptr [eax + ebp + 0x544cc]
 		{ 0x00673055, 3, RT_snap_parseClients, RK_REL, 0x000544CC, 0x0 }, // lea ebx, [eax + ebp + 0x544cc]
 		{ 0x00673062, 2, RT_bgs_clientInfo, RK_ABS, 0x035B7E48, 0x1000000 }, // add esi, 0x35b7e48
+		{ 0x00673100, 3, RT_snap_actors, RK_REL, 0x0005471C, 0x0 }, // mov esi, dword ptr [eax + ebp + 0x5471c]
+		{ 0x00673107, 3, RT_snap_actors, RK_REL, 0x0005471C, 0x0 }, // lea ebp, [eax + ebp + 0x5471c]
+		{ 0x00673117, 2, RT_bgs_actorInfo, RK_ABS, 0x035B9498, 0x1000000 }, // add esi, 0x35b9498
+		{ 0x00673164, 2, RT_bgs_actorInfo, RK_ABS, 0x035B9874, 0x10003DC }, // mov edx, dword ptr [eax + 0x35b9874]
+		{ 0x0067316A, 2, RT_bgs_actorInfo, RK_ABS, 0x035B9874, 0x10003DC }, // lea ecx, [eax + 0x35b9874]
+		{ 0x006731BF, 2, RT_bgs_actorInfo, RK_ABS, 0x035B9874, 0x10003DC }, // mov edx, dword ptr [eax + 0x35b9874]
+		{ 0x006731C5, 2, RT_bgs_actorInfo, RK_ABS, 0x035B9874, 0x10003DC }, // lea ecx, [eax + 0x35b9874]
 		{ 0x0067360B, 2, RT_snap_parseClients, RK_REL, 0x0005450C, 0x40 }, // add edi, 0x5450c
 		{ 0x0067361A, 2, RT_bgs_clientInfo, RK_ABS, 0x035B7E48, 0x1000000 }, // add esi, 0x35b7e48
 		{ 0x00673662, 2, RT_cg_scores, RK_ABS, 0x0352B40C, 0x4 }, // mov dword ptr [edx + 0x352b40c], ecx
 		{ 0x00673671, 2, RT_cg_scores, RK_ABS, 0x0352B430, 0x28 }, // mov dword ptr [eax + 0x352b430], ecx
+		{ 0x00673903, 2, RT_snap_actors, RK_REL, 0x00054724, 0x8 }, // add ecx, 0x54724
+		{ 0x0067391D, 2, RT_bgs_actorInfo, RK_ABS, 0x035B9498, 0x1000000 }, // add esi, 0x35b9498
 		{ 0x00674180, 2, RT_snap_parseClients, RK_REL, 0x000544CC, 0x0 }, // lea edi, [ebx + 0x544cc]
+		{ 0x006741E8, 2, RT_snap_actors, RK_REL, 0x00054720, 0x4 }, // lea eax, [ebx + 0x54720]
 		{ 0x0067BD3B, 2, RT_svs_clients, RK_ELEM, 0x02547780, 0x6F0 }, // add edx, 0x2547780
 		{ 0x0067BE99, 2, RT_bgs_clientInfo, RK_ABS, 0x018DD258, 0x0 }, // add esi, 0x18dd258
 		{ 0x0067BFD4, 2, RT_bgs_clientInfo, RK_ABS, 0x018DD258, 0x0 }, // add ebp, 0x18dd258
@@ -720,6 +833,7 @@ namespace zx
 		{ 0x0067CDAC, 1, RT_svs_clients, RK_ELEM, 0x02547090, 0x0 }, // add eax, 0x2547090
 		{ 0x006AF2B3, 2, RT_bgs_clientInfo, RK_ABS, 0x035B7E74, 0x100002C }, // mov esi, dword ptr [ecx + 0x35b7e74]
 		{ 0x006AF2EE, 2, RT_bgs_clientInfo, RK_ABS, 0x035B7E74, 0x100002C }, // mov ecx, dword ptr [edx + 0x35b7e74]
+		{ 0x006AF30E, 2, RT_bgs_actorInfo, RK_ABS, 0x035B94C8, 0x1000030 }, // mov ecx, dword ptr [eax + 0x35b94c8]
 		{ 0x007E8A12, 1, RT_g_pmCtx, RK_ELEM, 0x046E5DD0, 0x0 }, // mov esi, 0x46e5dd0
 	};
 }

@@ -28,6 +28,11 @@ level\.zombie_health(\s*\*\s*RandomFloatRange) => maps\_zombiemode_utility::zx_z
 (set_zombie_var\(\s*"zombie_score_start"\s*,\s*)(\d+) => $1maps\_zombiemode_utility::zx_setting( "zx_start_points", $2, 0, 10000000 )
 
 # zombies alive at the same time (stock: wait while more than 31)
+# zombiemode sets SetAILimit( 24 ): the engine refuses a spawn when more actors exist than that, so
+# the stock game has at most 25 alive (the "> 31" check below never triggers). With zx_zombies_alive
+# set, the limit follows it (up to the engine's actor capacity). Exact case: the campaign's
+# SetAiLimit calls stay untouched.
+SetAILimit\(\s*(\d+)\s*\) => SetAILimit( maps\_zombiemode_utility::zx_ai_limit( $1 ) )
 get_enemy_count\(\s*\)\s*>\s*31 => get_enemy_count() >= maps\_zombiemode_utility::zx_zombies_alive_max()
 
 # delay between spawns

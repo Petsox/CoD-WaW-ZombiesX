@@ -7,6 +7,7 @@
 
 bool ZX_ApplyPlayerLimit();
 int ZX_MaxPlayers();
+int ZX_MaxActors();
 void ZX_PatchScripts();
 DWORD ZX_SvsClients();
 DWORD ZX_ClientInfoBase(int instance);
@@ -433,7 +434,10 @@ void ZX_RegisterCommands()
 	Cmd_AddCommand("zx_lookat", zx::LookAt_f);
 	Cmd_AddCommand("zx_connect", zx::Connect_f);
 	Cmd_AddCommand("zx_host", zx::Host_f);
-	Com_Printf(0, "zx: ZombiesX loaded (build " __DATE__ " " __TIME__ ", capacity %d)\n", ZX_MaxPlayers());
+	// the engine's actor capacity, for the scripts (zx_zombies_alive is limited to it)
+	Dvar_RegisterInt(ZX_MaxActors(), "zx_actorcap", 32, 256, 0, "ZombiesX actor capacity");
+	Com_Printf(0, "zx: ZombiesX loaded (build " __DATE__ " " __TIME__ ", capacity %d players, %d actors)\n",
+		ZX_MaxPlayers(), ZX_MaxActors());
 }
 
 // "zx_direct" on the command line (host and clients started by the launcher): packets go out as

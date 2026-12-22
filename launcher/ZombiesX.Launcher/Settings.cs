@@ -116,7 +116,7 @@ namespace ZombiesX.Launcher
                 new SettingItem { Key = "zx_player_health", Min = 10, Max = 1000, Default = 100, Step = 10, Unit = " %", },
                 new SettingItem { Key = "zx_zombies_base", Min = 0, Max = 1000, Default = 24, Step = 1, },
                 new SettingItem { Key = "zx_zombies_per_player", Min = 0, Max = 128, Default = 6, Step = 1, },
-                new SettingItem { Key = "zx_zombies_alive", Min = 1, Max = 32, Default = 32, Step = 1, },
+                new SettingItem { Key = "zx_zombies_alive", Min = 1, Max = 64, Default = 24, Step = 1, },
                 new SettingItem { Key = "zx_zombie_speed", Min = 0, Max = 3, Default = 0,
                     Options = new List<SettingOption>
                     {

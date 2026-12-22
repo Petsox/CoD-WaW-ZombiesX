@@ -166,13 +166,79 @@ Host + 15 bots on nazi_zombie_prototype for 180 s: no crash, 0 script errors.
 - Scripts inside a mod (.iwd / loose files) are read by Scr_ReadFile_LoadObj (0x68AED0), not Scr_ReadFile_FastFile. Scr_ReadFile (0x68AFA0) prefers the file system when fs_game or developer is set. Both are patched now. Before, our substitutions called `maps\_zombiemode_utility::zx_*` in scripts whose utility file came from the mod and wasn't patched ("unknown function" in the_small_one).
 - The UGX mod menu starts maps with `systemlink 0; onlinegame 0; arcademode 0; set ui_gametype zom; set ui_mapname <map>; set zombiemode 1; map <map>`; its game-mode screen (GunGame, Arcade...) is shown inside the map after loading.
 
+## AI per-player arrays: checked (2026-12-22)
+- **actor.Suppressant[4]:** slot found by suppressor, else the oldest (FUN_004e0fd0).
+- **sentient.meleeAttackerSpot[4]:** hardware watchpoints on the host's sentient (+0x40..+0x4C) while zombies hit the host saw only the clear at init and savegame load. Zombie mode doesn't use it (zombies melee from script).
+- **gentity.flame_timed_damage[4]:** each entry stores its attacker, so it's a list of up to 4 burning attackers per target, not indexed by client.
+- None of them overflows with more players; at most a 5th simultaneous flamethrower on one target adds no afterburn.
+
+## More than 32 actors: inventory (2026-12-22, roadmap step 4)
+`re\scripts\actor_inventory.py` -> `re\out\actor_inventory.txt` (36 functions).
+- `level.actors` (level_locals + 0x1C = 0x18F5DA4) is a **pointer**. G_InitGame sets it to the static array 0x46E7DF8 (32 × 0x31B8 = 0x63700, ends 0x474B4F8), so a bigger allocation can be swapped in at 0x5024E7.
+- Loops over actors: `cmp reg, 0x20` (Actor_Alloc 0x4B4CC2, 0x4B5882, 0x4B58BF/F2, 0x4BD511, 0x51202D/0x5122A1, 0x51368E, 0x513870, ...) and byte-offset ends `cmp reg, 0x63700` (0x4B4E1F, 0x4B52E2, 0x4B92A2, 0x54ECEA, 0x5660BD, SV snapshot builder 0x63916A).
+- G_InitGame/0x513C5B register (array, size) pairs with the server at 0x23D4AD8.. (gentities 0x378, gclients 0x2348, actors 0x31B8 at 0x23D4AF0/AF4), as in SV_LocateGameData. The server's snapshot builder FUN_00638bb0 walks the actors from there.
+- `mov [0x18F6DD8], 0x20` at 0x51387B: probably a max-actors field; check it.
+- Actors have C++ members: CRT init/exit (Unwind@007e8550, FUN_007ea220) construct/destroy the 32 static actors with `mov edi, 0x1f` loops, like the per-client collision objects. A new array has to be constructed the same way.
+- Sentients: pool = 4 players + 32 AI (0x24 checks, already grown by extra players); grows by extra actors too. Same for actor.sentientInfo (anchored, one entry per sentient).
+- Per-actor static arrays, found by actor index computations `(actor - level.actors) / 0x31B8`:
+  - 0x190B5C4 int[32] (anim info, FUN_004b5310)
+  - 0x18DE8A8 [32 × 0x458], cleared on spawn at 0x4B5xxx; ends at the sentient pool 0x18E73C0
+  - 0x1732100 [32 × 8], cleared by FUN_004b52c0
+  - Savegame load checks the actor number `<= 0x20` (around 0x4D....; see `/ 0x31b8 + 1` in the corpus)
+- Network (actorState_s = 0x78 bytes, 29 delta fields, field table 0x8368C0):
+  - Server ring per client: svs.snapshotActors[client] (relocated group "snapshots", stride 0xF000 = 512 states). The index is `nextSnapshotActors[client] % svs.numSnapshotActors` (0x26AA558, set to 0x200 at 0x631A00 and 0x631C0E); the slot base is `client << 9` (0x6390EC `shl edi, 9`). The snapshot builder FUN_00638bb0 walks the actors to offset 0x63700 (0x63916A).
+  - Actor index on the wire is **5 bits**:
+    - server MSG_WriteDeltaActor FUN_0067ad10 (generic delta FUN_0067a7e0(..., 0x1d, 5, fields) and the full index FUN_00674d00(idx, 5))
+    - client CL_ParseActors FUN_0064baa0 (FUN_00674f50(5); its log text says 7)
+  - Client ring: cl.parseActors[512] at clientActive + 0x242540 (cl base 0x3058528?), index cl + 0x25120, mask 0x1FF (8× in FUN_0064baa0). CL_GetSnapshot reads it through parseActorsPtr/maxActorStates ([0x32A9A68] / [0x32A9A6C]).
+  - CL_GetSnapshot clamps numActors to 0x20 (0x63A6AA / 0x63A6AF) and copies them into the cgame snapshot's actors[32] at snapshot + 0x5471C, right after parseClients[4] (+0x544CC); it's the last member (snapshot size 0x55620, two instances like parseClients).
+- **bgs.actorInfo[32]** (0x458 each) follows bgs.clientInfo[4] (rel_off 0x87A28 + 0x1650 = 0x89078) in both bgs instances: game 0x18DE8A8, cgame 0x35B9498. Both are indexed by actor index; cgame by actorState.actorIndex from the snapshot. Relocate like bgs_clientInfo (T3 anchored, 2 instances). The cgame snapshot actor list is read at snapshot + 0x5471C/0x54720/0x54724 with count at snapshot + 0x20C0 (FUN_00673030/00673380).
+- **entityState lerp.u.actor.index.actorNum** (es + 0x54) is a network field with **5 bits** (netField entry 0x833830: name, offset 0x54, bits 5). It's set to the actor index on spawn and to 0x20 ("none") on free (0x4B4E4C `mov [ecx+0x54], 0x20`). Widen the bits and the sentinel. corpseNum (entry 0x833B40) shares the offset for corpses (separate pool).
+- 0x190B5C4 int[32]: indexed `[reg*4 + 0x190B5C4]` in many AI functions; neighbours at +0xA0 / +0xA4 (0x190B644 / 0x190B648, written together with it in FUN_00501990) still to be identified (maybe arrays of their own).
+- 0x1732100 [32 × 8] (pairs: value 0x3FF = none, 0): indexed `[reg*8 + 0x1732100/4]` (FUN_004c6950...), cleared by FUN_004b52c0 (pointer loop to 0x1732204). Followed by other data at 0x1732200 (float array, FUN_004ca450/004cad10). Pointer compares `cmp reg, 0x1732108 / 0x173210A` in FUN_004c1520 / 004c1680 need a look.
+- The cgame snapshot clamp `cmp ecx, 0x20` and the loop bounds are `cmp reg, imm8` (sign-extended, max 127). For up to 256 actors they get a jump to a generated stub with a 32-bit compare.
+- Plan (done, see below): capacity `zx_maxactors` (d3d9.ini MaxActors, default 64, max 256).
+
+## More than 32 actors: implemented (2026-12-22)
+`t4m/t4m/ZX_Actors.cpp`, tables from `gen_reloc.py` (growth "actors" = 256 slots, "sentients" = 36 + extra players + extra actors).
+- Capacity: d3d9.ini `[ZombiesX] MaxActors` / `zx_maxactors` on the command line. Default 64; max 256 and at most 318 - players (the anchored per-sentient tables have to fit in an actor). Rounded down to a multiple of 16. The DLL registers `zx_actorcap` for the scripts.
+- Server:
+  - level.actors points to a new array (members constructed like the CRT does, 0x4D7970 at +0xD94)
+  - loops: `cmp reg, 0x63700` ×6, `cmp reg, 0x20` ×5 (widened past 127 by `WidenCmp` stubs)
+  - SpawnActor's unrolled count (8 × 4) and SetAILimit's 0..32 check
+  - Actor_Free sentinel 0x20 -> 256
+  - anim tree pointers (0x190B5C4) and the pair table (0x1732100) relocated, their loops patched
+- Per-sentient tables (players + actors):
+  - actor+0x1A88 (0x28 each) and actor+0x3170 (shorts): both anchored per actor in a block laid out like the actor array
+  - **the u16 entity-handle list heads at 0x1734200 [36]**: right before the handle pool, so a sentient past 36 corrupted the pool (crash when freeing actors on restart). Relocated, its G_InitGame memset redirected.
+  - SpawnActor's per-sentient loop (0x4E06C3), the savegame sentient loops (`cmp; mov [esp+x], eax; jl`, also widened)
+- **FUN_004E1B60 nearby-sentient list**: 36 entries at [edi+0x3C], count +0xCC, no bounds check. More than 36 nearby actors overwrote the count and then far up the stack (crash at ~57 zombies). Entries past 36 are now dropped. This could also hit 16 players + 25 AI before.
+- Network:
+  - actor index 5 -> 8 bits (0x67ADC1/0x67ADF0 server, 0x64BB77 client); entityState actorNum netfield 5 -> 9 bits (0x833830)
+  - server ring 16 × pow2(capacity) per client (numSnapshotActors, `shl edi, n`, svsHeader pointers, the loopback count 0x637CFD)
+  - client ring 4096 (masks 0x1FF -> 0xFFF, cl+0x242540 -> new buffer, 0x64C6F4/FE)
+- cgame:
+  - snapshot actors[256] anchored (incl. `add ecx, 0x54724` at 0x673903, without which zombies were invisible)
+  - bgs.actorInfo[256] in both bgs instances
+  - CL_GetSnapshot clamp 256
+  - cg memsets (0x66459B / 0x6653FA) also clear every anchored cg array
+- Generator fix: `steps_by` didn't match strides below 10 (capstone prints them in decimal), so the pair table's loop end 0x4B5308 wasn't relocated.
+- G_LoadGame (restart = level-start save) rebuilt the free entity list from entity 4: client slots 4..N-1 went to zombies, crash in the client end-frame loop (player patch bug). Starts at the capacity now (0x513583 stub).
+- **Scripts**:
+  - zombiemode calls `SetAILimit( 24 )`, so the stock game has at most 25 alive (the `> 31` check never mattered). Substituted with `zx_ai_limit( 24 )`: unset `zx_zombies_alive` keeps 24, otherwise the setting, at most capacity - 1.
+  - Practical limit: **the script VM runs out of variables at ~90-115 zombies on Verrückt** ("exceeded maximum number of script variables"; variable ids are 16-bit, so the pool can't grow). The launcher slider stops at 64 (default 24).
+- Tested (Verrückt, prototype; `zx_debug_zombies 1/2` logs the alive count every second, 2 also forces spawns):
+  - 64 alive stable, visible, with map_restart ×2
+  - 128 capacity: 98 alive until the script variables ran out; restarts OK
+  - 256 capacity: 115 actors before the script limit
+  - host + network client with 64 alive: no timeouts, no delta errors
+- Known, also with the last commit's DLL: a client that joined by IP fails when the host restarts (game over / map_restart sends the save): `G_LoadGame: entitynum out of range` on the client.
+
 ## Remaining work
 1. Lobby: done by the launcher. Its host starts `zx_host <map>` and its clients `zx_connect <ip> <map>`; the in-game party stays at 4. Still to try on two real PCs (firewall prompts, VPN discovery).
-2. AI per-player arrays:
-   - actor.Suppressant[4] is safe: FUN_004e0fd0 finds a slot by suppressor, else takes the oldest.
-   - sentient.meleeAttackerSpot[4] and gentity.flame_timed_damage[4] still need checking. The T4M offset 0x1D8 for flame_timed_damage looks wrong (FUN_00533f70 initializes other fields there).
+2. AI per-player arrays: done, all safe (see above).
 3. Per-client bitmasks / other net field widths (anything that packs client numbers in < 4 bits).
-4. Zombie count: stock round_spawning already adds `zombie_ai_per_player` (6) × multiplier per extra player (16 players, round 10: ~294 zombies vs 78 for 4), but at most 32 are alive (`get_enemy_count() > 31`, actor pool). Decide on scaling vs raising the actor limit.
+4. Actor limit: done (see above). Open: a joined client's G_LoadGame on a host restart; per-actor data on custom maps with their own scripts; a look at the script variable use per zombie.
 5. Other stock maps (asylum, sumpf, factory) and custom maps.
 
 ## Build status
