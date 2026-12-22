@@ -20,3 +20,6 @@ t4m/t4m/t4m/Debug/
 testgame/
 *.pyc
 release/
+
+launcher/**/bin/
+launcher/**/obj/

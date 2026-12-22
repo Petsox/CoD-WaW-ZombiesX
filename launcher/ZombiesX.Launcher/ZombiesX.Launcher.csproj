@@ -1,0 +1,25 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- .NET Framework 4.8 is part of Windows 10 (1903+) and 11: nothing to install for players. -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net48</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <LangVersion>latest</LangVersion>
+    <AssemblyName>ZombiesX Launcher</AssemblyName>
+    <RootNamespace>ZombiesX.Launcher</RootNamespace>
+    <ApplicationIcon>Resources\zombiesx.ico</ApplicationIcon>
+    <Version>0.1.0</Version>
+    <Product>ZombiesX Launcher</Product>
+    <Nullable>disable</Nullable>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Reference Include="System.Web" />
+    <Reference Include="System.Web.Extensions" />
+    <Reference Include="System.Net.Http" />
+    <Resource Include="Resources\zombiesx.ico" />
+  </ItemGroup>
+
+</Project>
