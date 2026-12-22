@@ -232,6 +232,18 @@ Host + 15 bots on nazi_zombie_prototype for 180 s: no crash, 0 script errors.
   - 128 capacity: 98 alive until the script variables ran out; restarts OK
   - 256 capacity: 115 actors before the script limit
   - host + network client with 64 alive: no timeouts, no delta errors
+- **Script variables, measured** (`tools/scr_vars.py <pid>` counts used VM entries: 16 bytes each at 0x3914710, 0x6000 objects then 0x10000 values at 0x3974700, free when flags +8 & 0x60 == 0):
+  - base: Prototype ~7 900 values, Verrückt ~14 000
+  - a zombie took ~493 values and ~142 objects; ~415 values per extra player
+  - Thread dump on overflow (Scr_DumpScriptThreads, "count / var usage" per code position): every AI ran friendly fire tracking (4 threads), drop_gear, arcade-mode damage stats, the accuracy loop and the grenade watcher. Substituted away in zombiemode (`IsDefined( level.zombie_vars )`) -> ~424 per zombie.
+  - What remains is mostly animscripts (notetracks, self.a.* fields, squad/battlechatter). Battlechatter/squad are wired through each other and the animscripts; left alone.
+  - Limits now: Verrückt ~120 zombies (1 player) / ~107 (16 players), Prototype ~131 / ~117.
+  - **Guard**: GSC builtin `zx_vars_free()` (DLL scan of the values). `zx_zombies_alive_max()` holds the alive count while fewer than `zx_vars_reserve` (6000) are free, so the fatal "exceeded maximum number of script variables" can't happen from spawning. Tested with limit 256: stops at ~106, free values dip to ~4 500.
+- **Renderer**: ~100 zombies in view overflowed the skinned vertex cache ("R_MAX_SKINNED_CACHE_VERTICES((1024 * 192)) exceeded - not drawing surface": smeared / missing models). Two buffers of 0x600000 per frame:
+  - the CPU cache (reserved at 0x6F52A7, limit 0x71E40B)
+  - the dynamic D3D vertex buffer it's copied to (created at 0x70EC77; FUN_0071DD20 warns at 75 % 0x71DD7C, limit 0x71DD95)
+  - Both 0x1800000 now. `r_skinCache 0` only moves the problem to TEMP_SKIN_BUF_SIZE.
+- Launcher: zombies alive up to 128; above 64 it passes `zx_maxactors` (rounded up to 16).
 - Known, also with the last commit's DLL: a client that joined by IP fails when the host restarts (game over / map_restart sends the save): `G_LoadGame: entitynum out of range` on the client.
 
 ## Remaining work

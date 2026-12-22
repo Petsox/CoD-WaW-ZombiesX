@@ -193,7 +193,12 @@ namespace ZombiesX.Launcher
             if (map.IsCustom)
                 sb.Append(" +set fs_game mods/").Append(Quote(map.Mod));
             foreach (var kv in settings)
+            {
                 sb.Append(" +set ").Append(kv.Key).Append(' ').Append(kv.Value);
+                // the engine holds 64 actors by default (d3d9.ini MaxActors); more zombies need more
+                if (kv.Key == "zx_zombies_alive" && kv.Value > 64)
+                    sb.Append(" +set zx_maxactors ").Append((kv.Value + 15) / 16 * 16);
+            }
             sb.Append(" +set zx_autostart \"zx_host ").Append(Quote(map.Id)).Append('"');
             return sb.ToString();
         }

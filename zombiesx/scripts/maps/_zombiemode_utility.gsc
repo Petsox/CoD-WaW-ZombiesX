@@ -53,7 +53,16 @@ zx_zombies_alive_max()
 	cap = getdvarint( "zx_actorcap" );
 	if ( cap < 32 )
 		cap = 32;
-	return zx_setting( "zx_zombies_alive", 32, 1, cap );
+	n = zx_setting( "zx_zombies_alive", 32, 1, cap );
+	// The script VM has 65536 values and running out ends the game; a zombie takes ~450. With
+	// less than zx_vars_reserve left, no more zombies than are alive now.
+	if ( zx_vars_free() < zx_setting( "zx_vars_reserve", 6000, 0, 30000 ) )
+	{
+		alive = get_enemy_count();
+		if ( alive < n )
+			n = alive;
+	}
+	return n;
 }
 
 // SetAILimit( n ) allows a spawn while at most n actors exist (n + 1 after it). Unset
@@ -148,7 +157,7 @@ zx_debug_alive()
 		n = get_enemy_count();
 		if ( n > most )
 			most = n;
-		zx_log( "zx: alive " + n + " (most " + most + ", limit " + zx_zombies_alive_max() + ", engine " + GetDvarInt( "zx_actorcap" ) + "), to spawn " + level.zombie_total );
+		zx_log( "zx: alive " + n + " (most " + most + ", limit " + zx_zombies_alive_max() + ", engine " + GetDvarInt( "zx_actorcap" ) + ", vars free " + zx_vars_free() + "), to spawn " + level.zombie_total );
 	}
 }
 

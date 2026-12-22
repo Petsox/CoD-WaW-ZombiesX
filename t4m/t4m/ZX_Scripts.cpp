@@ -36,6 +36,37 @@ namespace zx
 			Com_Printf(0, "%s\n", text);
 	}
 
+	// the exe's Scr_AddInt (eax = script instance)
+	void AddIntServer(int value)
+	{
+		__asm
+		{
+			push value
+			xor eax, eax
+			mov ecx, 0x69A610
+			call ecx
+			add esp, 4
+		}
+	}
+
+	// GSC: zx_vars_free() = free values in the server script VM. It has 65536 (16-bit ids, can't
+	// grow); running out is a fatal "exceeded maximum number of script variables". A zombie takes
+	// ~420-450, a player ~415. An entry is free when (flags at +8) & 0x60 == 0 (VM entries are 16
+	// bytes, the values start at 0x3974700).
+	int ScriptValuesFree()
+	{
+		const BYTE* values = (const BYTE*)0x3974700;
+		int free = 0;
+		for (int i = 1; i < 0x10000; i++)
+			free += (*(const DWORD*)(values + i * 16 + 8) & 0x60) == 0;
+		return free;
+	}
+
+	void GScr_ZxVarsFree(scr_entref_t)
+	{
+		AddIntServer(ScriptValuesFree());
+	}
+
 	struct RawFile
 	{
 		const char* name;
@@ -355,6 +386,7 @@ void ZX_PatchScripts()
 	zx::patchDir = dir + "zombiesx\\scripts\\";
 	zx::LoadSubstitutions();
 	Scr_DeclareFunction("zx_log", zx::GScr_ZxLog, false);
+	Scr_DeclareFunction("zx_vars_free", zx::GScr_ZxVarsFree, false);
 	zx::Scr_ReadFile_FastFile_hook = safetyhook::create_inline(0x68AE30, zx::Scr_ReadFile_FastFile);
 	zx::Scr_ReadFile_LoadObj_hook = safetyhook::create_inline(0x68AED0, zx::Scr_ReadFile_LoadObj);
 }

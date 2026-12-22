@@ -48,3 +48,14 @@ randomintrange\(\s*level\.zombie_move_speed\s*,\s*level\.zombie_move_speed\s*\+\
 
 # points earned
 points\s*=\s*round_up_to_ten\(\s*points\s*\)\s*\*\s*level\.zombie_vars\["zombie_point_scalar"\]\s*; => points = int( round_up_to_ten( points ) * level.zombie_vars["zombie_point_scalar"] * maps\_zombiemode_utility::zx_points_scale() );
+
+# ---- script variables per zombie (the VM has 65536 values; a zombie took ~493 of them) ----
+# Threads every AI gets that zombies and dogs don't need (zombiemode only: level.zombie_vars):
+# friendly fire tracking (4 threads), dropping gear on death, arcade-mode damage stats and the
+# accuracy loop (zombies don't shoot).
+level\s+thread\s+maps\\_friendlyfire::friendly_fire_think\(\s*self\s*\)\s*; => if( !IsDefined( level.zombie_vars ) || self.team != "axis" ) level thread maps\_friendlyfire::friendly_fire_think( self );
+self\s+thread\s+drop_gear\(\s*\)\s*; => if( !IsDefined( level.zombie_vars ) ) self thread drop_gear();
+self\s+thread\s+maps\\_gameskill::auto_adjust_enemy_death_detection\(\s*\)\s*; => if( !IsDefined( level.zombie_vars ) ) self thread maps\_gameskill::auto_adjust_enemy_death_detection();
+self\s+thread\s+maps\\_gameskill::axisAccuracyControl\(\s*\)\s*; => if( !IsDefined( level.zombie_vars ) ) self thread maps\_gameskill::axisAccuracyControl();
+# animscripts init: an AI waits for its own grenade throws (zombies and dogs don't throw)
+self\s+thread\s+beginGrenadeTracking\(\s*\)\s*; => if( !IsDefined( level.zombie_vars ) || self.team != "axis" ) self thread beginGrenadeTracking();

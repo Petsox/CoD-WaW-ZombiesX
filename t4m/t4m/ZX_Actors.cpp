@@ -27,6 +27,7 @@ namespace zx
 	const int CLIENT_RING = 4096;  // >= 256 actors x 13 delta frames, a power of 2 (mask)
 	DWORD clientRing;
 
+	const DWORD SKIN_CACHE_BYTES = 0x1800000; // 786432 skinned vertices per frame (stock 0x600000)
 	const DWORD CL = 0x3058528;    // clientActive (the one local client)
 	const DWORD CG = 0x34732B8;
 
@@ -271,6 +272,11 @@ namespace zx
 		ok &= Expect(0x64C6FE, "\xC7\x05\x6C\x9A\x2A\x03\x00\x02\x00\x00", 10);
 		ok &= Expect(0x63A6AA, "\x83\xF9\x20\x7E\x05\xB9\x20\x00\x00\x00", 10);
 		ok &= Expect(0x66459B, "\xE8\xA0\xB9\x14\x00", 5);
+		ok &= Expect(0x6F52A7, "\x68\x00\x00\x60\x00", 5);
+		ok &= Expect(0x71E40B, "\x81\xFA\x00\x00\x60\x00", 6);
+		ok &= Expect(0x70EC77, "\xBD\x00\x00\x60\x00", 5);
+		ok &= Expect(0x71DD7C, "\x81\xFF\x00\x00\x48\x00", 6);
+		ok &= Expect(0x71DD95, "\x81\xFF\x00\x00\x60\x00", 6);
 		ok &= Expect(0x50206B, "\x6A\x48\x53\x68\x00\x42\x73\x01\xE8", 9);
 		ok &= Expect(0x6653FA, "\xE8\x41\xAB\x14\x00", 5);
 		for (DWORD a : clientRingMasks)
@@ -384,6 +390,18 @@ namespace zx
 		memset((void*)(0x63A6AA + 5), 0x90, 5);
 
 		WriteCall(0x502073, (DWORD)SentientHeadsMemset);
+
+		// renderer: skinned vertices of animated models go to a per-frame cache of 6 MB (196608
+		// vertices, reserved by 0x6F52A0, committed as it fills). ~100 zombies in view overflowed it
+		// ("R_MAX_SKINNED_CACHE_VERTICES exceeded - not drawing surface": broken / missing models).
+		PatchImm32(0x6F52A7 + 1, SKIN_CACHE_BYTES);
+		PatchImm32(0x71E40B + 2, SKIN_CACHE_BYTES);
+		// ... and the skinned vertices are copied into a dynamic D3D vertex buffer per frame of the
+		// same size (created at 0x70EC72, allocated from in FUN_0071DD20: warning at 75 %, nothing
+		// drawn past it)
+		PatchImm32(0x70EC77 + 1, SKIN_CACHE_BYTES);
+		PatchImm32(0x71DD7C + 2, SKIN_CACHE_BYTES / 4 * 3);
+		PatchImm32(0x71DD95 + 2, SKIN_CACHE_BYTES);
 
 		// cg memset on cgame init / shutdown
 		WriteCall(0x66459B, (DWORD)CgMemset);

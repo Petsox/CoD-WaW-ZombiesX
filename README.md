@@ -29,7 +29,7 @@ Set on the host's command line, e.g. `+set zx_zombie_health 300`. Only the host 
 | `zx_player_health` | player health, %, Juggernog included | 10–1000 (100) |
 | `zx_zombies_base` | zombies per round for the first player | 0–1000 (24) |
 | `zx_zombies_per_player` | zombies per round for each further player | 0–128 (6) |
-| `zx_zombies_alive` | zombies alive at once (unset: the stock 24; the game's script memory runs out at ~90) | 1–64 in the launcher, up to the engine's actor capacity |
+| `zx_zombies_alive` | zombies alive at once (unset: the stock 24). Past ~100–130, depending on the map and players, the game's script memory gets low and spawning waits (`zx_vars_reserve`, default 6000 free values) | 1–128 in the launcher, up to the engine's actor capacity |
 | `zx_zombie_speed` | 0 stock (faster each round), 1 walk, 2 run, 3 sprint | 0–3 (0) |
 | `zx_zombie_speed_scale` | how fast the stock speed rises, % | 0–500 (100) |
 | `zx_zombie_animrate` | movement animation speed, % | 25–300 (100) |
