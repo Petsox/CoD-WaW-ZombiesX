@@ -236,21 +236,13 @@ namespace zx
 		std::ofstream(path, std::ios::binary) << text;
 	}
 
-	void PatchScript(const char* filename)
+	// Applies the substitutions and merges zombiesx\scripts\<filename>; false if nothing changed.
+	bool PatchText(const char* filename, std::string& text)
 	{
-		RawFile* rf = DB_FindRawFile(filename);
-		if (!rf || !rf->buffer)
-			return;
-
-		auto cached = patchedSource.find(filename);
-		if (cached != patchedSource.end() && rf->buffer == cached->second.c_str())
-			return; // already patched
-
 		std::string path = patchDir + filename;
 		for (char& c : path)
 			if (c == '/')
 				c = '\\';
-		std::string text = rf->buffer;
 		DumpScript(filename, text);
 		int substituted = 0;
 		for (auto& sub : substitutions)
@@ -275,14 +267,50 @@ namespace zx
 			text = MergeFunctions(text, patch, filename, replaced, added);
 		}
 		else if (!substituted)
+			return false;
+
+		Com_Printf(0, "zx: patched script %s (%d replaced, %d added, %d substituted)\n", filename, replaced, added,
+			substituted);
+		return true;
+	}
+
+	// scripts from fastfiles (stock maps, and custom maps' own fastfile copies)
+	void PatchScript(const char* filename)
+	{
+		RawFile* rf = DB_FindRawFile(filename);
+		if (!rf || !rf->buffer)
 			return;
 
+		auto cached = patchedSource.find(filename);
+		if (cached != patchedSource.end() && rf->buffer == cached->second.c_str())
+			return; // already patched
+
+		std::string text = rf->buffer;
+		if (!PatchText(filename, text))
+			return;
 		std::string& keep = patchedSource[filename];
 		keep = text;
 		rf->buffer = keep.c_str();
 		rf->len = (int)keep.size();
-		Com_Printf(0, "zx: patched script %s (%d replaced, %d added, %d substituted)\n", filename, replaced, added,
-			substituted);
+	}
+
+	// Scripts from the file system: with fs_game (custom maps) Scr_ReadFile (0x68AFA0) prefers a
+	// loose file or one from the mod's .iwd and reads it with Scr_ReadFile_LoadObj (0x68AED0).
+	// The compiler uses the returned text, so the patched copy is returned instead.
+	SafetyHookInline Scr_ReadFile_LoadObj_hook;
+	std::map<std::string, std::string> patchedLoose;
+
+	char* __cdecl Scr_ReadFile_LoadObj(int inst, int unused, char* filename, const char* codepos, int archive)
+	{
+		char* buf = Scr_ReadFile_LoadObj_hook.unsafe_ccall<char*>(inst, unused, filename, codepos, archive);
+		if (!buf || !filename)
+			return buf;
+		std::string text = buf;
+		if (!PatchText(filename, text))
+			return buf;
+		std::string& keep = patchedLoose[filename];
+		keep = text;
+		return &keep[0];
 	}
 
 	// zombiesx\scripts\substitutions.txt: "<regex> => <replacement>" per line (ECMAScript syntax,
@@ -328,4 +356,5 @@ void ZX_PatchScripts()
 	zx::LoadSubstitutions();
 	Scr_DeclareFunction("zx_log", zx::GScr_ZxLog, false);
 	zx::Scr_ReadFile_FastFile_hook = safetyhook::create_inline(0x68AE30, zx::Scr_ReadFile_FastFile);
+	zx::Scr_ReadFile_LoadObj_hook = safetyhook::create_inline(0x68AED0, zx::Scr_ReadFile_LoadObj);
 }

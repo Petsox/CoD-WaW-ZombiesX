@@ -461,8 +461,39 @@ static void PatchDirectNet()
 		ZX_EnableDirectNet();
 }
 
+// Started without the launcher (double-click on the exe): open "ZombiesX Launcher.exe" from the
+// game folder instead, if it's there. The launcher starts the game again with zx_launched; test
+// launches (zx_autostart) and "start normally" (zx_nolauncher) skip this.
+static void OpenLauncher()
+{
+	const char* cmd = GetCommandLineA();
+	if (strstr(cmd, "zx_launched") || strstr(cmd, "zx_autostart") || strstr(cmd, "zx_nolauncher"))
+		return;
+	char path[MAX_PATH];
+	DWORD n = GetModuleFileNameA(nullptr, path, MAX_PATH);
+	if (!n || n >= MAX_PATH)
+		return;
+	char* slash = strrchr(path, '\\');
+	if (!slash)
+		return;
+	slash[1] = 0;
+	std::string dir = path;
+	std::string launcher = dir + "ZombiesX Launcher.exe";
+	if (GetFileAttributesA(launcher.c_str()) == INVALID_FILE_ATTRIBUTES)
+		return;
+	std::string line = "\"" + launcher + "\"";
+	STARTUPINFOA si = { sizeof(si) };
+	PROCESS_INFORMATION pi = {};
+	if (!CreateProcessA(launcher.c_str(), &line[0], nullptr, nullptr, FALSE, 0, nullptr, dir.c_str(), &si, &pi))
+		return;
+	CloseHandle(pi.hThread);
+	CloseHandle(pi.hProcess);
+	ExitProcess(0);
+}
+
 void PatchZX()
 {
+	OpenLauncher();
 	PatchDirectNet();
 	zx::autoStartRequested = strstr(GetCommandLineA(), "zx_autostart") != nullptr;
 	zx::RemoveSafeModeMarker();
