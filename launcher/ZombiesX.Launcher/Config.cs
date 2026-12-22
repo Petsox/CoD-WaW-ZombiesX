@@ -20,6 +20,10 @@ namespace ZombiesX.Launcher
         public string LastMod { get; set; } = "";
         public int MaxPlayers { get; set; } = 16;
         public Dictionary<string, int> Settings { get; set; } = new Dictionary<string, int>();
+        public string GameExe { get; set; } = "";        // the game's exe when the launcher isn't in its folder
+        public string MapsDir { get; set; } = "";        // optional extra folder with zombie maps (mods)
+        public bool HudAlive { get; set; }               // on-screen counters (each player's own choice)
+        public bool HudLeft { get; set; }
 
         public static Config Load()
         {

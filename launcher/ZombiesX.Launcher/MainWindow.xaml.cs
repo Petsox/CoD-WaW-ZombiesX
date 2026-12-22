@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Diagnostics;
+using System.IO;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
@@ -37,8 +38,8 @@ namespace ZombiesX.Launcher
         public MainWindow()
         {
             InitializeComponent();
-            GameEnv.Init(Environment.GetCommandLineArgs());
             config = Config.Load();
+            GameEnv.Init(Environment.GetCommandLineArgs(), config);
             NameBox.Text = config.PlayerName;
             AddressBox.Text = config.LastHostAddress;
             TitleSub.Text = "launcher " + typeof(MainWindow).Assembly.GetName().Version.ToString(3);
@@ -81,6 +82,19 @@ namespace ZombiesX.Launcher
             testReady = Array.IndexOf(args, "--ready") >= 0;
             int.TryParse(Arg("--test-start") ?? "0", out testStartPlayers);
             testGameArgs = Arg("--game-args") ?? "";
+            if (Array.IndexOf(args, "--test-install") >= 0)
+            {
+                // testing aid: copy ZombiesX into the game folder (+ link a map), list it, remove it
+                Install.Ensure();
+                if (Arg("--test-install") != null && !Arg("--test-install").StartsWith("--"))
+                    GameEnv.PrepareModForTest(Arg("--test-install"));
+                Log.Write("test-install: installed " + System.IO.File.ReadAllText(System.IO.Path.Combine(Config.Dir, "installed.json")));
+                Install.Remove();
+                Log.Write("test-install: removed, record left: " + System.IO.File.Exists(System.IO.Path.Combine(Config.Dir, "installed.json")));
+                cleanedUp = true;
+                Close();
+                return;
+            }
             if (page == "host")
             {
                 Host_Click(this, null);
@@ -90,6 +104,8 @@ namespace ZombiesX.Launcher
             }
             else if (page == "join")
                 Join_Click(this, null);
+            else if (page == "settings")
+                Settings_Click(this, null);
             if (join != null)
             {
                 ShowPage(BrowserPage);
@@ -124,6 +140,8 @@ namespace ZombiesX.Launcher
             if (!GameEnv.HasZombiesX)
                 warnings.Add(Loc.T("warn.nodll"));
             EnvWarning.Text = string.Join("\n", warnings);
+            ChooseGameButton.Visibility = GameEnv.ExePath == null ? Visibility.Visible : Visibility.Collapsed;
+            RefreshSettingsPage();
             LangEn.Content = new TextBlock { Text = "EN", Foreground = (Brush)FindResource(Loc.I.Lang == "en" ? "AccentHot" : "Muted"), FontWeight = FontWeights.SemiBold };
             LangCs.Content = new TextBlock { Text = "CZ", Foreground = (Brush)FindResource(Loc.I.Lang == "cs" ? "AccentHot" : "Muted"), FontWeight = FontWeights.SemiBold };
 
@@ -165,7 +183,7 @@ namespace ZombiesX.Launcher
 
         void ShowPage(UIElement page)
         {
-            foreach (var p in new UIElement[] { LanguagePage, StartPage, BrowserPage, LobbyPage })
+            foreach (var p in new UIElement[] { LanguagePage, StartPage, BrowserPage, LobbyPage, SettingsPage })
                 p.Visibility = p == page ? Visibility.Visible : Visibility.Collapsed;
             browserRefresh.IsEnabled = page == BrowserPage;
         }
@@ -188,8 +206,12 @@ namespace ZombiesX.Launcher
         void Minimize_Click(object sender, RoutedEventArgs e) => WindowState = WindowState.Minimized;
         void Close_Click(object sender, RoutedEventArgs e) => Close();
 
+        bool cleanedUp;
+
         void OnClosing(object sender, CancelEventArgs e)
         {
+            if (cleanedUp)
+                return;
             if (host != null && game != null && !game.HasExited)
             {
                 var r = MessageBox.Show(this, Loc.T("close.confirm"),
@@ -202,6 +224,123 @@ namespace ZombiesX.Launcher
             }
             LeaveLobby();
             SaveName();
+
+            // ZombiesX goes out of the game folder again; the game still holds d3d9.dll while it
+            // runs, so a running game is waited for (the window is gone already)
+            var running = game;
+            if (running != null && !running.HasExited && !Install.InGameFolder)
+            {
+                e.Cancel = true;
+                Hide();
+                Task.Run(() =>
+                {
+                    try
+                    {
+                        running.WaitForExit();
+                    }
+                    catch
+                    {
+                    }
+                    Thread.Sleep(1000);
+                    RemoveZombiesX();
+                    Dispatcher.BeginInvoke(new Action(() =>
+                    {
+                        cleanedUp = true;
+                        Application.Current.Shutdown();
+                    }));
+                });
+                return;
+            }
+            RemoveZombiesX();
+            cleanedUp = true;
+        }
+
+        static void RemoveZombiesX()
+        {
+            try
+            {
+                Install.Remove();
+            }
+            catch (Exception ex)
+            {
+                Log.Write("cleanup: " + ex.Message);
+            }
+        }
+
+        // ------------------------------------------------------------------ launcher settings
+
+        UIElement pageBeforeSettings;
+
+        void Settings_Click(object sender, RoutedEventArgs e)
+        {
+            if (SettingsPage.Visibility == Visibility.Visible)
+                return;
+            pageBeforeSettings = new UIElement[] { LanguagePage, StartPage, BrowserPage, LobbyPage }
+                .FirstOrDefault(p => p.Visibility == Visibility.Visible) ?? StartPage;
+            if (pageBeforeSettings == LanguagePage)
+                pageBeforeSettings = StartPage;
+            RefreshSettingsPage();
+            ShowPage(SettingsPage);
+        }
+
+        void SettingsBack_Click(object sender, RoutedEventArgs e) => ShowPage(pageBeforeSettings ?? StartPage);
+
+        void RefreshSettingsPage()
+        {
+            GamePathText.Text = GameEnv.ExePath ?? Loc.T("settings.game.none");
+            MapsDirText.Text = GameEnv.MapsDir ?? Loc.T("settings.maps.none");
+            HudAliveBox.IsChecked = config.HudAlive;
+            HudLeftBox.IsChecked = config.HudLeft;
+        }
+
+        void ChooseGame_Click(object sender, RoutedEventArgs e)
+        {
+            var dlg = new Microsoft.Win32.OpenFileDialog
+            {
+                Title = Loc.T("settings.game.choose"),
+                Filter = Loc.T("settings.game.filter") + " (*.exe)|*.exe",
+                CheckFileExists = true,
+            };
+            if (GameEnv.ExePath != null)
+                dlg.InitialDirectory = GameEnv.GameDir;
+            if (dlg.ShowDialog(this) != true)
+                return;
+            if (!File.Exists(Path.Combine(Path.GetDirectoryName(dlg.FileName), "main", "iw_00.iwd")))
+            {
+                Error(this, Loc.T("settings.game.notwaw"));
+                return;
+            }
+            RemoveZombiesX();                               // from the previous game folder, if any
+            GameEnv.SetGameExe(dlg.FileName);
+            OnLanguageChanged();
+        }
+
+        void ChooseMapsDir_Click(object sender, RoutedEventArgs e)
+        {
+            using (var dlg = new System.Windows.Forms.FolderBrowserDialog { Description = Loc.T("settings.maps.choose") })
+            {
+                if (GameEnv.MapsDir != null)
+                    dlg.SelectedPath = GameEnv.MapsDir;
+                if (dlg.ShowDialog() != System.Windows.Forms.DialogResult.OK)
+                    return;
+                config.MapsDir = dlg.SelectedPath;
+                config.Save();
+            }
+            RefreshSettingsPage();
+        }
+
+        void DefaultMapsDir_Click(object sender, RoutedEventArgs e)
+        {
+            config.MapsDir = "";
+            config.Save();
+            RefreshSettingsPage();
+        }
+
+        void Hud_Click(object sender, RoutedEventArgs e)
+        {
+            config.HudAlive = HudAliveBox.IsChecked == true;
+            config.HudLeft = HudLeftBox.IsChecked == true;
+            config.Save();
         }
 
         static void Error(Window owner, string text) =>
@@ -213,7 +352,7 @@ namespace ZombiesX.Launcher
         {
             try
             {
-                GameEnv.Start(GameEnv.PlainArgs);
+                GameEnv.StartPlain();
                 Close();
             }
             catch (Exception ex)

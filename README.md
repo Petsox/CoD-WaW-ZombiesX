@@ -9,9 +9,14 @@ ZombiesX raises the co-op player limit of WaW Nazi Zombies from 4 to 16 (configu
 Status: 16 players (host + LAN clients + test bots) on Nacht der Untoten and Verrückt. The in-game lobby still takes 4 players, so ZombiesX comes with its own launcher and lobby. See [RESEARCH.md](RESEARCH.md) for the notes and remaining work.
 
 ## Use
-Every player needs the same `d3d9.dll`, because client-side tables change too. `tools\package.ps1` builds `release\ZombiesX.zip`: copy `d3d9.dll`, `ZombiesX Launcher.exe` (+ `.config`) and the `zombiesx` folder into the game folder. The capacity is set by `[ZombiesX] MaxPlayers` in `d3d9.ini` (default 16) or `+set zx_maxplayers N`. The actor (AI) capacity: `[ZombiesX] MaxActors` (default 64, up to 256) or `+set zx_maxactors N`.
+Every player needs the same `d3d9.dll`, because client-side tables change too. `tools\package.ps1` builds `release\ZombiesX.zip`: unpack it anywhere and start `ZombiesX Launcher.exe`. On the first start it asks for the game's exe. While it runs it copies `d3d9.dll` and the `zombiesx` folder next to the game, and when it closes it removes them again: a `d3d9.dll` that was there is kept as `d3d9.dll.zxbackup` and put back, and the record is in `%APPDATA%\ZombiesX\installed.json`. The files can also live in the game folder as before; then they stay. The capacity is set by `[ZombiesX] MaxPlayers` in `d3d9.ini` (default 16) or `+set zx_maxplayers N`. The actor (AI) capacity: `[ZombiesX] MaxActors` (default 64, up to 256) or `+set zx_maxactors N`.
 
 ## Launcher
+Launcher settings (gear icon):
+- **Game**: the exe the player picked.
+- **Zombie maps folder** (optional): maps are also looked for there, and downloads from the host go there. While the launcher runs, the game reaches them through directory junctions in its `mods` folder.
+- **On-screen counters** (each player's own choice): zombies alive, and zombies left this round. The host's script keeps the numbers in two invisible hud elems (`zx_hud_counters`). Each player's DLL draws them with a label in their language (`ZX_Hud.cpp`, `+set zx_hud 1|2|3`, `zx_hud_lang`).
+
 Starting the game opens **ZombiesX Launcher** (the DLL starts it and closes the game, unless the game was started with `zx_launched`, `zx_autostart` or `zx_nolauncher`). It is WPF on .NET Framework 4.8, which Windows 10/11 already have, and comes in English or Czech (asked on the first start).
 - **Host:** lobby with map choice (stock maps and the zombie maps in `mods\*\mod.arena`), the game settings below, players, chat. "Start game" runs `zx_host <map>` with the settings and tells the lobby once the server answers `getstatus`.
 - **Join:** LAN discovery by UDP broadcast on every IPv4 adapter (VPNs included), or an IP. Clients see the settings read-only. "I'm ready" starts `zx_connect <host> <map>` when the host's game runs; late players join the running game.

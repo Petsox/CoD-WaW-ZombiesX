@@ -139,8 +139,32 @@ zx_on_game_start()
 {
 	zx_apply_start_round();
 	level thread zx_player_health_watch();
+	level thread zx_hud_counters();
 	if ( GetDvarInt( "zx_debug_zombies" ) )
 		level thread zx_debug_alive();
+}
+
+// The on-screen counters each player can turn on in the launcher. The numbers travel in two
+// invisible hud elems (marked by these sort values) to every player; the ZombiesX DLL of each
+// player draws them with a label in the player's language (ZX_Hud.cpp).
+zx_hud_counters()
+{
+	alive = NewHudElem();
+	alive.alpha = 0;
+	alive.sort = 7731;
+	left = NewHudElem();
+	left.alpha = 0;
+	left.sort = 7732;
+	for ( ;; )
+	{
+		n = get_enemy_count();
+		total = 0;
+		if ( IsDefined( level.zombie_total ) )
+			total = level.zombie_total;
+		alive SetValue( n );
+		left SetValue( n + total );
+		wait 0.25;
+	}
 }
 
 // test aid: logs how many AI are alive (the engine's actor limit)

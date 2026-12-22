@@ -8,6 +8,7 @@
 bool ZX_ApplyPlayerLimit();
 int ZX_MaxPlayers();
 int ZX_MaxActors();
+void ZX_InstallHud();
 void ZX_PatchScripts();
 DWORD ZX_SvsClients();
 DWORD ZX_ClientInfoBase(int instance);
@@ -504,5 +505,6 @@ void PatchZX()
 	ZX_ApplyPlayerLimit();
 	ZX_PatchScripts();
 	ZX_InstallDiagnostics();
+	ZX_InstallHud();
 	zx::SV_BotFrame_hook = safetyhook::create_inline(0x636070, zx::SV_BotFrame);
 }

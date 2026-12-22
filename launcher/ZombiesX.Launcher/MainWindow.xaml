@@ -60,6 +60,10 @@
                 <TextBlock x:Name="TitleSub" Margin="14,1,0,0" Foreground="{StaticResource Muted}" FontSize="12" VerticalAlignment="Center" />
             </StackPanel>
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" WindowChrome.IsHitTestVisibleInChrome="True">
+                <Button x:Name="SettingsButton" Style="{StaticResource LinkButton}" Click="Settings_Click" ToolTip="{local:L settings.title}"
+                        VerticalAlignment="Center" Margin="0,0,6,0">
+                    <TextBlock Text="&#xE713;" FontFamily="Segoe MDL2 Assets" FontSize="13" Foreground="{StaticResource Muted}" />
+                </Button>
                 <Button x:Name="LangEn" Style="{StaticResource LinkButton}" Content="EN" Tag="en" Click="Language_Click" FontSize="12"
                         ToolTip="{local:L title.language}" VerticalAlignment="Center" />
                 <TextBlock Text="|" Foreground="{StaticResource Line}" VerticalAlignment="Center" />
@@ -130,6 +134,53 @@
                         HorizontalAlignment="Center" Margin="0,18,0,0" />
                 <TextBlock x:Name="EnvWarning" Foreground="{StaticResource Warn}" HorizontalAlignment="Center" TextAlignment="Center"
                            TextWrapping="Wrap" MaxWidth="560" Margin="0,10,0,0" />
+                <Button x:Name="ChooseGameButton" Style="{StaticResource PrimaryButton}" Content="{local:L settings.game.choose}"
+                        Click="ChooseGame_Click" HorizontalAlignment="Center" Margin="0,12,0,0" Padding="18,8" Visibility="Collapsed" />
+            </StackPanel>
+        </Grid>
+
+        <!-- ============ launcher settings ============ -->
+        <Grid x:Name="SettingsPage" Grid.Row="1" Margin="28,6,28,24" Visibility="Collapsed">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition />
+            </Grid.RowDefinitions>
+            <DockPanel Margin="0,0,0,16">
+                <Button DockPanel.Dock="Left" Style="{StaticResource LinkButton}" Click="SettingsBack_Click" VerticalAlignment="Center">
+                    <TextBlock><Run Text="&#xE72B;" FontFamily="Segoe MDL2 Assets" /><Run Text="  " /><Run Text="{local:L common.back}" /></TextBlock>
+                </Button>
+                <TextBlock Text="{local:L settings.title}" FontSize="24" FontWeight="SemiBold" Margin="12,0" />
+            </DockPanel>
+            <StackPanel Grid.Row="1" MaxWidth="720" HorizontalAlignment="Stretch">
+                <Border Style="{StaticResource Card}" Margin="0,0,0,14" Padding="16,12">
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource Caption}" Text="{local:L settings.game}" />
+                        <DockPanel>
+                            <Button DockPanel.Dock="Right" Content="{local:L settings.change}" Click="ChooseGame_Click" Margin="12,0,0,0" Padding="14,6" />
+                            <TextBlock x:Name="GamePathText" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                        </DockPanel>
+                        <TextBlock Text="{local:L settings.game.hint}" Foreground="{StaticResource Muted}" FontSize="12" TextWrapping="Wrap" Margin="0,8,0,0" />
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource Card}" Margin="0,0,0,14" Padding="16,12">
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource Caption}" Text="{local:L settings.maps}" />
+                        <DockPanel>
+                            <Button DockPanel.Dock="Right" Content="{local:L settings.maps.default}" Click="DefaultMapsDir_Click" Margin="8,0,0,0" Padding="14,6" />
+                            <Button DockPanel.Dock="Right" Content="{local:L settings.change}" Click="ChooseMapsDir_Click" Margin="12,0,0,0" Padding="14,6" />
+                            <TextBlock x:Name="MapsDirText" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                        </DockPanel>
+                        <TextBlock Text="{local:L settings.maps.hint}" Foreground="{StaticResource Muted}" FontSize="12" TextWrapping="Wrap" Margin="0,8,0,0" />
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource Card}" Padding="16,12">
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource Caption}" Text="{local:L settings.hud}" />
+                        <CheckBox x:Name="HudAliveBox" Content="{local:L settings.hud.alive}" Foreground="{StaticResource Text}" Margin="0,4,0,0" Click="Hud_Click" />
+                        <CheckBox x:Name="HudLeftBox" Content="{local:L settings.hud.left}" Foreground="{StaticResource Text}" Margin="0,8,0,0" Click="Hud_Click" />
+                        <TextBlock Text="{local:L settings.hud.hint}" Foreground="{StaticResource Muted}" FontSize="12" TextWrapping="Wrap" Margin="0,8,0,0" />
+                    </StackPanel>
+                </Border>
             </StackPanel>
         </Grid>
 

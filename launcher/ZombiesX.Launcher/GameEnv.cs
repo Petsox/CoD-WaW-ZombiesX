@@ -19,10 +19,12 @@ namespace ZombiesX.Launcher
         public override string ToString() => Title;
     }
 
-    // The game folder (the launcher sits next to CoDWaW.exe), its maps and starting the game.
+    // The game folder, its maps and starting the game. The launcher can sit in the game folder or
+    // anywhere else (the player picks the game's exe on the first start; Install copies ZombiesX).
     public static class GameEnv
     {
-        public static string GameDir { get; private set; } = AppDomain.CurrentDomain.BaseDirectory;
+        public static string GameDir { get; private set; }
+        static Config config;
 
         // the game's fs_homepath (mods, profiles); "--home <dir>" for testing
         public static string HomeDir { get; private set; } =
@@ -39,8 +41,14 @@ namespace ZombiesX.Launcher
         };
 
         // "--game <dir>" for testing the launcher outside the game folder
-        public static void Init(string[] args)
+        public static void Init(string[] args, Config cfg)
         {
+            config = cfg;
+            string own = AppDomain.CurrentDomain.BaseDirectory;
+            if (ExeNames.Any(n => File.Exists(Path.Combine(own, n))))
+                GameDir = own;                              // the launcher sits in the game folder
+            else if (!string.IsNullOrEmpty(cfg.GameExe) && File.Exists(cfg.GameExe))
+                GameDir = Path.GetDirectoryName(Path.GetFullPath(cfg.GameExe));
             int i = Array.IndexOf(args, "--game");
             if (i >= 0 && i + 1 < args.Length && Directory.Exists(args[i + 1]))
                 GameDir = Path.GetFullPath(args[i + 1]);
@@ -49,10 +57,31 @@ namespace ZombiesX.Launcher
                 HomeDir = Path.GetFullPath(args[i + 1]);
         }
 
-        public static string ExePath =>
-            ExeNames.Select(n => Path.Combine(GameDir, n)).FirstOrDefault(File.Exists);
+        // the exe the player picked (any name, e.g. the LanFixed one)
+        public static void SetGameExe(string exe)
+        {
+            config.GameExe = Path.GetFullPath(exe);
+            config.Save();
+            GameDir = Path.GetDirectoryName(config.GameExe);
+        }
 
-        public static bool HasZombiesX => File.Exists(Path.Combine(GameDir, "d3d9.dll"));
+        public static string ExePath
+        {
+            get
+            {
+                if (GameDir == null)
+                    return null;
+                if (!string.IsNullOrEmpty(config?.GameExe) && File.Exists(config.GameExe)
+                    && string.Equals(Path.GetDirectoryName(Path.GetFullPath(config.GameExe)), GameDir.TrimEnd('\\'), StringComparison.OrdinalIgnoreCase))
+                    return config.GameExe;
+                return ExeNames.Select(n => Path.Combine(GameDir, n)).FirstOrDefault(File.Exists);
+            }
+        }
+
+        public static bool HasZombiesX => Install.HasPayload || (GameDir != null && File.Exists(Path.Combine(GameDir, "d3d9.dll")));
+
+        // the optional extra maps folder (empty: the game's own mods folders only)
+        public static string MapsDir => string.IsNullOrEmpty(config?.MapsDir) || !Directory.Exists(config.MapsDir) ? null : config.MapsDir;
 
         // Capacity of the installed ZombiesX build: d3d9.ini [ZombiesX] MaxPlayers (default 16)
         public static int Capacity
@@ -61,7 +90,7 @@ namespace ZombiesX.Launcher
             {
                 try
                 {
-                    string ini = Path.Combine(GameDir, "d3d9.ini");
+                    string ini = Path.Combine(GameDir ?? "", "d3d9.ini");
                     if (File.Exists(ini))
                     {
                         var m = Regex.Match(File.ReadAllText(ini), @"(?im)^\s*MaxPlayers\s*=\s*(\d+)");
@@ -79,7 +108,10 @@ namespace ZombiesX.Launcher
         public static IEnumerable<string> ModsDirs()
         {
             yield return Path.Combine(HomeDir, "mods");
-            yield return Path.Combine(GameDir, "mods");
+            if (GameDir != null)
+                yield return Path.Combine(GameDir, "mods");
+            if (MapsDir != null)
+                yield return MapsDir;
         }
 
         // a real mod folder has its mod.ff (a folder with only a console.log is a "shadow", see below)
@@ -98,7 +130,7 @@ namespace ZombiesX.Launcher
         // custom map, such a folder (no .ff / .iwd in it) is removed.
         public static void RemoveShadowModDir(string mod)
         {
-            if (string.IsNullOrEmpty(mod))
+            if (string.IsNullOrEmpty(mod) || GameDir == null)
                 return;
             string mods = Path.Combine(GameDir, "mods");
             string dir = Path.Combine(mods, mod);
@@ -121,15 +153,31 @@ namespace ZombiesX.Launcher
             }
         }
 
-        // where a downloaded mod goes: the same place WaW itself uses for mods
-        public static string NewModDir(string mod) => Path.Combine(HomeDir, "mods", mod);
+        // where a downloaded mod goes: the extra maps folder if there is one, else where WaW itself
+        // keeps mods
+        public static string NewModDir(string mod) => Path.Combine(MapsDir ?? Path.Combine(HomeDir, "mods"), mod);
+
+        public static void PrepareModForTest(string mod) => PrepareMod(mod);
+
+        // The game only looks in its own mods folders: a map from the extra folder gets a link there.
+        static void PrepareMod(string mod)
+        {
+            RemoveShadowModDir(mod);
+            string dir = FindModDir(mod);
+            if (dir == null || MapsDir == null)
+                return;
+            bool inGameFolders = new[] { Path.Combine(HomeDir, "mods", mod), GameDir == null ? null : Path.Combine(GameDir, "mods", mod) }
+                .Any(d => d != null && IsModDir(d));
+            if (!inGameFolders)
+                Install.LinkMod(mod, dir);
+        }
 
         public static List<MapEntry> FindMaps()
         {
             var maps = new List<MapEntry>();
             foreach (var (id, title) in StockMaps)
             {
-                bool present = Directory.Exists(Path.Combine(GameDir, "zone")) &&
+                bool present = GameDir != null && Directory.Exists(Path.Combine(GameDir, "zone")) &&
                     Directory.EnumerateFiles(Path.Combine(GameDir, "zone"), id + ".ff", SearchOption.AllDirectories).Any();
                 if (present)
                     maps.Add(new MapEntry { Id = id, Title = title });
@@ -188,8 +236,9 @@ namespace ZombiesX.Launcher
         public static string HostArgs(MapEntry map, IEnumerable<KeyValuePair<string, int>> settings)
         {
             if (map.IsCustom)
-                RemoveShadowModDir(map.Mod);
+                PrepareMod(map.Mod);
             var sb = new StringBuilder("+set zx_launched 1 +set party_joinInProgressAllowed 1");
+            sb.Append(HudArgs);
             if (map.IsCustom)
                 sb.Append(" +set fs_game mods/").Append(Quote(map.Mod));
             foreach (var kv in settings)
@@ -206,19 +255,35 @@ namespace ZombiesX.Launcher
         public static string ClientArgs(MapEntry map, string hostAddress)
         {
             if (map.IsCustom)
-                RemoveShadowModDir(map.Mod);
+                PrepareMod(map.Mod);
             var sb = new StringBuilder("+set zx_launched 1");
+            sb.Append(HudArgs);
             if (map.IsCustom)
                 sb.Append(" +set fs_game mods/").Append(Quote(map.Mod));
             sb.Append(" +set zx_autostart \"zx_connect ").Append(Quote(hostAddress)).Append(' ').Append(Quote(map.Id)).Append('"');
             return sb.ToString();
         }
 
+        // this player's on-screen counters (drawn by their own ZombiesX DLL, see ZX_Hud.cpp)
+        static string HudArgs =>
+            " +set zx_hud " + ((config != null && config.HudAlive ? 1 : 0) | (config != null && config.HudLeft ? 2 : 0)) +
+            " +set zx_hud_lang " + (Loc.I.Lang == "cs" ? "cs" : "en");
+
         public static string PlainArgs => "+set zx_nolauncher 1";
 
-        public static Process Start(string args)
+        // the game without ZombiesX (from the launcher's own folder: removed first)
+        public static Process StartPlain()
+        {
+            if (!Install.InGameFolder)
+                Install.Remove();
+            return Start(PlainArgs, false);
+        }
+
+        public static Process Start(string args, bool zombiesX = true)
         {
             string exe = ExePath ?? throw new InvalidOperationException(Loc.T("error.noexe"));
+            if (zombiesX)
+                Install.Ensure();
             Log.Write("start: \"" + exe + "\" " + args);
             var psi = new ProcessStartInfo(exe, args) { WorkingDirectory = GameDir, UseShellExecute = false };
             var p = Process.Start(psi);

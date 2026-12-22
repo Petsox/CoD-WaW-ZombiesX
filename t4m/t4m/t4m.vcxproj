@@ -185,7 +185,8 @@ popd</Command>
     <ClCompile Include="ZX_Players.cpp" />
     <ClCompile Include="ZX_Reloc.cpp" />
     <ClCompile Include="ZX_Scripts.cpp" />
-    <ClCompile Include="ZX_Actors.cpp" />
+    <ClCompile Include="ZX_Actors.cpp" />
+    <ClCompile Include="ZX_Hud.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ResourceCompile Include="t4m.rc" />

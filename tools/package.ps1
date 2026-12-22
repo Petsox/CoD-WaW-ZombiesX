@@ -1,4 +1,4 @@
-﻿# Builds release\ZombiesX\ (+ .zip): the files a player copies into their WaW folder.
+﻿# Builds release\ZombiesX\ (+ .zip): the launcher folder a player unpacks anywhere.
 # Run tools\build.ps1 first.
 $root = Split-Path -Parent $PSScriptRoot
 $out = Join-Path $root "release\ZombiesX"
@@ -16,45 +16,53 @@ ZombiesX - World at War Nazi Zombies for up to 16 players
 ==========================================================
 
 INSTALL (every player, host and everyone who joins)
-1. Open your Call of Duty - World at War folder (where "CoDWaW LanFixed.exe" or "CoDWaW.exe" is).
-2. If there is already a d3d9.dll, rename it to d3d9.dll.bak (it is probably T4M; ZombiesX
-   already contains T4M).
-3. Copy d3d9.dll, "ZombiesX Launcher.exe", "ZombiesX Launcher.exe.config" and the zombiesx
-   folder into that folder.
+1. Unpack this folder anywhere (e.g. Documents\ZombiesX). Keep its files together.
+2. Start "ZombiesX Launcher.exe". The first time it asks for the language and where the game is:
+   pick the game's exe ("CoDWaW LanFixed.exe" or "CoDWaW.exe").
+   While the launcher runs, it copies ZombiesX (d3d9.dll and the zombiesx folder) next to the
+   game; when it closes, it removes them again (a d3d9.dll you had there is put back).
+   (Copying everything into the game folder like before works too.)
 
 PLAY
-- Start the game as usual. The ZombiesX launcher opens instead (the first time it asks for the
-  language).
+- Start "ZombiesX Launcher.exe".
 - Host: "Host a game", pick the map and the settings, wait until everyone is ready, "Start game".
 - Others: "Join a game". Games on your network (also over VPNs like ZeroTier or Radmin) show up
   by themselves; otherwise type the host's IP. Click "I'm ready"; your game starts and joins as
   soon as the host's game is running. Late players can join a running game at any time.
-- Custom maps: the host's map has to be in mods\<map> (as usual). Players who don't have it, or
-  have another version, download it from the host in the lobby.
+- Custom maps: the host's map has to be in mods\<map> (as usual) or in the maps folder chosen in
+  the launcher settings (gear icon). Players who don't have it, or have another version,
+  download it from the host in the lobby.
+- Launcher settings (gear icon): the game, an extra maps folder and on-screen counters (zombies
+  alive, zombies left this round), each player for themselves.
 - "Start the game normally" in the launcher opens the plain game (menu and lobby, max 4 players).
 - Windows may ask to allow the launcher and the game in the firewall: allow both (private
   networks). Over the internet the host needs ports 28960 (UDP) and 28970-28972 (TCP/UDP), or
   use a VPN.
 
 UNINSTALL
-- Delete d3d9.dll, the two "ZombiesX Launcher" files and the zombiesx folder (rename
-  d3d9.dll.bak back if you had one).
+- Close the launcher and delete its folder. (If you copied the files into the game folder,
+  delete d3d9.dll, the two "ZombiesX Launcher" files and the zombiesx folder there.)
 
 -----------------------------------------------------------------------------------------------
 
 INSTALACE (každý hráč, host i ti, kdo se připojují)
-1. Otevři složku Call of Duty - World at War (kde je "CoDWaW LanFixed.exe" nebo "CoDWaW.exe").
-2. Pokud tam už je d3d9.dll, přejmenuj ho na d3d9.dll.bak (nejspíš T4M; ZombiesX ho už obsahuje).
-3. Zkopíruj tam d3d9.dll, "ZombiesX Launcher.exe", "ZombiesX Launcher.exe.config" a složku zombiesx.
+1. Rozbal tuhle složku kamkoli (třeba Dokumenty\ZombiesX). Soubory nech pohromadě.
+2. Spusť "ZombiesX Launcher.exe". Poprvé se zeptá na jazyk a kde je hra: vyber exe hry
+   ("CoDWaW LanFixed.exe" nebo "CoDWaW.exe").
+   Dokud launcher běží, nakopíruje ZombiesX (d3d9.dll a složku zombiesx) ke hře; po jeho zavření
+   je zase odstraní (d3d9.dll, který tam byl, vrátí zpátky).
+   (Zkopírovat vše do složky hry jako dřív funguje taky.)
 
 HRANÍ
-- Spusť hru jako obvykle. Místo ní se otevře ZombiesX launcher (poprvé se zeptá na jazyk).
+- Spusť "ZombiesX Launcher.exe".
 - Host: "Hostovat hru", vyber mapu a nastavení, počkej, až budou všichni připraveni, "Spustit hru".
 - Ostatní: "Připojit se". Hry v síti (i přes VPN jako ZeroTier nebo Radmin) se objeví samy, jinak
   zadej IP hosta. Dej "Jsem připraven"; hra se ti spustí a připojí, jakmile host spustí svou.
   Kdo přijde později, připojí se do rozehrané hry.
-- Custom mapy: hostova mapa musí být v mods\<mapa> (jako obvykle). Kdo ji nemá nebo má jinou
-  verzi, stáhne si ji v lobby od hosta.
+- Custom mapy: hostova mapa musí být v mods\<mapa> (jako obvykle) nebo ve složce map z nastavení
+  launcheru (ozubené kolečko). Kdo ji nemá nebo má jinou verzi, stáhne si ji v lobby od hosta.
+- Nastavení launcheru (ozubené kolečko): hra, další složka s mapami a počítadla na obrazovce
+  (kolik zombíků žije, kolik jich zbývá do konce kola), každý hráč sám pro sebe.
 - Windows se může zeptat na povolení launcheru a hry ve firewallu: povol obojí (soukromé sítě).
 '@ | Set-Content -Encoding utf8 (Join-Path $out "README.txt")
 
